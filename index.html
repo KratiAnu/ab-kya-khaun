@@ -127,6 +127,7 @@ header{padding-top:env(safe-area-inset-top,0px)}
 .sync button{min-height:32px;padding:4px 12px;margin-left:4px}
 .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.cat{font-size:18px;margin:24px 0 10px;color:var(--lav2)}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
@@ -192,8 +193,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   <p class="note" style="margin-top:-6px">Highlighted items go off soon and get used first.</p>
   <div class="tiles" id="plist"></div>
   <h2 style="margin-top:36px">Add items</h2>
-  <form class="ask" id="padd" style="margin-bottom:14px"><input id="ptext" placeholder="Type them: paneer, palak, dahi" aria-label="Add pantry items"><button type="submit">Add</button></form>
-  <div class="tiles" id="pgrid"></div>
+  <form class="ask" id="padd" style="margin-bottom:14px"><input id="ptext" placeholder="Search or type: paneer, palak, 1kg atta, kimchi" aria-label="Add pantry items"><button type="submit">Add</button></form>
+  <div id="pgrid"></div>
  </div></section>
 
  <section id="s-profile" class="band" hidden><div class="wrap grid2">
@@ -214,8 +215,27 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=864e5, avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, r0=n=>Math.round(n);
 
-const ING={rice:{n:'Rice',s:180,e:'🍚'},atta:{n:'Atta / roti',s:90,al:'gluten',e:'🫓'},paneer:{n:'Paneer',s:4,al:'dairy',e:'🧀'},curd:{n:'Curd',s:4,al:'dairy',e:'🥣'},milk:{n:'Milk',s:3,al:'dairy',e:'🥛'},ghee:{n:'Ghee',s:180,al:'dairy',e:'🧈'},cheese:{n:'Cheese',s:20,al:'dairy',e:'🧀'},egg:{n:'Eggs',s:14,al:'egg',m:'egg',e:'🥚'},chicken:{n:'Chicken',s:2,m:'meat',e:'🍗'},fish:{n:'Fish',s:2,m:'meat',e:'🐟'},moong:{n:'Moong dal',s:180,e:'🫘'},toor:{n:'Toor dal',s:180,e:'🫘'},rajma:{n:'Rajma',s:180,e:'🫘'},chana:{n:'Chana',s:180,e:'🫘'},soya:{n:'Soya chunks',s:180,al:'soy',e:'🌰'},tofu:{n:'Tofu',s:5,al:'soy',e:'🧊'},poha:{n:'Poha',s:90,e:'🌾'},oats:{n:'Oats',s:120,al:'gluten',e:'🌾'},bread:{n:'Bread',s:4,al:'gluten',e:'🍞'},besan:{n:'Besan',s:120,e:'🌾'},sooji:{n:'Sooji',s:120,al:'gluten',e:'🌾'},noodles:{n:'Instant noodles',s:120,al:'gluten',e:'🍜'},tomato:{n:'Tomato',s:5,e:'🍅'},onion:{n:'Onion',s:20,r:1,e:'🧅'},garlic:{n:'Garlic',s:20,r:1,e:'🧄'},ginger:{n:'Ginger',s:14,r:1,e:'🫚'},potato:{n:'Potato',s:20,r:1,e:'🥔'},carrot:{n:'Carrot',s:10,r:1,e:'🥕'},capsicum:{n:'Capsicum',s:5,e:'🫑'},spinach:{n:'Spinach',s:3,e:'🥬'},peas:{n:'Peas (frozen)',s:90,e:'🫛'},cucumber:{n:'Cucumber',s:5,e:'🥒'},lemon:{n:'Lemon',s:14,e:'🍋'},banana:{n:'Banana',s:4,e:'🍌'},apple:{n:'Apple',s:14,e:'🍎'},peanut:{n:'Peanuts',s:90,al:'peanut',e:'🥜'},nuts:{n:'Almonds / cashews',s:120,al:'treenut',e:'🌰'},leftdal:{n:'Leftover dal',s:2,e:'🍲'},leftrice:{n:'Leftover rice',s:2,e:'🍚'}};
-const ALIAS={dahi:'curd',yogurt:'curd',yoghurt:'curd',aloo:'potato',pyaz:'onion',pyaaz:'onion',palak:'spinach',matar:'peas',shimla:'capsicum','bell pepper':'capsicum',roti:'atta',chapati:'atta',flour:'atta',dal:'toor',lentil:'toor',chickpea:'chana',chole:'chana','kidney bean':'rajma',egg:'egg',almond:'nuts',cashew:'nuts',peanut:'peanut',groundnut:'peanut',lassan:'garlic',lahsun:'garlic',adrak:'ginger',gajar:'carrot',kheera:'cucumber',nimbu:'lemon',kela:'banana',paneer:'paneer',suji:'sooji',rava:'sooji',maggi:'noodles',noodle:'noodles',tofu:'tofu',soya:'soya',chicken:'chicken',fish:'fish',milk:'milk',cheese:'cheese',ghee:'ghee',oat:'oats',bread:'bread',besan:'besan',poha:'poha',tomato:'tomato',tamatar:'tomato',onion:'onion',garlic:'garlic',potato:'potato',carrot:'carrot',capsicum:'capsicum',spinach:'spinach',pea:'peas',cucumber:'cucumber',lemon:'lemon',banana:'banana',apple:'apple',rice:'rice',chawal:'rice',atta:'atta',rajma:'rajma',moong:'moong',toor:'toor',arhar:'toor',chana:'chana',curd:'curd','leftover dal':'leftdal','leftover rice':'leftrice'};
+// Pantry catalogue: "id|Name|picture|days it keeps|flags" (g gluten, d dairy, p peanut, t tree nut, s soy, e egg, m meat, r root/bulb (not Jain), h honey)
+const CATS=[
+['Grains & flours','rice|Rice|🍚|180;brownrice|Brown rice|🍚|180;atta|Atta / roti|🫓|90|g;maida|Maida|🌾|120|g;besan|Besan|🌾|120;sooji|Sooji|🌾|120|g;poha|Poha|🌾|90;oats|Oats|🌾|120|g;dalia|Dalia|🌾|120|g;millet|Millet flour|🌾|120;ragi|Ragi flour|🌾|120;quinoa|Quinoa|🌾|180;sabudana|Sabudana|⚪|180;vermicelli|Vermicelli|🍜|120|g;pasta|Pasta|🍝|180|g;noodles|Instant noodles|🍜|120|g;bread|Bread|🍞|4|g;pav|Pav|🍞|3|g;tortilla|Tortilla / wrap|🫓|7|g;cornflakes|Cornflakes|🥣|90|g'],
+['Dals & beans','moong|Moong dal|🫘|180;toor|Toor dal|🫘|180;masoor|Masoor dal|🫘|180;urad|Urad dal|🫘|180;chanadal|Chana dal|🫘|180;rajma|Rajma|🫘|180;chana|Chana|🫘|180;lobia|Lobia|🫘|180;sprouts|Sprouts|🌱|2;soya|Soya chunks|🌰|180|s;tofu|Tofu|🧊|5|s'],
+['Dairy & eggs','paneer|Paneer|🧀|4|d;curd|Curd|🥣|4|d;milk|Milk|🥛|3|d;buttermilk|Buttermilk|🥛|2|d;cream|Fresh cream|🥛|5|d;butter|Butter|🧈|30|d;ghee|Ghee|🧈|180|d;cheese|Cheese|🧀|20|d;khoya|Khoya|🧀|3|d;egg|Eggs|🥚|14|e'],
+['Vegetables','tomato|Tomato|🍅|5;onion|Onion|🧅|20|r;garlic|Garlic|🧄|20|r;ginger|Ginger|🫚|14|r;potato|Potato|🥔|20|r;sweetpotato|Sweet potato|🍠|14|r;carrot|Carrot|🥕|10|r;beetroot|Beetroot|🟣|10|r;radish|Radish|🥕|7|r;capsicum|Capsicum|🫑|5;spinach|Spinach|🥬|3;methi|Methi|🌿|3;cauliflower|Cauliflower|🥦|5;cabbage|Cabbage|🥬|10;broccoli|Broccoli|🥦|5;brinjal|Brinjal|🍆|5;okra|Bhindi|🫛|4;beans|French beans|🫛|5;peas|Peas|🫛|90;corn|Sweet corn|🌽|5;cucumber|Cucumber|🥒|5;lauki|Lauki|🥒|7;tori|Tori|🥒|5;karela|Karela|🥒|5;zucchini|Zucchini|🥒|6;pumpkin|Pumpkin|🎃|14;mushroom|Mushroom|🍄|4|r;lettuce|Lettuce|🥬|5;springonion|Spring onion|🧅|5|r;greenchilli|Green chilli|🌶️|10;coriander|Coriander|🌿|5;mint|Mint|🌿|5;curryleaves|Curry leaves|🌿|7;lemon|Lemon|🍋|14'],
+['Fruits','banana|Banana|🍌|4;apple|Apple|🍎|14;orange|Orange|🍊|10;mango|Mango|🥭|5;papaya|Papaya|🍈|4;grapes|Grapes|🍇|5;pomegranate|Pomegranate|🔴|14;watermelon|Watermelon|🍉|5;pineapple|Pineapple|🍍|5;guava|Guava|🍐|5;pear|Pear|🍐|7;strawberry|Strawberries|🍓|3;kiwi|Kiwi|🥝|10;avocado|Avocado|🥑|4;coconut|Coconut|🥥|7;dates|Dates|🌴|90;raisins|Raisins|🍇|120'],
+['Meat & fish','chicken|Chicken|🍗|2|m;fish|Fish|🐟|2|m;prawns|Prawns|🦐|2|m;mutton|Mutton|🍖|2|m;keema|Keema|🍖|2|m;sausage|Sausages|🌭|10|m'],
+['Nuts & seeds','peanut|Peanuts|🥜|90|p;peanutbutter|Peanut butter|🥜|90|p;nuts|Almonds / cashews|🌰|120|t;walnuts|Walnuts|🌰|120|t;makhana|Makhana|⚪|90;chia|Chia seeds|⚫|180;flax|Flax seeds|🟤|180;sesame|Sesame|⚪|180'],
+['Sauces & extras','tamarind|Tamarind|🟤|180;jaggery|Jaggery|🟫|180;honey|Honey|🍯|365|h;jam|Jam|🍓|60;ketchup|Ketchup|🍅|60;soysauce|Soy sauce|🥢|180|s;pickle|Pickle|🫙|180;chutney|Green chutney|🌿|3;coconutmilk|Coconut milk|🥥|3;mayo|Mayonnaise|🥚|30|e'],
+['Ready & frozen','frozenparatha|Frozen paratha|🫓|60|g;frozenveg|Frozen mixed veg|🥦|90;momos|Frozen momos|🥟|60|g;nuggets|Frozen nuggets|🍗|60|m;readymeal|Ready-to-eat meal|🍱|180;biscuits|Biscuits|🍪|60|g;namkeen|Namkeen|🥜|60;chips|Chips|🍟|60'],
+['Leftovers','leftdal|Leftover dal|🍲|2;leftrice|Leftover rice|🍚|2;leftsabzi|Leftover sabzi|🥘|2;leftroti|Leftover roti|🫓|2|g']];
+const ING={};
+CATS.forEach(([cat,str])=>str.split(';').forEach(s=>{const [id,n,e,sh,f='']=s.split('|'),g={n,e,s:+sh,cat};
+ if(f.includes('g'))g.al='gluten';if(f.includes('d'))g.al='dairy';if(f.includes('p'))g.al='peanut';if(f.includes('t'))g.al='treenut';if(f.includes('s'))g.al='soy';
+ if(f.includes('e')){g.al='egg';g.m='egg'}if(f.includes('m'))g.m='meat';if(f.includes('r'))g.r=1;if(f.includes('h'))g.h=1;ING[id]=g}));
+const ALIAS={};
+Object.entries(ING).forEach(([id,g])=>{ALIAS[id]=id;g.n.toLowerCase().split('/').forEach(x=>{x=x.trim();if(x)ALIAS[x]=id})});
+Object.assign(ALIAS,{dahi:'curd',yogurt:'curd',yoghurt:'curd',chaas:'buttermilk',malai:'cream',makhan:'butter',aloo:'potato',pyaz:'onion',pyaaz:'onion',lehsun:'garlic',lahsun:'garlic',lassan:'garlic',adrak:'ginger',gajar:'carrot',chukandar:'beetroot',mooli:'radish',shakarkandi:'sweetpotato',palak:'spinach',matar:'peas',pea:'peas',shimla:'capsicum','shimla mirch':'capsicum','bell pepper':'capsicum',gobhi:'cauliflower',gobi:'cauliflower','phool gobhi':'cauliflower','patta gobhi':'cabbage',baingan:'brinjal',eggplant:'brinjal',bhindi:'okra',ladyfinger:'okra',bhutta:'corn',makka:'corn',kheera:'cucumber',ghiya:'lauki','bottle gourd':'lauki',kaddu:'pumpkin',mushrooms:'mushroom',mirchi:'greenchilli',chilli:'greenchilli',chillies:'greenchilli',dhaniya:'coriander',pudina:'mint','kadi patta':'curryleaves',nimbu:'lemon',lime:'lemon',tamatar:'tomato',kela:'banana',seb:'apple',santra:'orange',aam:'mango',angoor:'grapes',anaar:'pomegranate',tarbooz:'watermelon',amrood:'guava',nariyal:'coconut',khajur:'dates',kishmish:'raisins',roti:'atta',chapati:'atta',flour:'atta','wheat flour':'atta',chawal:'rice',suji:'sooji',rava:'sooji',rawa:'sooji',bajra:'millet',jowar:'millet',seviyan:'vermicelli',maggi:'noodles',noodle:'noodles',wrap:'tortilla',dal:'toor',daal:'toor',arhar:'toor',lentil:'toor',chickpea:'chana',chole:'chana',chhole:'chana','kidney bean':'rajma',egg:'egg',anda:'egg',ande:'egg',almond:'nuts',badam:'nuts',cashew:'nuts',kaju:'nuts',akhrot:'walnuts',moongphali:'peanut',groundnut:'peanut',til:'sesame',imli:'tamarind',gud:'jaggery',gur:'jaggery',shahad:'honey',achaar:'pickle',gosht:'mutton',lamb:'mutton',jhinga:'prawns',shrimp:'prawns',mince:'keema','leftover dal':'leftdal','leftover rice':'leftrice','leftover sabzi':'leftsabzi','leftover roti':'leftroti'});
+const AKEYS=Object.keys(ALIAS).sort((a,b)=>b.length-a.length);
+const nm=id=>ING[id]?ING[id].n:((S.pantry.find(p=>p.id===id)||{}).n||id);
 const ALG={dairy:'Dairy',gluten:'Gluten',peanut:'Peanuts',treenut:'Tree nuts',soy:'Soy',egg:'Egg'};
 const DIET={jain:'Jain',vegan:'Vegan',veg:'Vegetarian',egg:'Eggetarian',nonveg:'Non-vegetarian'};
 const DIET_E={jain:'🌿',vegan:'🌱',veg:'🥦',egg:'🥚',nonveg:'🍗'};
@@ -376,6 +396,7 @@ function bad(id){const g=ING[id],P=S.prof;if(!g)return 'unknown';
  if(g.m==='egg'&&!['egg','nonveg'].includes(P.diet))return DIET[P.diet];
  if(P.diet==='vegan'&&g.al==='dairy')return 'Vegan';
  if(P.diet==='jain'&&g.r)return 'Jain';
+ if(g.h&&['vegan','jain'].includes(P.diet))return DIET[P.diet];
  if(g.al&&P.all.includes(g.al))return ALG[g.al]+' allergy';
  if(P.dis.includes(id))return 'dislike';return ''}
 function check(d){if(d.req.some(bad))return null;return {used:[...d.req,...d.opt.filter(i=>!bad(i))],drop:d.opt.filter(bad)}}
@@ -467,8 +488,13 @@ function renderFoods(){const q=($('#fq').value||'').trim().toLowerCase();
  const list=q?LOGGABLE.filter(x=>x.n.toLowerCase().includes(q)).slice(0,18):FOODS.slice(0,12);
  $('#fgrid').innerHTML=list.length?list.map(x=>`<button type="button" class="tile" data-a="food" data-k="${x.key}"><span class="em">${x.e}</span><span class="nm">${esc(x.n)}</span><span class="d">${x.kcal} kcal</span></button>`).join(''):'<p class="note">No match. Add it below with your own estimate.</p>'}
 function renderPantry(){const P=[...S.pantry].sort((a,b)=>dl(a)-dl(b));
- $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id];if(!g)return '';return `<div class="tile${n<=2?' soon':''}"><span class="em">${g.e}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${it.id}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
- $('#pgrid').innerHTML=Object.entries(ING).filter(([k])=>!S.pantry.some(x=>x.id===k)).map(([k,g])=>{const b=bad(k);return `<button type="button" class="tile" data-a="padd" data-id="${k}"${b&&b!=='dislike'?` disabled title="Not for you: ${b}"`:''}><span class="em">${g.e}</span><span class="nm">${esc(g.n)}</span></button>`}).join('')}
+ $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'};return `<div class="tile${n<=2?' soon':''}"><span class="em">${g.e}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${esc(it.id)}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
+ renderPGrid()}
+function renderPGrid(){const q=($('#ptext').value||'').trim().toLowerCase(),last=q.split(/,|;|\band\b/).pop().trim();
+ const hit=(k,g)=>!last||g.n.toLowerCase().includes(last)||Object.keys(ALIAS).some(a=>ALIAS[a]===k&&a.startsWith(last));
+ const html=CATS.map(([cat])=>{const items=Object.entries(ING).filter(([k,g])=>g.cat===cat&&!S.pantry.some(x=>x.id===k)&&hit(k,g));
+  return items.length?`<h3 class="cat">${cat}</h3><div class="tiles">${items.map(([k,g])=>{const b=bad(k);return `<button type="button" class="tile" data-a="padd" data-id="${k}"${b&&b!=='dislike'?` disabled title="Not for you: ${b}"`:''}><span class="em">${g.e}</span><span class="nm">${esc(g.n)}</span></button>`}).join('')}</div>`:''}).join('');
+ $('#pgrid').innerHTML=html||(last?`<p class="note">"${esc(last)}" isn't in the list. Press Add and it will be added to your kitchen under that name.</p>`:'<p class="note">Everything in the list is already in your kitchen.</p>')}
 function opts(k,list,cur){return `<div class="opts">${list.map(([v,l])=>`<button type="button" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function renderProfile(){const P=S.prof;
  $('#prof1').innerHTML=`<h2>Your food profile</h2>
@@ -485,7 +511,15 @@ function renderProfile(){const P=S.prof;
  $('#pf-dis').value=P.dis.map(i=>ING[i]?ING[i].n:i).join(', ');$('#pf-wt').value=P.wt||''}
 function render(){renderHero();renderNow();renderPantry();if(!document.activeElement||!document.activeElement.closest('#s-profile'))renderProfile();renderLog()}
 
-function matchIngs(t){t=' '+t.toLowerCase()+' ';const f=new Set();for(const [k,v] of Object.entries(ALIAS))if(new RegExp('[^a-z]'+k+'(e?s)?[^a-z]').test(t))f.add(v);if(f.has('leftdal'))f.delete('toor');if(f.has('leftrice'))f.delete('rice');return [...f]}
+function matchIngs(t){t=' '+t.toLowerCase()+' ';const f=new Set();
+ for(const k of AKEYS){const re=new RegExp('([^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(e?s)?(?=[^a-z])','g');if(re.test(t)){f.add(ALIAS[k]);t=t.replace(re,'$1 ')}}
+ return [...f]}
+// read a typed list: known items become catalogue items, anything else is added under its own name
+function readItems(text){const out=[];
+ text.split(/,|;|\n|&|\band\b|\baur\b/i).map(s=>s.replace(/\b\d+(\.\d+)?\s*(kg|gm|g|grams?|l|ml|litres?|liters?|pcs?|pieces?|packets?|packs?|dozen|bunch(es)?)?\b/gi,' ').replace(/\b(some|a few|few|a little|little|half|of)\b/gi,' ').replace(/\s+/g,' ').trim()).filter(s=>s.length>1)
+  .forEach(tok=>{const ids=matchIngs(tok);if(ids.length)ids.forEach(id=>{if(!out.some(o=>o.id===id))out.push({id})});else{const n=tok.charAt(0).toUpperCase()+tok.slice(1);if(!out.some(o=>o.n===n))out.push({n})}});
+ return out}
+function addCustom(n){const id='x-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),e=S.pantry.find(p=>p.id===id),now=Date.now();if(e){e.at=now;e.d=7}else S.pantry.push({id,at:now,d:7,n,e:'🥫'})}
 function addP(ids){const now=Date.now();ids.forEach(id=>{const e=S.pantry.find(x=>x.id===id);if(e){e.at=now;e.d=ING[id].s}else S.pantry.push({id,at:now,d:ING[id].s})})}
 function parse(raw){const t=raw.toLowerCase(),C=S.ctx,ch=new Set(C.chips),got=[];let pant=false;
  if(/before (my |the )?(gym|workout|run|class)|pre[- ]?workout/.test(t)){ch.add('pre');ch.delete('post');got.push('before a workout')}
@@ -531,7 +565,9 @@ function show(){let h=(location.hash||'#now').slice(1);if(h==='history')h='log';
 
 function start(){S=load();
  $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;const got=parse(v);$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
- $('#padd').addEventListener('submit',e=>{e.preventDefault();const ids=matchIngs($('#ptext').value);if(ids.length){addP(ids);commit('pantry');toast('Added '+ids.map(i=>ING[i].n.toLowerCase()).join(', ')+'.')}else toast("Couldn't recognise those items.");$('#ptext').value='';skip.clear();render()});
+$('#padd').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#ptext').value);if(!r.length){toast('Type what you have, separated by commas.');return}
+ r.forEach(x=>x.id?addP([x.id]):addCustom(x.n));commit('pantry');toast('Added '+r.map(x=>x.id?ING[x.id].n.toLowerCase():x.n).join(', ')+'.');$('#ptext').value='';skip.clear();render()});
+$('#ptext').addEventListener('input',renderPGrid);
  $('#cform').addEventListener('submit',e=>{e.preventDefault();const n=$('#cn').value.trim(),k=+$('#ck').value||0,p=+$('#cp').value||0;if(!n||!k){toast('Add a name and an estimate of calories.');return}
   const f=r0(k*.3/9),c=Math.max(0,r0((k-p*4-f*9)/4));logMeal({n,e:'🍽️',kcal:k,p,c,f},1,'now');$('#cn').value=$('#ck').value=$('#cp').value=''});
  $('#fq').addEventListener('input',renderFoods);
@@ -560,7 +596,7 @@ function start(){S=load();
   else if(a==='more'){last.forEach(x=>skip.add(x.d.id));renderNow();$('#cards').scrollIntoView({block:'nearest'})}
   else if(a==='allow'){S.never=S.never.filter(i=>i!==b.dataset.id);commit('learn');render()}
   else if(a==='padd'){addP([b.dataset.id]);commit('pantry');skip.clear();render()}
-  else if(a==='prm'){const prev=S.pantry.map(p=>({...p})),id=b.dataset.id;S.pantry=S.pantry.filter(p=>p.id!==id);commit('pantry');render();toast(`Removed ${ING[id].n}.`,()=>{S.pantry=prev;commit('pantry');render()})}
+  else if(a==='prm'){const prev=S.pantry.map(p=>({...p})),id=b.dataset.id;S.pantry=S.pantry.filter(p=>p.id!==id);commit('pantry');render();toast(`Removed ${nm(id)}.`,()=>{S.pantry=prev;commit('pantry');render()})}
   else if(a==='food'){const it=LOGGABLE.find(f=>f.key===b.dataset.k);if(it)openFood(it)}
   else if(a==='food-add'){const {it,por,when}=pending;$('#ov').hidden=true;logMeal(it,por,when)}
   else if(a==='mdel'){const m=S.meals.find(y=>y.id===b.dataset.id);if(!m)return;dropMeal(m.id);render();toast(`Removed ${m.n}.`,()=>{putMeal(m);render()})}
