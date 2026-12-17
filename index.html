@@ -128,11 +128,12 @@ header{padding-top:env(safe-area-inset-top,0px)}
 .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .cat{font-size:18px;margin:24px 0 10px;color:var(--lav2)}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
  <nav aria-label="Sections"><a href="#now">Now</a><a href="#log">Food log</a><a href="#pantry">Pantry</a><a href="#profile">Profile</a></nav>
- <div class="acct"><button type="button" class="ghost" id="installBtn" hidden>Install app</button><button type="button" id="acctBtn" data-a="acct">Sign in</button></div>
+ <div class="acct"><button type="button" class="ghost" id="installBtn" hidden>Install app</button><button type="button" id="acctBtn" data-a="acct" hidden>Sign in</button></div>
 </div></header>
 
 <main>
@@ -202,7 +203,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
  </div></section>
 </main>
 
-<footer class="band"><div class="wrap note">Starts with a sample profile and pantry until you change them. Sign in to keep your food log, profile and pantry in your account and use them on any device; without signing in they stay on this device. Nutrition numbers are rough estimates (about ±20%), not medical advice. Ordering opens a search on the delivery app; no live prices, ratings or delivery times are shown.</div></footer>
+<footer class="band"><div class="wrap note">Starts with a sample profile and pantry until you change them. Your food log, profile and pantry are saved on this device. Nutrition numbers are rough estimates (about ±20%), not medical advice. Ordering opens a search on the delivery app; no live prices, ratings or delivery times are shown.</div></footer>
 
 <div class="overlay" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" id="sheet"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
@@ -231,6 +232,17 @@ const ING={};
 CATS.forEach(([cat,str])=>str.split(';').forEach(s=>{const [id,n,e,sh,f='']=s.split('|'),g={n,e,s:+sh,cat};
  if(f.includes('g'))g.al='gluten';if(f.includes('d'))g.al='dairy';if(f.includes('p'))g.al='peanut';if(f.includes('t'))g.al='treenut';if(f.includes('s'))g.al='soy';
  if(f.includes('e')){g.al='egg';g.m='egg'}if(f.includes('m'))g.m='meat';if(f.includes('r'))g.r=1;if(f.includes('h'))g.h=1;ING[id]=g}));
+// drawn pictures for items whose emoji would look the same as another's
+const SVGI={
+paneer:'<rect x="3" y="15" width="12" height="12" rx="2" fill="#fffaf0" stroke="#d8cba6" stroke-width="1.2"/><rect x="17" y="15" width="12" height="12" rx="2" fill="#fffaf0" stroke="#d8cba6" stroke-width="1.2"/><rect x="10" y="3.5" width="12" height="12" rx="2" fill="#fffdf7" stroke="#d8cba6" stroke-width="1.2"/><path d="M5 17h8M19 17h8M12 5.5h8" stroke="#fff" stroke-width="1.4"/>',
+ghee:'<rect x="9" y="3" width="14" height="5" rx="1.5" fill="#a86b32"/><rect x="6.5" y="8" width="19" height="21" rx="5" fill="#f4c542" stroke="#c9961f" stroke-width="1.2"/><rect x="10.5" y="14" width="11" height="8" rx="1.5" fill="#fff4cf"/><path d="M9 11c1 4 1 11 0 15" stroke="#ffe38a" stroke-width="1.6" fill="none"/>',
+butter:'<rect x="2.5" y="18" width="27" height="10" rx="2" fill="#dbe6ff"/><path d="M6 16l4-6h16l-4 6z" fill="#fff3b0" stroke="#d8b23a" stroke-width="1"/><rect x="6" y="16" width="16" height="9" rx="1" fill="#ffe27a" stroke="#d8b23a" stroke-width="1"/><path d="M22 16l4-6v9l-4 6z" fill="#f2cf55" stroke="#d8b23a" stroke-width="1"/>',
+khoya:'<ellipse cx="16" cy="25" rx="13" ry="4" fill="#e9e1ff"/><circle cx="11" cy="19" r="6" fill="#f1dcb4"/><circle cx="20" cy="18" r="6.5" fill="#ecd3a4"/><circle cx="15.5" cy="13" r="5" fill="#f6e6c6"/><circle cx="13" cy="18" r="1" fill="#d8bb85"/><circle cx="21" cy="17" r="1" fill="#d8bb85"/>',
+cream:'<path d="M7 13h18l-2.5 15h-13z" fill="#cfdcff" stroke="#9fb1e6" stroke-width="1"/><path d="M6.5 13c0-6 4.5-9 9.5-9s9.5 3 9.5 9z" fill="#fffdf6" stroke="#e1d7c3" stroke-width="1"/><path d="M13 7c2 1 4 1 6 0" stroke="#e1d7c3" fill="none"/>',
+buttermilk:'<path d="M8 4h16l-2.5 24h-11z" fill="#f6f3ea" stroke="#c9c0aa" stroke-width="1.2"/><path d="M8.6 9h14.8" stroke="#c9c0aa"/><circle cx="13" cy="14" r="1.3" fill="#4f9d52"/><circle cx="18" cy="18" r="1.1" fill="#4f9d52"/><circle cx="14.5" cy="22" r="1" fill="#4f9d52"/>',
+tofu:'<path d="M4 13l10-6 14 4-10 6z" fill="#fbf6e6" stroke="#d6cba8" stroke-width="1"/><path d="M4 13v10l14 5V17z" fill="#f3ead0" stroke="#d6cba8" stroke-width="1"/><path d="M18 17v11l10-6V11z" fill="#e8ddbc" stroke="#d6cba8" stroke-width="1"/>'};
+Object.keys(SVGI).forEach(k=>{if(ING[k])ING[k].svg=k});
+const ico=g=>g&&g.svg?`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">${SVGI[g.svg]}</svg>`:(g?g.e:'🥫');
 const ALIAS={};
 Object.entries(ING).forEach(([id,g])=>{ALIAS[id]=id;g.n.toLowerCase().split('/').forEach(x=>{x=x.trim();if(x)ALIAS[x]=id})});
 Object.assign(ALIAS,{dahi:'curd',yogurt:'curd',yoghurt:'curd',chaas:'buttermilk',malai:'cream',makhan:'butter',aloo:'potato',pyaz:'onion',pyaaz:'onion',lehsun:'garlic',lahsun:'garlic',lassan:'garlic',adrak:'ginger',gajar:'carrot',chukandar:'beetroot',mooli:'radish',shakarkandi:'sweetpotato',palak:'spinach',matar:'peas',pea:'peas',shimla:'capsicum','shimla mirch':'capsicum','bell pepper':'capsicum',gobhi:'cauliflower',gobi:'cauliflower','phool gobhi':'cauliflower','patta gobhi':'cabbage',baingan:'brinjal',eggplant:'brinjal',bhindi:'okra',ladyfinger:'okra',bhutta:'corn',makka:'corn',kheera:'cucumber',ghiya:'lauki','bottle gourd':'lauki',kaddu:'pumpkin',mushrooms:'mushroom',mirchi:'greenchilli',chilli:'greenchilli',chillies:'greenchilli',dhaniya:'coriander',pudina:'mint','kadi patta':'curryleaves',nimbu:'lemon',lime:'lemon',tamatar:'tomato',kela:'banana',seb:'apple',santra:'orange',aam:'mango',angoor:'grapes',anaar:'pomegranate',tarbooz:'watermelon',amrood:'guava',nariyal:'coconut',khajur:'dates',kishmish:'raisins',roti:'atta',chapati:'atta',flour:'atta','wheat flour':'atta',chawal:'rice',suji:'sooji',rava:'sooji',rawa:'sooji',bajra:'millet',jowar:'millet',seviyan:'vermicelli',maggi:'noodles',noodle:'noodles',wrap:'tortilla',dal:'toor',daal:'toor',arhar:'toor',lentil:'toor',chickpea:'chana',chole:'chana',chhole:'chana','kidney bean':'rajma',egg:'egg',anda:'egg',ande:'egg',almond:'nuts',badam:'nuts',cashew:'nuts',kaju:'nuts',akhrot:'walnuts',moongphali:'peanut',groundnut:'peanut',til:'sesame',imli:'tamarind',gud:'jaggery',gur:'jaggery',shahad:'honey',achaar:'pickle',gosht:'mutton',lamb:'mutton',jhinga:'prawns',shrimp:'prawns',mince:'keema','leftover dal':'leftdal','leftover rice':'leftrice','leftover sabzi':'leftsabzi','leftover roti':'leftroti'});
@@ -351,11 +363,12 @@ async function pull(){if(!sb||!user)return;if(!navigator.onLine){setSync('offlin
   S.sample=false}
  saveLocal();render();await flush();if(!queue.length)setSync('cloud')}
 function setSync(s){cloud=s;const el=$('#sync');if(!el)return;el.className='sync '+(s==='cloud'?'ok':s==='err'||s==='offline'?'err':'');
- el.querySelector('span').textContent={cloud:'Synced to your account'+(user&&user.email?' ('+user.email+')':''),guest:'Saved on this device only.',nocfg:'Saved on this device only (accounts are not set up yet).',loading:'Syncing with your account…',offline:"You're offline. Changes are saved and will sync when you're back online.",err:"Couldn't reach your account just now. Changes are saved on this device and will sync later."}[s];
+ el.querySelector('span').textContent={cloud:'Synced to your account'+(user&&user.email?' ('+user.email+')':''),guest:'Saved on this device only.',nocfg:'Saved on this device.',loading:'Syncing with your account…',offline:"You're offline. Changes are saved and will sync when you're back online.",err:"Couldn't reach your account just now. Changes are saved on this device and will sync later."}[s];
  el.querySelector('button').hidden=s!=='guest'}
 function acctUI(){$('#acctBtn').textContent=user?'Account':'Sign in'}
 async function initAuth(){
  if(!CFG.supabaseUrl||/YOUR-PROJECT/.test(CFG.supabaseUrl)||!window.supabase){setSync('nocfg');return}
+ $('#acctBtn').hidden=false;
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  try{const {data}=await sb.auth.getSession();user=data.session?data.session.user:null}catch(e){user=null}
  acctUI();if(user)pull();else setSync('guest');
@@ -371,12 +384,21 @@ function openAcct(){let h;
  else if(otpEmail)h=`<h2 id="dt">Check your email</h2><p>We sent a sign-in code to <b>${esc(otpEmail)}</b>. Type it here, or tap the link in the email on this device.</p><form id="oform" class="ask"><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" aria-label="Sign-in code" maxlength="10"><button type="submit">Sign in</button></form><p><button type="button" class="link" data-a="otpback">Use a different email</button></p>`;
  else h=`<h2 id="dt">Sign in</h2><p>Keep your food log safe and use it on your phone and laptop. No password: we email you a code.</p><form id="aform" class="ask"><input id="aemail" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email" required><button type="submit">Send code</button></form>`;
  $('#sheet').innerHTML=h+`<p style="margin:14px 0 0"><button type="button" class="link" data-a="close">Close</button></p>`;$('#ov').hidden=false;$('#ov').cur=null;const f=$('#sheet input');if(f)f.focus()}
-function setupInstall(){const b=$('#installBtn');if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;b.hidden=false});
- if(/iphone|ipad|ipod/i.test(navigator.userAgent))b.hidden=false;
- b.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;b.hidden=true}
-  else{$('#sheet').innerHTML=`<h2 id="dt">Install on iPhone</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose "Add to Home Screen", then Add.</li></ol><button type="button" class="ghost" data-a="close">Close</button>`;$('#ov').hidden=false}});
- addEventListener('appinstalled',()=>b.hidden=true)}
+function setupInstall(){const b=$('#installBtn'),ua=navigator.userAgent;
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+ b.hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+ addEventListener('appinstalled',()=>{b.hidden=true;toast('Installed. Open Ab Kya Khaun from your home screen.')});
+ b.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return}
+  const ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|Line\/|Snapchat|LinkedInApp|GSA\//i.test(ua),
+   otherIOS=/CriOS|FxiOS|EdgiOS/i.test(ua),android=/android/i.test(ua),mac=/macintosh/i.test(ua)&&!ios,safari=/safari/i.test(ua)&&!/chrome|chromium|crios|edg/i.test(ua);
+  let t,steps;
+  if(inapp){t='Open it in Safari first';steps=["This page is open inside another app, which can't install it.",'Tap the ⋯ or share menu and choose "Open in Safari" (or "Open in browser").','Then tap Install app again.']}
+  else if(ios){t='Install on iPhone';steps=[otherIOS?'Tap the Share button (square with an arrow) in the address bar or the ⋯ menu. If "Add to Home Screen" is not there, open this page in Safari instead.':'Tap the Share button: the square with an arrow, at the bottom of Safari (top right on iPad).','Scroll down and tap "Add to Home Screen". If it is missing, tap "Edit Actions" at the bottom of the list and add it.','If you see "Open as Web App", keep it switched on. Tap Add.','Open Ab Kya Khaun from your home screen.']}
+  else if(android){t='Install on Android';steps=['Tap the ⋮ menu at the top right of Chrome.','Tap "Install app" or "Add to Home screen".','Tap Install.']}
+  else if(mac&&safari){t='Add to your Mac';steps=['In Safari, open the File menu.','Choose "Add to Dock…", then Add.']}
+  else{t='Install on this computer';steps=['Click the install icon (a screen with a down arrow) at the right of the address bar, or open the browser menu.','Choose "Install Ab Kya Khaun" (in some browsers: Cast, save and share → Install page as app).']}
+  $('#sheet').innerHTML=`<h2 id="dt">${t}</h2><ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">App link: ${esc(location.origin+location.pathname)}</p><button type="button" class="ghost" data-a="close">Close</button>`;$('#ov').hidden=false})}
 document.addEventListener('submit',async e=>{const f=e.target;
  if(f.id==='aform'){e.preventDefault();const em=$('#aemail').value.trim(),b=f.querySelector('button');b.disabled=true;b.textContent='Sending…';
   const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -461,7 +483,7 @@ function renderNow(){const {c,out}=recommend();last=out;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
  $('#cards').innerHTML=out.map((x,i)=>{const d=x.d;const sub=d.t==='cook'?`${d.min} min · ~${d.p} g protein`:`Delivery · ~${d.p} g protein`;
  return `<article class="card"><div class="pic" role="img" aria-label="${esc(d.n)}">${d.e}</div><div class="kind">${esc(x.label)} · ${sub}</div><h3>${esc(d.n)}</h3><p class="why">${esc(reasons(x,c)[0]||'')}</p>
- <div class="ings">${x.ck.used.slice(0,7).map(id=>`<span class="${x.miss.includes(id)?'no':''}" title="${ING[id].n}">${ING[id].e}</span>`).join('')}</div>
+ <div class="ings">${x.ck.used.slice(0,7).map(id=>`<span class="${x.miss.includes(id)?'no':''}" title="${ING[id].n}">${ico(ING[id])}</span>`).join('')}</div>
  ${x.miss.length?`<div class="miss">Need to get: ${x.miss.map(i=>ING[i].n.toLowerCase()).join(', ')}</div>`:''}
  <div class="acts"><button type="button" data-a="open" data-i="${i}">${d.t==='cook'?'See recipe':'Order this'}</button><button type="button" class="ghost" data-a="ate" data-i="${i}">Ate this</button><button type="button" class="ghost" data-a="skip" data-i="${i}">Not now</button></div></article>`}).join('')}
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();
@@ -488,12 +510,12 @@ function renderFoods(){const q=($('#fq').value||'').trim().toLowerCase();
  const list=q?LOGGABLE.filter(x=>x.n.toLowerCase().includes(q)).slice(0,18):FOODS.slice(0,12);
  $('#fgrid').innerHTML=list.length?list.map(x=>`<button type="button" class="tile" data-a="food" data-k="${x.key}"><span class="em">${x.e}</span><span class="nm">${esc(x.n)}</span><span class="d">${x.kcal} kcal</span></button>`).join(''):'<p class="note">No match. Add it below with your own estimate.</p>'}
 function renderPantry(){const P=[...S.pantry].sort((a,b)=>dl(a)-dl(b));
- $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'};return `<div class="tile${n<=2?' soon':''}"><span class="em">${g.e}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${esc(it.id)}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
+ $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'};return `<div class="tile${n<=2?' soon':''}"><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${esc(it.id)}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
  renderPGrid()}
 function renderPGrid(){const q=($('#ptext').value||'').trim().toLowerCase(),last=q.split(/,|;|\band\b/).pop().trim();
  const hit=(k,g)=>!last||g.n.toLowerCase().includes(last)||Object.keys(ALIAS).some(a=>ALIAS[a]===k&&a.startsWith(last));
  const html=CATS.map(([cat])=>{const items=Object.entries(ING).filter(([k,g])=>g.cat===cat&&!S.pantry.some(x=>x.id===k)&&hit(k,g));
-  return items.length?`<h3 class="cat">${cat}</h3><div class="tiles">${items.map(([k,g])=>{const b=bad(k);return `<button type="button" class="tile" data-a="padd" data-id="${k}"${b&&b!=='dislike'?` disabled title="Not for you: ${b}"`:''}><span class="em">${g.e}</span><span class="nm">${esc(g.n)}</span></button>`}).join('')}</div>`:''}).join('');
+  return items.length?`<h3 class="cat">${cat}</h3><div class="tiles">${items.map(([k,g])=>{const b=bad(k);return `<button type="button" class="tile" data-a="padd" data-id="${k}"${b&&b!=='dislike'?` disabled title="Not for you: ${b}"`:''}><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span></button>`}).join('')}</div>`:''}).join('');
  $('#pgrid').innerHTML=html||(last?`<p class="note">"${esc(last)}" isn't in the list. Press Add and it will be added to your kitchen under that name.</p>`:'<p class="note">Everything in the list is already in your kitchen.</p>')}
 function opts(k,list,cur){return `<div class="opts">${list.map(([v,l])=>`<button type="button" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function renderProfile(){const P=S.prof;
@@ -540,7 +562,7 @@ function openDetail(x){const d=x.d,c=ctx();
  let h=`<div class="head"><div class="pic">${d.e}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div></div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
  <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make.`:''}</p>`;
- if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ING[i].e}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?'You have it':d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p>`}
+ if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?'You have it':d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p>`}
  else{h+=`<h3>How to order</h3><p>Search for this dish and pick a well-rated place with a delivery time that suits you.</p>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}<p><a class="ext" href="https://www.swiggy.com/search?query=${encodeURIComponent(d.n)}" target="_blank" rel="noopener">Search "${esc(d.n)}" on Swiggy</a></p><p class="note">Typical price: ${'₹'.repeat(d.tier)}. Live prices and delivery times show in the delivery app.</p>`}
  h+=`<div class="acts" style="margin-top:18px"><button type="button" data-a="ate-d">Ate this</button><button type="button" class="ghost" data-a="close">Close</button></div><p style="margin:10px 0 0"><button type="button" class="link" data-a="never-d">Never suggest this again</button></p>`;
  $('#sheet').innerHTML=h;$('#ov').hidden=false;$('#ov').cur=x;$('#sheet').querySelector('button').focus()}
