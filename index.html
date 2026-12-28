@@ -98,7 +98,7 @@ button.tile:disabled{opacity:.3;cursor:not-allowed}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);background:var(--card);border-radius:999px;padding:6px 14px;margin-bottom:16px}
 .sync i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .sync.ok i{background:var(--lav)}.sync.err i{background:var(--warn)}
-.custom{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:8px;margin-top:12px}
+.custom{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:8px;margin-top:12px}
 .custom input{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
 @media(max-width:560px){.custom{grid-template-columns:1fr 1fr}.custom input:first-child{grid-column:1/-1}}
 .overlay{position:fixed;inset:0;background:rgba(5,3,12,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
@@ -129,6 +129,8 @@ header{padding-top:env(safe-area-inset-top,0px)}
 footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .cat{font-size:18px;margin:24px 0 10px;color:var(--lav2)}
 .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em}
+#tundo{flex:none;white-space:nowrap;padding-left:16px;padding-right:16px}
+.nut{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--lav2)}.nut b{font-size:16px}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
@@ -178,6 +180,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
     <form class="custom" id="cform">
      <input id="cn" placeholder="What you ate" aria-label="Food name">
      <input id="ck" type="number" min="0" inputmode="numeric" placeholder="kcal" aria-label="Calories">
+     <input id="cc" type="number" min="0" inputmode="numeric" placeholder="Carbs g" aria-label="Carbs in grams">
      <input id="cp" type="number" min="0" inputmode="numeric" placeholder="Protein g" aria-label="Protein in grams">
      <button type="submit">Add</button>
     </form>
@@ -292,13 +295,133 @@ const D=[
 {id:'o-hakka',e:'🍜',n:'Hakka noodles with chilli paneer',t:'order',cu:'Indo-Chinese',req:['noodles','paneer','capsicum'],opt:['garlic','onion','ginger'],p:22,kcal:750,c:85,h:2,sp:2,sl:['d','late'],tg:['indulgent'],tier:2},
 {id:'o-tikka',e:'🍢',n:'Paneer tikka with mint curd',t:'order',cu:'North Indian',req:['paneer','curd','capsicum'],opt:['onion'],p:28,kcal:450,c:15,h:1,sp:1,sl:['s','d','late'],tg:[],tier:2}
 ];
+// more dishes, compact: id|picture|name|cuisine|min|needs|optional|protein|kcal|carbs|heaviness 1-3|spice 0-2|meals|tags|steps (separated by ~)
+const NI='North Indian',SI='South Indian',HS='Home-style',IC='Indo-Chinese',CO='Continental';
+[['matarpaneer','🍛','Matar paneer with roti',NI,25,'paneer peas tomato atta','onion ginger garlic',26,560,55,2,1,'l d','','Cook a tomato masala with cumin and chilli (plus onion, ginger, garlic if using).~Add peas and a cup of water; simmer 8 minutes.~Add paneer cubes for 3 minutes and serve with rotis.'],
+['paneersalad','🥗','Grilled paneer salad',CO,12,'paneer cucumber tomato lemon','lettuce capsicum corn',24,360,14,1,0,'l s d','fresh','Sear thick paneer slices until golden.~Chop the cucumber and tomato.~Toss with lemon, salt and pepper and put the paneer on top.'],
+['paneersand','🥪','Grilled paneer sandwich',HS,15,'bread paneer capsicum','tomato onion chutney',22,430,38,2,1,'b s d','','Crumble the paneer and mix with chopped capsicum, chilli and salt.~Fill the bread and grill in a pan until crisp on both sides.'],
+['vegpulao','🍚','Veg pulao',NI,25,'rice peas','carrot beans cauliflower corn mint curd',10,430,75,2,1,'l d','','Temper cumin, bay leaf and cloves in oil.~Add the vegetables for 2 minutes, then washed rice.~Add twice the water and cook covered until done.'],
+['lemonrice','🍋','Lemon rice',SI,12,'rice lemon','peanut curryleaves greenchilli',8,380,65,1,1,'l d','fresh','Use cooked, cooled rice.~Temper mustard seeds, curry leaves, chilli and peanuts in oil with turmeric.~Toss in the rice, switch off and stir in lemon juice and salt.'],
+['cholerice','🍛','Chole chawal',NI,30,'chana tomato rice','onion ginger garlic',18,560,90,3,1,'l d','comfort','Use boiled chana.~Cook a tomato masala (plus onion, ginger, garlic if using) with chole masala.~Simmer the chana in it for 12 minutes and serve over rice.'],
+['kadhi','🍲','Kadhi chawal',NI,30,'besan curd rice','curryleaves methi greenchilli',15,480,70,2,1,'l d','comfort','Whisk curd, besan, turmeric and 3 cups of water until smooth.~Simmer for 20 minutes, stirring often.~Temper cumin, methi seeds and red chilli in oil, pour over and serve with rice.'],
+['sambarrice','🍲','Sambar rice',SI,35,'toor rice tamarind','lauki brinjal okra beans carrot curryleaves',16,480,82,2,1,'l d','comfort','Pressure-cook the dal until soft.~Simmer vegetables in tamarind water with sambar powder until tender.~Mix in the dal, temper mustard seeds and curry leaves, and serve with rice.'],
+['laukidal','🍲','Lauki chana dal with rice',HS,35,'chanadal lauki rice','tomato ginger',17,470,80,2,1,'l d','','Pressure-cook chana dal and lauki cubes with turmeric for 4 whistles.~Temper cumin, chilli and tomato in oil and stir in.~Serve with rice.'],
+['dalpalak','🥬','Dal palak with rice',HS,30,'toor spinach rice','tomato garlic ghee',18,480,78,2,1,'l d','','Pressure-cook the dal with turmeric.~Add chopped spinach and simmer 5 minutes.~Temper cumin and chilli (garlic if using) and pour over. Serve with rice.'],
+['lobia','🍛','Lobia curry with roti',NI,35,'lobia tomato atta','onion garlic ginger',19,500,80,2,1,'l d','','Pressure-cook soaked lobia for 4 whistles.~Cook a tomato masala and simmer the lobia in it for 10 minutes.~Serve with rotis.'],
+['soyabhurji','🌯','Soya bhurji with roti',HS,18,'soya atta tomato','onion capsicum peas',32,450,48,2,1,'l d','','Soak soya chunks in hot water 8 minutes, squeeze and chop finely.~Cook tomato with turmeric and chilli, add the soya and fry 5 minutes.~Serve with rotis.'],
+['tofubhurji','🌯','Tofu bhurji wrap',HS,12,'tofu atta tomato','onion capsicum spinach',24,430,45,2,1,'b l d','','Crumble the tofu.~Cook tomato with turmeric, cumin and chilli, add the tofu and fry 4 minutes.~Roll up in warm rotis.'],
+['ragidosa','🥞','Ragi dosa',SI,15,'ragi curd','onion greenchilli curryleaves coriander',9,300,48,1,1,'b s d','','Mix ragi flour, curd, salt and water into a thin batter.~Add chopped chilli and coriander.~Pour thin on a hot tawa and cook until crisp.'],
+['moongchilla','🥞','Moong dal chilla',NI,20,'moong greenchilli','ginger paneer coriander spinach',18,320,42,1,1,'b s d','','Start with moong dal soaked for 3 hours. Blend with chilli and salt.~Spread on a hot oiled tawa.~Fill with paneer if you have it, fold and serve.'],
+['dalia','🥣','Veg dalia',HS,20,'dalia peas','carrot beans tomato ginger',11,320,58,1,0,'b d late','comfort','Dry-roast the dalia for 3 minutes.~Add vegetables, salt and 3 cups of water.~Pressure-cook for 2 whistles.'],
+['chiaoats','🥣','Creamy chia oats',CO,8,'oats milk chia','mango strawberry banana nuts dates',15,370,50,1,0,'b s','','Simmer oats in milk for 4 minutes.~Stir in the chia and rest 3 minutes.~Top with fruit.'],
+['avotoast','🥑','Avocado toast',CO,7,'bread avocado lemon','tomato sesame egg',8,340,34,1,0,'b s','fresh','Toast the bread.~Mash avocado with lemon, salt and pepper.~Spread and finish with chilli flakes.'],
+['vegsand','🥪','Veg sandwich',HS,7,'bread cucumber tomato','cheese butter chutney lettuce',9,280,42,1,0,'b s','fresh','Slice the vegetables thinly.~Layer in bread with chutney or butter if using.~Season with salt and pepper.'],
+['pbtoast','🍌','Peanut butter banana toast',CO,4,'bread peanutbutter banana','chia',13,390,50,1,0,'b s','','Toast the bread.~Spread with peanut butter and top with sliced banana.'],
+['cornchaat','🌽','Masala corn',HS,8,'corn lemon','butter coriander',6,210,38,1,1,'s','','Boil or steam the corn for 5 minutes.~Toss with lemon, chilli and chaat masala.'],
+['makhana','🍿','Roasted makhana',HS,8,'makhana','ghee',5,180,28,1,1,'s late','','Roast makhana on low heat for 6–7 minutes until crunchy.~Toss with a little oil or ghee, salt and pepper.'],
+['sabudana','🍚','Sabudana khichdi',HS,15,'sabudana peanut','potato lemon greenchilli',8,420,66,2,1,'b s','comfort','Start with sabudana soaked for 4 hours and drained.~Temper cumin and chilli, add crushed peanuts and the sabudana.~Cook 5 minutes until translucent; finish with lemon.'],
+['tompasta','🍝','Tomato pasta',CO,20,'pasta tomato','garlic cheese capsicum mushroom corn',13,480,82,2,1,'l d','comfort indulgent','Boil the pasta.~Cook chopped tomatoes down with salt and chilli flakes (garlic if using).~Toss together, with cheese on top if you like.'],
+['mushtoast','🍄','Mushroom toast',CO,12,'mushroom bread','garlic butter cheese',11,280,34,1,0,'b s d','','Fry sliced mushrooms on high heat until browned.~Season with salt and pepper.~Pile onto toast.'],
+['quinoabowl','🥗','Quinoa veg bowl',CO,20,'quinoa cucumber tomato lemon','chana corn avocado mint',13,390,60,1,0,'l d','fresh','Cook quinoa in twice the water for 15 minutes.~Cool a little and toss with the vegetables, lemon and salt.'],
+['thepla','🫓','Methi thepla with curd',HS,25,'atta methi curd','ginger sesame',13,400,58,2,1,'b l s','','Knead atta with chopped methi, a little curd, turmeric and chilli.~Roll thin and cook on a tawa with oil.~Serve with curd.'],
+['fruitchaat','🍎','Fruit chaat',HS,6,'apple banana lemon','pomegranate guava grapes papaya orange',3,210,46,1,1,'b s late','fresh','Chop the fruit.~Toss with lemon, black salt and chaat masala.'],
+['mangolassi','🥭','Mango lassi',NI,5,'mango curd','milk',8,260,44,1,0,'s','fresh indulgent','Blend mango, chilled curd and a splash of water until smooth.'],
+['chaas','🥛','Masala chaas',HS,4,'curd','mint coriander',5,90,8,1,0,'s late','fresh','Whisk curd with cold water, black salt and roasted cumin.~Add mint if you have it.'],
+['cucpeanut','🥒','Cucumber peanut salad',HS,6,'cucumber peanut lemon','coconut coriander',9,220,14,1,1,'l s','fresh','Chop the cucumber.~Toss with crushed roasted peanuts, lemon, salt and chilli.'],
+['paputea','🍈','Papaya bowl with lime',HS,4,'papaya lemon','chia mint nuts',3,150,30,1,0,'b s late','fresh','Cube the papaya.~Squeeze lime over and top with seeds or nuts.'],
+['friedrice','🍳','Leftover veg fried rice',IC,10,'leftrice peas','capsicum carrot beans soysauce springonion egg',10,420,68,2,1,'l d','','Stir-fry the vegetables on high heat for 3 minutes.~Add the cold rice and toss until steaming hot.~Season with salt, pepper and soy sauce if using.'],
+['rotiupma','🫓','Masala leftover roti',HS,8,'leftroti tomato','onion peas curryleaves',9,300,50,1,1,'b s','','Tear the rotis into small pieces.~Cook tomato with mustard seeds, turmeric and chilli.~Toss in the roti for 2 minutes.'],
+['sevupma','🍜','Vermicelli upma',SI,15,'vermicelli peas','carrot onion curryleaves peanut',9,330,58,1,1,'b s','','Roast the vermicelli until golden.~Temper mustard seeds, add vegetables, then 2 cups of water and salt.~Add the vermicelli and cook until dry.'],
+['parathacurd','🫓','Frozen paratha with curd',NI,10,'frozenparatha curd','pickle',11,430,55,2,0,'b d','comfort','Cook the paratha from frozen on a hot tawa, 3 minutes a side.~Serve with curd.'],
+['stmomos','🥟','Steamed momos',IC,12,'momos','ketchup',11,340,50,2,1,'s d late','indulgent','Steam from frozen for 9–10 minutes until hot in the middle.~Serve with a spicy dip.'],
+['tomsoup','🍅','Tomato soup and toast',CO,15,'tomato bread','butter garlic cream',8,260,42,1,0,'s d late','comfort','Simmer chopped tomatoes with a cup of water for 8 minutes.~Blend, season with salt and pepper, and reheat.~Serve with toast.'],
+['spchaat','🍠','Sweet potato chaat',NI,15,'sweetpotato lemon','coriander pomegranate curd',4,230,50,1,1,'s','','Boil or microwave the sweet potato until soft.~Cube and toss with lemon, chilli and chaat masala.'],
+['halwa','🍮','Sooji halwa',NI,15,'sooji ghee jaggery','nuts raisins',6,430,60,3,0,'b s d','indulgent comfort','Roast sooji in ghee until golden.~Melt jaggery in 2 cups of hot water and pour in carefully; it splutters.~Stir until thick.'],
+['datebites','🌴','Date and nut bites',HS,5,'dates nuts','coconut chia',5,210,30,1,0,'s late','indulgent','Chop the dates and nuts finely.~Press together into small balls.'],
+['eggcurry','🍛','Egg curry with rice',NI,25,'egg tomato rice','onion garlic ginger',21,540,66,2,1,'l d','comfort','Boil 2–3 eggs for 9 minutes and peel.~Cook a tomato masala (plus onion, garlic, ginger if using).~Simmer the eggs in it for 5 minutes and serve with rice.'],
+['boiledegg','🥚','Masala boiled eggs',HS,11,'egg','tomato onion lemon',18,220,3,1,1,'b s late','','Boil 3 eggs for 9 minutes.~Halve and top with salt, chilli, and chopped tomato or onion.'],
+['chickencurry','🍗','Chicken curry with roti',NI,40,'chicken tomato atta','onion garlic ginger curd',42,600,46,2,2,'l d','comfort','Cook a tomato masala (plus onion, garlic, ginger if using).~Add chicken and brown for 5 minutes.~Simmer covered for 20 minutes until cooked through and serve with rotis.'],
+['chickenwrap','🌯','Chicken wrap',CO,18,'chicken atta cucumber','lettuce onion curd capsicum',38,480,42,2,1,'l d','','Slice the chicken thin, season and sear until cooked through.~Fill warm rotis with chicken and cucumber and roll.'],
+['prawnrice','🦐','Chilli prawns with rice',IC,20,'prawns rice capsicum','garlic soysauce springonion',32,500,62,2,2,'l d','','Cook rice.~Stir-fry capsicum with chilli on high heat.~Add prawns for 3–4 minutes until pink all through and serve over rice.'],
+['keemapav','🍖','Keema pav',NI,30,'keema pav tomato','onion garlic ginger peas',36,650,50,3,2,'l d','indulgent comfort','Brown the keema well.~Add tomato, chilli and garam masala and simmer 15 minutes until cooked through.~Serve with toasted pav.'],
+['muttoncurry','🍖','Mutton curry with rice',NI,60,'mutton curd rice','onion garlic ginger tomato',38,720,65,3,2,'l d','comfort indulgent','Brown the mutton with whole spices.~Add whisked curd and chilli, then pressure-cook for 5–6 whistles until tender.~Serve with rice.']
+].forEach(a=>D.push({id:a[0],e:a[1],n:a[2],t:'cook',cu:a[3],min:a[4],req:a[5].split(' '),opt:a[6]?a[6].split(' '):[],p:a[7],kcal:a[8],c:a[9],h:a[10],sp:a[11],sl:a[12].split(' '),tg:a[13]?a[13].split(' '):[],st:a[14].split('~')}));
+// a home sabzi for each vegetable: id, name, minutes, first step
+[['okra','🫛','Bhindi masala',20,'Wash and dry the bhindi fully, then slice it.'],['cauliflower','🥦','Masala gobhi',20,'Cut the cauliflower into small florets.'],['cabbage','🥬','Cabbage sabzi',15,'Shred the cabbage.'],['beans','🫛','French beans sabzi',18,'Chop the beans small.'],['brinjal','🍆','Baingan masala',22,'Cube the brinjal and keep it in salted water.'],['lauki','🥒','Lauki sabzi',20,'Peel and cube the lauki.'],['tori','🥒','Tori sabzi',18,'Peel and slice the tori.'],['karela','🥒','Crispy karela',25,'Slice the karela thin, salt it for 10 minutes and squeeze dry.'],['pumpkin','🎃','Kaddu sabzi',20,'Peel and cube the pumpkin.'],['mushroom','🍄','Mushroom masala',18,'Wipe and slice the mushrooms.'],['methi','🌿','Methi sabzi',18,'Pick, wash and chop the methi leaves.'],['potato','🥔','Jeera aloo',20,'Boil and cube the potatoes.'],['zucchini','🥒','Zucchini sabzi',14,'Cube the zucchini.'],['carrot','🥕','Gajar sabzi',18,'Dice the carrots small.']
+].forEach(([v,e,n,min,s1])=>D.push({id:'sz-'+v,e,n:n+' with roti',t:'cook',cu:NI,min,req:[v,'atta'],opt:['tomato','onion','greenchilli','curd'].filter(x=>x!==v),p:10,kcal:v==='potato'?420:350,c:v==='potato'?66:50,h:v==='potato'?2:1,sp:1,sl:['l','d'],tg:v==='potato'?['comfort']:[],
+ st:[s1,'Heat oil and splutter cumin. Add chilli and turmeric (plus onion if using).','Add the vegetable and salt; cook covered on low heat, stirring now and then, until tender. Add tomato halfway if using.','Serve with rotis, and curd on the side if you have it.']}));
+// more things to order: id|picture|name|cuisine|contains|removable|protein|kcal|carbs|heaviness|spice|meals|tags|price 1-3|not for Jain
+[['o-pavbhaji','🍛','Pav bhaji',HS,'pav potato tomato butter','onion garlic',12,650,90,3,2,'s d','indulgent comfort',1],
+['o-pizza','🍕','Margherita pizza',CO,'maida cheese tomato','garlic',24,780,95,3,0,'d late','indulgent',3,1],
+['o-dalmakhani','🍲','Dal makhani with naan',NI,'urad butter cream maida curd','onion garlic',22,780,95,3,1,'l d','comfort indulgent',2],
+['o-momos','🥟','Veg momos',IC,'maida cabbage','onion garlic soysauce',9,350,58,2,2,'s d late','indulgent',1,1],
+['o-uttapam','🥞','Tomato uttapam',SI,'rice urad tomato','onion greenchilli',10,380,66,1,1,'b s d','',1],
+['o-pongal','🍚','Ven pongal',SI,'rice moong ghee','nuts',12,430,60,2,0,'b l','comfort',1],
+['o-sproutbowl','🥗','Sprout and veg salad bowl',CO,'sprouts cucumber tomato lemon','onion corn',15,280,38,1,0,'l s d','fresh',2],
+['o-fruitbowl','🍓','Fresh fruit bowl',CO,'apple banana papaya','',3,220,48,1,0,'b s late','fresh',2],
+['o-yogparfait','🍨','Yogurt and fruit parfait',CO,'curd banana oats','nuts honey',11,300,45,1,0,'b s late','fresh',2],
+['o-idlipodi','🍥','Podi idli',SI,'rice urad','ghee sesame',10,340,58,1,2,'b s d','',1],
+['o-gulab','🍮','Gulab jamun',NI,'khoya maida','',6,320,50,2,0,'s d late','indulgent',1],
+['o-paneerroll','🌯','Paneer kathi roll',NI,'paneer maida capsicum','onion',20,520,52,2,2,'s d late','indulgent',2],
+['o-rajmabowl','🍛','Rajma rice bowl',NI,'rajma rice tomato','onion garlic ginger',17,560,92,2,1,'l d','comfort',2],
+['o-manchow','🥣','Veg hot and sour soup',IC,'cabbage tofu soysauce','mushroom carrot garlic springonion',8,160,20,1,2,'s d late','',1],
+['o-eggroll','🌯','Egg roll',NI,'egg maida','onion',16,450,48,2,1,'s d late','indulgent',1],
+['o-butterchicken','🍗','Butter chicken with naan',NI,'chicken butter cream tomato maida curd','garlic nuts',42,880,78,3,1,'l d','indulgent comfort',3],
+['o-grillfish','🐟','Grilled fish with veg',CO,'fish lemon','garlic butter beans',36,380,12,1,1,'l d','',3],
+['o-tandoori','🍗','Tandoori chicken',NI,'chicken curd lemon','garlic ginger onion',45,430,10,1,2,'s d late','',2]
+].forEach(a=>D.push({id:a[0],e:a[1],n:a[2],t:'order',cu:a[3],req:a[4].split(' '),opt:a[5]?a[5].split(' '):[],p:a[6],kcal:a[7],c:a[8],h:a[9],sp:a[10],sl:a[11].split(' '),tg:a[12]?a[12].split(' '):[],tier:a[13],nj:a[14]||0}));
+// healthier everyday dishes (same compact layout as above)
+[['moongsoup','🍲','Moong dal veg soup',HS,25,'moong tomato','spinach carrot lemon ginger',14,230,36,1,0,'l d late','comfort','Pressure-cook moong dal and chopped vegetables with turmeric and 4 cups of water.~Whisk lightly, season with salt and pepper.~Finish with lemon if using.'],
+['palaksoup','🥬','Palak soup',CO,12,'spinach','garlic onion milk',6,120,12,1,0,'s late','','Wilt the spinach in a pan for 2 minutes (with garlic or onion if using).~Blend with a cup of hot water.~Reheat with salt and pepper.'],
+['paneerbroc','🥦','Paneer broccoli stir-fry',CO,15,'paneer broccoli capsicum','garlic sesame',25,350,16,1,1,'l d','','Sear the paneer cubes and set aside.~Stir-fry broccoli and capsicum on high heat for 5 minutes.~Toss together with pepper and chilli flakes.'],
+['tofubroc','🥦','Tofu broccoli stir-fry',IC,15,'tofu broccoli','capsicum garlic ginger sesame soysauce',22,290,15,1,1,'l d','','Press, cube and pan-fry the tofu until golden.~Stir-fry the broccoli on high heat for 5 minutes with a splash of water.~Toss together with chilli and salt.'],
+['soyasalad','🥗','High-protein soya salad',HS,15,'soya cucumber tomato lemon','onion capsicum coriander',28,260,24,1,1,'l s d','fresh','Boil soya chunks for 6 minutes, squeeze dry and halve.~Toast them in a dry pan with chilli and salt.~Toss with cucumber, tomato and lemon.'],
+['rajmasalad','🥗','Rajma salad',CO,8,'rajma cucumber tomato lemon','corn onion avocado coriander',14,270,44,1,1,'l s d','fresh','Use boiled rajma, rinsed and drained.~Chop the vegetables small.~Toss with lemon, salt and roasted cumin.'],
+['chanapalak','🥬','Chana palak bowl',NI,18,'chana spinach tomato','garlic ginger onion lemon',17,310,46,1,1,'l d','','Use boiled chana.~Cook tomato with cumin and chilli (garlic, ginger, onion if using).~Add chana and spinach and simmer 6 minutes.'],
+['masalaoats','🥣','Masala veg oats',HS,10,'oats tomato peas','carrot beans capsicum onion',11,290,46,1,1,'b s d','','Cook the vegetables with cumin and turmeric for 3 minutes.~Add oats and 2 cups of water.~Simmer 5 minutes and season.'],
+['curdoats','🥣','Savoury curd oats',SI,8,'oats curd cucumber','curryleaves pomegranate coriander',14,310,44,1,0,'b l s','fresh','Cook oats in water for 3 minutes and cool.~Stir in curd, salt and grated cucumber.~Temper mustard seeds in a little oil and pour over.'],
+['ragiporridge','🥣','Ragi porridge',SI,8,'ragi milk','dates banana nuts',10,260,44,1,0,'b s','','Mix ragi flour with a little cold water until smooth.~Stir into simmering milk for 5 minutes until thick.~Top with fruit if using.'],
+['milletdal','🫓','Millet roti with dal',HS,30,'millet moong tomato','spinach garlic ghee',18,420,70,2,1,'l d','','Pressure-cook the dal with turmeric and tomato.~Knead millet flour with hot water, pat into rotis and cook on a tawa.~Temper the dal with cumin and chilli and serve.'],
+['browndal','🍚','Brown rice, dal and greens',HS,35,'brownrice toor spinach','tomato garlic lemon',18,430,76,2,1,'l d','','Cook the brown rice.~Pressure-cook the dal with turmeric and stir in the spinach.~Temper cumin and chilli in a teaspoon of oil and pour over.'],
+['sproutfry','🌱','Warm sprout stir-fry',HS,10,'sprouts lemon','capsicum tomato onion coriander',13,190,26,1,1,'b s d','fresh','Steam the sprouts for 5 minutes.~Toss in a hot pan with cumin and chilli for 3 minutes.~Finish with lemon.'],
+['chanaraita','🥣','Chana cucumber raita bowl',HS,6,'curd cucumber chana','mint tomato pomegranate',17,280,34,1,0,'l s d','fresh','Whisk the curd with salt and roasted cumin.~Fold in cucumber and boiled chana.~Top with mint if using.'],
+['cabbagemoong','🥬','Cabbage moong stir-fry',SI,18,'cabbage moong','coconut curryleaves greenchilli',13,230,32,1,1,'l d','','Soak the moong dal for 20 minutes and drain.~Temper mustard seeds and chilli in a teaspoon of oil.~Add cabbage and dal, sprinkle water, cover and cook 10 minutes.'],
+['zucpaneer','🥒','Zucchini and paneer sauté',CO,12,'zucchini paneer','tomato garlic lemon',18,290,12,1,0,'l d','','Sauté zucchini on high heat for 4 minutes.~Add paneer cubes and cook until golden.~Season with pepper and chilli flakes.'],
+['mushspin','🍄','Mushroom spinach sauté',CO,10,'mushroom spinach','garlic egg',10,160,12,1,0,'b s d','','Brown the mushrooms on high heat.~Add the spinach and toss until wilted.~Season with salt and pepper.'],
+['chiapud','🍨','Chia pudding',CO,5,'chia milk','mango strawberry banana kiwi',10,240,22,1,0,'b s late','fresh','Stir 3 spoons of chia into a cup of milk.~Chill for at least 2 hours, or overnight.~Top with fruit.'],
+['applepb','🍎','Apple with peanut butter',CO,3,'apple peanutbutter','chia',7,270,32,1,0,'s','','Slice the apple.~Serve with a spoon of peanut butter.'],
+['pomcurd','🥣','Pomegranate curd',HS,4,'curd pomegranate','mint nuts',9,180,24,1,0,'b s late','fresh','Whisk the curd until smooth.~Fold in pomegranate seeds.'],
+['beetraita','🥣','Beetroot raita',SI,8,'beetroot curd','curryleaves coriander',7,150,20,1,0,'l s','fresh','Grate and steam the beetroot for 4 minutes.~Cool and fold into salted curd.'],
+['quinoaupma','🍲','Quinoa upma',SI,22,'quinoa peas','carrot beans curryleaves onion lemon',12,330,54,1,1,'b l d','','Temper mustard seeds and add the vegetables.~Add rinsed quinoa and twice the water.~Cover and cook 15 minutes, then fluff.'],
+['spinomelette','🍳','Spinach omelette',CO,8,'egg spinach','tomato mushroom onion',20,270,5,1,0,'b s d','','Wilt the spinach in a pan.~Pour over 3 beaten eggs with salt and pepper.~Cook on low heat until set and fold.'],
+['eggsalad','🥗','Egg and cucumber salad',CO,12,'egg cucumber tomato','lettuce lemon onion',19,260,9,1,0,'l s d','fresh','Boil 3 eggs for 9 minutes and peel.~Chop with cucumber and tomato.~Season with lemon, salt and pepper.'],
+['chickbroc','🍗','Grilled chicken and broccoli',CO,20,'chicken broccoli','garlic lemon beans',44,360,14,1,0,'l d','','Season the chicken and grill or pan-sear until cooked through.~Steam the broccoli for 4 minutes.~Serve together with pepper and lemon.'],
+['chicksoup','🍲','Chicken veg soup',HS,30,'chicken carrot','garlic ginger beans corn cabbage',32,260,14,1,0,'l d late','comfort','Simmer the chicken with vegetables in 4 cups of water for 20 minutes until cooked through.~Shred the chicken back in.~Season with salt and pepper.'],
+['lemonfish','🐟','Lemon fish with beans',CO,18,'fish lemon beans','garlic',36,320,12,1,0,'l d','','Season the fish with lemon, salt and pepper.~Pan-sear 3–4 minutes a side until it flakes.~Steam the beans and serve alongside.']
+].forEach(a=>D.push({id:a[0],e:a[1],n:a[2],t:'cook',cu:a[3],min:a[4],req:a[5].split(' '),opt:a[6]?a[6].split(' '):[],p:a[7],kcal:a[8],c:a[9],h:a[10],sp:a[11],sl:a[12].split(' '),tg:a[13]?a[13].split(' '):[],st:a[14].split('~')}));
+[['o-milletbowl','🥗','Millet veg bowl',CO,'millet spinach tomato','onion carrot',14,400,66,1,1,'l d','',2],
+['o-lentilsoup','🍲','Lentil soup',CO,'masoor tomato lemon','onion garlic',14,240,36,1,0,'l s d late','comfort',2],
+['o-paneersalad','🥗','Paneer salad bowl',CO,'paneer lettuce cucumber tomato','onion',24,380,16,1,0,'l s d','fresh',2],
+['o-tofusalad','🥗','Tofu salad bowl',CO,'tofu lettuce cucumber','sesame soysauce onion',20,320,18,1,0,'l s d','fresh',3],
+['o-phulka','🫓','Phulka, dal and sabzi',NI,'atta toor beans','onion garlic ghee',17,450,72,2,1,'l d','',1],
+['o-chilla','🥞','Moong dal chilla',NI,'moong greenchilli','onion ginger paneer',15,290,40,1,1,'b s d','',1],
+['o-chicksoup','🍲','Clear chicken soup',CO,'chicken','carrot garlic ginger springonion',28,220,10,1,0,'s d late','comfort',2]
+].forEach(a=>D.push({id:a[0],e:a[1],n:a[2],t:'order',cu:a[3],req:a[4].split(' '),opt:a[5].split(' '),p:a[6],kcal:a[7],c:a[8],h:a[9],sp:a[10],sl:a[11].split(' '),tg:a[12]?a[12].split(' '):[],tier:a[13],nj:0}));
+// hidden ingredients that matter for diets and allergies
+[['o-hakka','soysauce'],['o-biryani','curd'],['o-chole','curd']].forEach(([k,i])=>D.find(d=>d.id===k).req.push(i));
+D.forEach(d=>{if(['maggi','stmomos','o-hakka'].includes(d.id))d.nj=1}); // masala sachets, fillings and sauces usually contain onion or garlic
 D.forEach(d=>d.f=Math.max(2,r0((d.kcal-4*d.p-4*d.c)/9)));
+// healthy = moderate calories, a fair share of protein, not too much fat, built on vegetables, fruit or dal, and not a treat
+const GOODCAT=['Vegetables','Fruits','Dals & beans'];
+D.forEach(d=>{const veg=d.req.some(i=>GOODCAT.includes(ING[i].cat)&&!['potato','lemon','greenchilli','tamarind'].includes(i));
+ d.hl=d.tg.includes('indulgent')||d.h===3||d.kcal>480?0:.3*(d.kcal<=450)+.25*(d.p*4/d.kcal>=.14)+.2*(d.f*9/d.kcal<=.45)+.25*veg});
+const healthy=d=>d.hl>=.79;
 const DM=Object.fromEntries(D.map(d=>[d.id,d]));
 // everyday foods for logging: name, emoji, portion, kcal, protein, carbs, fat (per portion, estimates)
-const FOODS=[['Masala chai','☕','1 cup',110,3,15,4],['Coffee with milk','☕','1 cup',90,3,10,4],['Roti','🫓','1 roti',100,3,18,2],['Rice','🍚','1 cup cooked',200,4,44,1],['Dal','🍲','1 bowl',180,10,25,4],['Paneer sabzi','🧀','1 bowl',300,14,10,22],['Mixed veg sabzi','🥘','1 bowl',150,4,15,8],['Curd','🥣','1 bowl',100,6,8,5],['Paratha','🫓','1 plain',260,5,35,11],['Poha','🍛','1 plate',300,6,50,8],['Idli','🍥','2 pieces',120,4,25,1],['Plain dosa','🥞','1 dosa',170,4,30,4],['Samosa','🥟','1 piece',260,4,30,14],['Vada pav','🍔','1 piece',300,7,40,13],['Namkeen','🥜','1 handful',160,4,15,10],['Biscuits','🍪','4 biscuits',160,2,22,7],['Chips','🍟','small pack',150,2,15,10],['Boiled egg','🥚','1 egg',78,6,1,5],['Chicken curry','🍗','1 bowl',320,28,8,20],['Banana','🍌','1 medium',105,1,27,0],['Apple','🍎','1 medium',95,0,25,0],['Salad','🥗','1 bowl',80,3,12,2],['Protein shake','🥤','1 scoop in water',120,24,3,2],['Lassi','🥛','1 glass',220,8,30,7],['Fruit juice','🧃','1 glass',110,1,26,0],['Soft drink','🥤','1 can',140,0,39,0],['Pizza','🍕','1 slice',285,12,36,10],['Burger','🍔','1 burger',450,20,45,20],['Instant noodles','🍜','1 packet',350,8,48,14],['Gulab jamun','🍡','1 piece',150,2,25,5]]
+const FOODS=[['Masala chai','☕','1 cup',110,3,15,4],['Coffee with milk','☕','1 cup',90,3,10,4],['Roti','🫓','1 roti',100,3,18,2],['Rice','🍚','1 cup cooked',200,4,44,1],['Dal','🍲','1 bowl',180,10,25,4],['Paneer sabzi','🍛','1 bowl',300,14,10,22],['Mixed veg sabzi','🥘','1 bowl',150,4,15,8],['Curd','🥣','1 bowl',100,6,8,5],['Paratha','🫓','1 plain',260,5,35,11],['Poha','🍛','1 plate',300,6,50,8],['Idli','🍥','2 pieces',120,4,25,1],['Plain dosa','🥞','1 dosa',170,4,30,4],['Samosa','🥟','1 piece',260,4,30,14],['Vada pav','🍔','1 piece',300,7,40,13],['Namkeen','🥜','1 handful',160,4,15,10],['Biscuits','🍪','4 biscuits',160,2,22,7],['Chips','🍟','small pack',150,2,15,10],['Boiled egg','🥚','1 egg',78,6,1,5],['Chicken curry','🍗','1 bowl',320,28,8,20],['Banana','🍌','1 medium',105,1,27,0],['Apple','🍎','1 medium',95,0,25,0],['Salad','🥗','1 bowl',80,3,12,2],['Protein shake','🥤','1 scoop in water',120,24,3,2],['Lassi','🥛','1 glass',220,8,30,7],['Fruit juice','🧃','1 glass',110,1,26,0],['Soft drink','🥤','1 can',140,0,39,0],['Pizza','🍕','1 slice',285,12,36,10],['Burger','🍔','1 burger',450,20,45,20],['Instant noodles','🍜','1 packet',350,8,48,14],['Gulab jamun','🍡','1 piece',150,2,25,5]]
  .map(([n,e,u,kcal,p,c,f],i)=>({key:'f'+i,n,e,u,kcal,p,c,f}));
 const LOGGABLE=[...FOODS,...D.map(d=>({key:d.id,n:d.n,e:d.e,u:'1 serving',kcal:d.kcal,p:d.p,c:d.c,f:d.f,dish:d.id}))];
-const CHIPS=[['nocook','🛵 Order in'],['quick','⏱️ 15 min'],['light','🥗 Light'],['spicy','🌶️ Spicy'],['comfort','🍲 Comfort'],['fresh','🧊 Refreshing'],['indulgent','🍰 Treat'],['pre','💪 Pre-workout'],['post','🏋️ Post-workout']];
+const CHIPS=[['healthy','💚 Healthy'],['nocook','🛵 Order in'],['quick','⏱️ 15 min'],['light','🥗 Light'],['spicy','🌶️ Spicy'],['comfort','🍲 Comfort'],['fresh','🧊 Refreshing'],['indulgent','🍰 Treat'],['pre','💪 Pre-workout'],['post','🏋️ Post-workout']];
 const WHEN={auto:'Right now',b:'Breakfast',l:'Lunch',s:'Snack',d:'Dinner',late:'Late night'};
 const SLOTN={b:'Breakfast',l:'Lunch',s:'Snack',d:'Dinner',late:'Late night'};
 const WHEN_H={b:8,l:13,s:17,d:20,late:23};
@@ -313,7 +436,7 @@ function sample(){const now=Date.now(),p=(id,d)=>({id,at:now,d}),m=(id,ago)=>mea
  pantry:[p('paneer',1),p('rice',120),p('curd',3),p('capsicum',2),p('tomato',4),p('spinach',1),p('atta',60),p('moong',150),p('banana',3),p('peanut',60),p('onion',15),p('milk',2),p('besan',90)],
  meals:[m('khichdi',DAY),m('pwrap',2*DAY),m('o-idli',2*DAY+5*36e5),m('chilla',3*DAY)],
  aff:{pwrap:1,khichdi:1},never:[],
- ctx:{when:'auto',act:'gym',actMin:60,ago:1,steps:8200,hunger:'hungry',mood:'',chips:[]}};}
+ ctx:{when:'auto',act:'rest',actMin:60,ago:1,steps:8200,hunger:'hungry',mood:'',chips:[]}};}
 function load(){try{const x=JSON.parse(localStorage.getItem('akk-state'));if(x&&x.prof){
   if(x.v!==2){x.v=2;x.sample=true;x.meals=(x.hist||[]).filter(h=>DM[h.id]).map(h=>({...mealOf(dishItem(DM[h.id]),h.at,1)}));delete x.hist}
   x.prof.wt=x.prof.wt||65;return x}}catch(e){}return sample()}
@@ -407,7 +530,9 @@ document.addEventListener('submit',async e=>{const f=e.target;
   const {error}=await sb.auth.verifyOtp({email:otpEmail,token:t,type:'email'});b.disabled=false;
   if(error)toast("That code didn't work. Check it and try again.")}});
 const dl=it=>it.d-Math.floor((Date.now()-it.at)/DAY);
-const pi=id=>S.pantry.find(x=>x.id===id&&dl(x)>=0);
+// close swaps that work in the same recipe (each carries the same diet and allergy flags)
+const ALT={rice:['leftrice','brownrice'],atta:['leftroti','tortilla'],toor:['masoor','moong'],bread:['pav'],pav:['bread'],nuts:['walnuts'],peanut:['peanutbutter'],moong:['sprouts'],corn:['frozenveg'],peas:['frozenveg']};
+const pi=id=>{for(const k of [id,...(ALT[id]||[])]){const x=S.pantry.find(x=>x.id===k&&dl(x)>=0);if(x&&!bad(k))return x}};
 const inP=id=>!!pi(id);
 const dayStart=(o=0)=>{const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+o);return t.getTime()};
 function todayTot(){const t0=dayStart(),ms=S.meals.filter(m=>m.at>=t0);return {ms,kcal:ms.reduce((s,m)=>s+m.kcal,0),p:ms.reduce((s,m)=>s+m.p,0),c:ms.reduce((s,m)=>s+m.c,0),f:ms.reduce((s,m)=>s+m.f,0)}}
@@ -421,45 +546,77 @@ function bad(id){const g=ING[id],P=S.prof;if(!g)return 'unknown';
  if(g.h&&['vegan','jain'].includes(P.diet))return DIET[P.diet];
  if(g.al&&P.all.includes(g.al))return ALG[g.al]+' allergy';
  if(P.dis.includes(id))return 'dislike';return ''}
-function check(d){if(d.req.some(bad))return null;return {used:[...d.req,...d.opt.filter(i=>!bad(i))],drop:d.opt.filter(bad)}}
+function check(d){if(d.nj&&S.prof.diet==='jain')return null;if(d.req.some(bad))return null;return {used:[...d.req,...d.opt.filter(i=>!bad(i))],drop:d.opt.filter(bad)}}
 function hourNow(){const w=S.ctx.when;return w==='auto'?new Date().getHours():WHEN_H[w]}
 function ctx(){const C=S.ctx,h=hourNow();let slot=C.when!=='auto'?C.when:h<5?'late':h<11?'b':h<12?'s':h<15?'l':h<18?'s':h<22?'d':'late';
  const chauv=S.prof.diet==='jain'&&+S.prof.chauv&&(h>=19||h<5);if(chauv)slot='b';
  const ch=new Set(C.chips),tt=todayTot(),tg=targets();
- return {slot,chauv,ch,post:ch.has('post')||(!ch.has('pre')&&!ch.has('nopost')&&['gym','run','cycle'].includes(C.act)&&C.ago<=2),pre:ch.has('pre'),hunger:C.hunger,mood:C.mood,h,tt,tg,
-  pGap:['l','d'].includes(slot)&&tt.p<tg.p*(slot==='l'?.25:.55),kLeft:tg.kcal-tt.kcal}}
+ return {slot,chauv,ch,post:ch.has('post')||(!ch.size&&['gym','run','cycle'].includes(C.act)&&agoNow()<=2),pre:ch.has('pre'),hunger:C.hunger,mood:C.mood,h,tt,tg,
+  pGap:['l','d'].includes(slot)&&tt.kcal>0&&tt.p<tg.p*(slot==='l'?.25:.55),kLeft:tg.kcal-tt.kcal}}
 // small daily rotation so the same dishes don't win every time
-const jit=k=>{let h=0;const t=k+new Date().toDateString();for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h)%1000/1000*.1};
-function score(d,c){const P=S.prof,has=k=>c.ch.has(k);
- let pf=.5;if(d.t==='cook'){pf=d.req.filter(inP).length/d.req.length;if([...d.req,...d.opt].some(i=>{const x=pi(i);return x&&dl(x)<=2}))pf=Math.min(1,pf+.15)}
+let seed=Math.random();
+const jit=k=>{let h=7;const t=k+seed;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h^=h>>>15;return (h>>>0)%1000/1000*.1};
+// hours since the workout, counting the time since it was entered
+const agoNow=()=>S.ctx.ago+(Date.now()-(S.ctx.actAt||0))/36e5;
+// new dishes each tap and each visit: what was just shown steps back for a while
+function turnOver(){S.seen=[...new Set([...(S.cur||[]),...(S.seen||[])])].slice(0,12);seed=Math.random()}
+// cravings, hunger and mood are for the moment, and a workout is for the day, so old ones are cleared
+function freshCtx(){const C=S.ctx,now=Date.now();if(now-(C.at||0)>3*36e5)Object.assign(C,{when:'auto',hunger:'hungry',mood:'',chips:[],at:now});
+ if(C.act!=='rest'&&(C.actAt||0)<dayStart())Object.assign(C,{act:'rest',ago:1});if((C.chips||[]).length>1)C.chips=[]}
+const STAPLE=new Set(['rice','atta','tomato','onion','garlic','ginger','capsicum','lemon','curd','milk','bread','maida','pav','butter','ghee','greenchilli','curryleaves','coriander','mint','cucumber','peas']);
+const mains=d=>d.req.filter(i=>!STAPLE.has(i));
+const alike=(a,b)=>mains(a).some(i=>b.req.includes(i))?1:a.cu===b.cu?.25:0;
+// what your "Ate this" and "Not now" taps say about similar dishes
+function taste(d){let s=0;for(const k in S.aff){const o=DM[k];if(!o||k===d.id)continue;const v=Math.max(-1,Math.min(2,S.aff[k]));s+=v*(mains(d).some(i=>o.req.includes(i))?.03:o.cu===d.cu?.008:0)}return Math.max(-.12,Math.min(.12,s))}
+function mealKcal(c){const share={b:.25,l:.32,s:.12,d:.3,late:.13}[c.slot]*({mild:.7,very:1.25}[c.hunger]||1);let k=c.tg.kcal*share;if(c.tt.kcal>0)k=Math.min(k,Math.max(200,c.kLeft));return k}
+function score(d,c){const P=S.prof,has=k=>c.ch.has(k),now=Date.now();
+ // 1. your kitchen: what you have, and what goes off first
+ let pf=.5,soon=0;if(d.t==='cook'){pf=d.req.filter(inP).length/d.req.length;[...d.req,...d.opt].forEach(i=>{if(bad(i))return;const x=pi(i);if(x){const n=dl(x);soon=Math.max(soon,n<=1?1:n===2?.7:0)}})}
+ // 2. what your body and mood need right now
  const n=[];if(c.post||c.pGap)n.push(Math.min(1,d.p/35));if(c.pre)n.push(d.h===1?1:.3);
- if(has('light')||c.hunger==='mild')n.push((3-d.h)/2);if(c.hunger==='very')n.push(d.h/3);if(has('spicy'))n.push(d.sp/2);
- ['comfort','fresh','indulgent'].forEach(k=>{if(has(k))n.push(d.tg.includes(k)?1:.15)});if(c.slot==='late')n.push((3-d.h)/2);
+ if(has('light')||c.hunger==='mild')n.push((3-d.h)/2);if(c.hunger==='very')n.push(d.h/3);
+ if(c.slot==='late')n.push((3-d.h)/2);if(c.mood==='stressed')n.push(d.tg.includes('comfort')?1:.3);if(c.mood==='happy')n.push(d.tg.includes('indulgent')?.8:.5);if(c.mood==='energetic')n.push(d.tg.includes('fresh')||d.h===1?.8:.5);
  const need=n.length?avg(n):.5;
- const pref=Math.min(1,(P.cu.includes(d.cu)?.6:.3)+(1-Math.abs(d.sp-P.spice)/2)*.25+(S.aff[d.id]||0)*.08);
- let max=has('quick')?15:+P.max;if(c.mood==='tired'||c.mood==='stressed')max=Math.min(max,20);
+ // 3. taste, including dishes similar to ones you liked or passed on
+ const pref=Math.max(0,Math.min(1,(P.cu.includes(d.cu)?.6:.3)+(1-Math.abs(d.sp-P.spice)/2)*.25+Math.max(-.4,Math.min(.3,(S.aff[d.id]||0)*.1))));
+ // 4. effort; weekends allow a little longer
+ const wk=[0,6].includes(new Date().getDay());let max=has('quick')?15:+P.max+(wk?15:0);if(c.mood==='tired'||c.mood==='stressed')max=Math.min(max,20);
  let eff;if(d.t==='order')eff=has('nocook')?1:.4;else{eff=d.min<=max?1:Math.max(0,1-(d.min-max)/20);if(has('nocook'))eff=d.min<=8?.6:.05}
- let g={loss:Math.max(0,Math.min(1,1-(d.kcal-300)/500)),muscle:Math.min(1,d.p/35),maintain:.6,wellness:d.h===1||d.tg.includes('fresh')?.8:.6}[P.goal];
+ // 5. goal: the right size for this meal, plus protein for muscle
+ const mk=mealKcal(c),over=(d.kcal-mk)/mk,size=Math.max(0,1-(over>0?over*(P.goal==='loss'?1.6:1):-over*(P.goal==='loss'?.4:.8)));
+ let g={loss:size,muscle:(size+2*Math.min(1,d.p/35))/3,maintain:size,wellness:(size+(d.h===1||d.tg.includes('fresh')?1:.4))/2}[P.goal];
  if(c.tt.kcal>0&&d.kcal>c.kLeft+150)g*=.4;
- const nov=S.meals.some(x=>x.dish===d.id&&Date.now()-x.at<3*DAY)?0:1;
- const tod=d.sl.includes(c.slot)?1:(c.slot==='late'&&d.h===1?.7:.2);
- let s=.25*pf+.2*need+.15*pref+.15*eff+.1*g+.1*nov+.05*tod;
+ // 6. variety: how recently you had this, or its main ingredient
+ let nov=1,rep=0;S.meals.forEach(m=>{const a=(now-m.at)/DAY;if(!m.dish||a>7)return;if(m.dish===d.id)nov=Math.min(nov,a<1?0:a<3?.1:.5);else if(a<1.5&&DM[m.dish]&&mains(d).some(i=>DM[m.dish].req.includes(i)))rep+=a<.6?3:1});
+ const tod=d.sl.includes(c.slot)?.08:(c.slot==='late'&&d.h===1?-.02:-.26);
+ let s=.22*pf+.09*soon+.16*need+.15*pref+.13*eff+.14*g+.24*nov-.05*Math.min(4,rep)+tod+taste(d);
  // what the person asked for counts strongly: a match lifts a dish, a clash pushes it down
- ['spicy','light','fresh','comfort','indulgent'].forEach(k=>{if(!has(k))return;const m=k==='spicy'?d.sp/2:k==='light'?(3-d.h)/2:d.tg.includes(k)?1:0;s+=m>=.99?.3:m>=.5?.05:-.25});
+ ['healthy','spicy','light','fresh','comfort','indulgent'].forEach(k=>{if(!has(k))return;const m=k==='healthy'?(healthy(d)?1:0):k==='spicy'?d.sp/2:k==='light'?(3-d.h)/2:d.tg.includes(k)?1:0;s+=m>=.99?.3:m>=.5?.05:-.25});
  if(c.post)s+=d.p>=25?.12:d.p<12?-.15:0;
  if(c.pre)s+=d.h===1&&(d.t==='order'||d.min<=10)?.15:d.h===3?-.2:0;
- s+=jit(d.id+c.slot);
- if(d.t==='order'&&d.tier>+P.bud)s*=.7;return s}
+ // treats only lead when asked for (or on a happy or stressful day); shopping for a missing item costs a little
+ if(d.tg.includes('indulgent')&&!has('indulgent')&&!['happy','stressed'].includes(c.mood))s-=.12;
+ if(d.t==='cook')d.req.forEach(i=>{if(!inP(i))s-=STAPLE.has(i)?.07:.14});
+ // a gentle lean towards healthier food, stronger for weight-loss and wellness goals; go easier on carbs once today's are used up
+ if(!has('indulgent'))s+=d.hl*(['loss','wellness'].includes(P.goal)?.12:.05);
+ if(c.tt.c+d.c>c.tg.c+15)s-=.1;
+ s+=jit(d.id+c.slot);if((S.seen||[]).includes(d.id))s-=.2;
+ if(d.t==='order'&&d.tier>+P.bud)s-=.2;return s}
 function reasons(x,c){const d=x.d,r=[],C=S.ctx,has=k=>c.ch.has(k);
  if(c.chauv)r.push('Chauvihar after sunset, so this is for tomorrow morning');
  if(c.post)r.push(['rest','walk'].includes(C.act)?`About ${d.p} g protein and some carbs to help you recover after your workout`:`About ${d.p} g protein to recover from your ${ACT[C.act].toLowerCase()} session`);
  else if(c.pGap&&d.p>=20)r.push(`You've had ${c.tt.p} g of your ${c.tg.p} g protein today; this adds about ${d.p} g`);
  if(c.pre)r.push('Light enough to sit well before a workout');
- if(d.t==='cook'){const exp=[...d.req,...d.opt].filter(i=>{const p=pi(i);return p&&dl(p)<=2}).map(i=>ING[i].n.toLowerCase());const have=d.req.filter(inP).map(i=>ING[i].n.toLowerCase());
-  if(exp.length)r.push(`Uses up your ${exp.join(' and ')} before it goes off`);else if(have.length)r.push(`Made from what you have: ${have.slice(0,3).join(', ')}`);
+ if(d.t==='cook'){const nmP=i=>ING[pi(i).id].n.toLowerCase(),exp=[...new Set(x.ck.used.filter(i=>{const p=pi(i);return p&&dl(p)<=2}).map(nmP))].slice(0,3);const have=[...new Set(d.req.filter(inP).map(nmP))];
+  if(exp.length)r.push(`Uses up your ${exp.join(' and ')} before it goes off`);else if(have.length)r.push(`Made from what you have: ${have.slice(0,3).join(', ')}`);else r.push(`Just ${d.req.length} main ingredient${d.req.length>1?'s':''} and about ${d.min} minutes`);
   if(has('quick')||c.mood==='tired')r.push(`Ready in about ${d.min} minutes`)}
- else r.push(has('nocook')?'No cooking at all':"For when you'd rather not cook");
+ else{if(d.h===1)r.push('A lighter thing to order');else if(d.p>=20)r.push(`Filling, with about ${d.p} g protein`);r.push(has('nocook')?'No cooking at all':"For when you'd rather not cook")}
  if(c.tt.kcal>0&&d.kcal<=c.kLeft)r.push(`Fits the ${c.kLeft} kcal left in your day`);
+ if((S.aff[d.id]||0)>=1)r.push('You ate this before and it suits your taste');
+ else if(taste(d)>=.03)r.push('Similar to dishes you usually go for');
+ if(c.mood==='stressed'&&d.tg.includes('comfort')&&!has('comfort'))r.push('Something comforting for a stressful day');
+ if(c.tt.c>c.tg.c*.75&&d.c<=30)r.push(`Easy on carbs (${d.c} g), as you've already had ${c.tt.c} g today`);
+ if(has('healthy')&&healthy(d))r.unshift(d.p>=20?`Healthy and high in protein, at ${d.kcal} kcal`:d.c<=25?`Healthy and low in carbs, at ${d.kcal} kcal`:`Balanced and only ${d.kcal} kcal`);
  if(has('spicy')&&d.sp===2)r.push('Properly spicy');
  if((has('light')||c.slot==='late')&&d.h===1)r.push(c.slot==='late'?'Light for this late':'Light, as you asked');
  if(has('comfort')&&d.tg.includes('comfort'))r.push('Proper comfort food');
@@ -470,25 +627,29 @@ function reasons(x,c){const d=x.d,r=[],C=S.ctx,has=k=>c.ch.has(k);
 function recommend(){const c=ctx();
  const ok=D.filter(d=>!S.never.includes(d.id)&&!skip.has(d.id)).map(d=>({d,ck:check(d)})).filter(x=>x.ck);
  ok.forEach(x=>{x.s=score(x.d,c);x.miss=x.d.t==='cook'?x.d.req.filter(i=>!inP(i)):[]});ok.sort((a,b)=>b.s-a.s);
- const cook=ok.filter(x=>x.d.t==='cook'&&x.miss.length<=1&&(!c.ch.has('quick')||x.d.min<=15)),quick=ok.filter(x=>x.d.t==='cook'&&!x.miss.length&&x.d.min<=12),ord=ok.filter(x=>x.d.t==='order');
- const out=[],take=(a,label)=>{const x=a.find(y=>!out.some(o=>o.d.id===y.d.id));if(x)out.push({...x,label})};
- if(c.ch.has('nocook')){take(ord,'Order');take(quick.filter(x=>x.d.min<=8),'Barely any cooking');take(ord,'Another order idea')}
+ const q=c.ch.has('quick'),ck=ok.filter(x=>x.d.t==='cook'&&(!q||x.d.min<=15)),near=ck.filter(x=>x.miss.length<=1);
+ const cook=near.length?near:ck.filter(x=>x.miss.length<=2),q0=ck.filter(x=>!x.miss.length&&x.d.min<=12),quick=near.filter(x=>x.d.min<=15),ord=ok.filter(x=>x.d.t==='order');
+ // each pick loses points for being too similar to the cards already chosen
+ const out=[],take=(a,label)=>{let b=null,bs=-9;a.forEach(y=>{if(out.some(o=>o.d.id===y.d.id))return;const v=y.s-out.reduce((m,o)=>Math.max(m,alike(y.d,o.d)),0)*.34;if(v>bs){bs=v;b=y}});if(b)out.push({...b,label})};
+ if(c.ch.has('nocook')){take(ord,'Order');take(near.filter(x=>x.d.min<=8),'Barely any cooking');take(ord,'Another order idea')}
  else{take(cook,'Cook at home');take(quick,'Quick fix');take(ord,'Or order')}
  // safety validator: re-check every ingredient that will be shown
  return {c,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
+// a different reason on each card where possible
+function pickReasons(out,c){const seen=new Set(),key=r=>r.replace(/\d+/g,'').slice(0,9);return out.map(x=>{const r=reasons(x,c),w=r.find(t=>!seen.has(key(t)))||r[0]||'';seen.add(key(w));return w})}
 
-function renderNow(){const {c,out}=recommend();last=out;
+function renderNow(){const {c,out}=recommend();last=out;S.cur=out.map(x=>x.d.id);saveLocal();const why=pickReasons(out,c);
  $('#banner').innerHTML=c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'';
- $('#fit').textContent='Every option fits: '+[DIET[S.prof.diet],...S.prof.all.map(a=>'no '+ALG[a].toLowerCase())].join(', ')+(c.tt.kcal?` · Today so far: ${c.tt.kcal} kcal, ${c.tt.p} g protein`:'');
+ $('#fit').textContent='Every option fits: '+[DIET[S.prof.diet],...S.prof.all.map(a=>'no '+ALG[a].toLowerCase())].join(', ')+` · Today: ${c.tt.kcal.toLocaleString()} of ${c.tg.kcal.toLocaleString()} kcal, ${c.tt.c} of ${c.tg.c} g carbs, ${c.tt.p} of ${c.tg.p} g protein`;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
- $('#cards').innerHTML=out.map((x,i)=>{const d=x.d;const sub=d.t==='cook'?`${d.min} min · ~${d.p} g protein`:`Delivery · ~${d.p} g protein`;
- return `<article class="card"><div class="pic" role="img" aria-label="${esc(d.n)}">${d.e}</div><div class="kind">${esc(x.label)} · ${sub}</div><h3>${esc(d.n)}</h3><p class="why">${esc(reasons(x,c)[0]||'')}</p>
+ $('#cards').innerHTML=out.map((x,i)=>{const d=x.d;const sub=(d.t==='cook'?`${d.min} min`:'Delivery')+(healthy(d)?' · 💚 Healthy':'');
+ return `<article class="card"><div class="pic" role="img" aria-label="${esc(d.n)}">${d.e}</div><div class="kind">${esc(x.label)} · ${sub}</div><h3>${esc(d.n)}</h3><div class="nut"><span><b>${d.kcal}</b> kcal</span><span><b>${d.c} g</b> carbs</span><span><b>${d.p} g</b> protein</span></div><p class="why">${esc(why[i])}</p>
  <div class="ings">${x.ck.used.slice(0,7).map(id=>`<span class="${x.miss.includes(id)?'no':''}" title="${ING[id].n}">${ico(ING[id])}</span>`).join('')}</div>
  ${x.miss.length?`<div class="miss">Need to get: ${x.miss.map(i=>ING[i].n.toLowerCase()).join(', ')}</div>`:''}
  <div class="acts"><button type="button" data-a="open" data-i="${i}">${d.t==='cook'?'See recipe':'Order this'}</button><button type="button" class="ghost" data-a="ate" data-i="${i}">Ate this</button><button type="button" class="ghost" data-a="skip" data-i="${i}">Not now</button></div></article>`}).join('')}
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();
  $('#chips').innerHTML=CHIPS.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k==='post'?c.post:ch.has(k)}">${l}</button>`).join('');
- const act=['rest','walk'].includes(C.act)?ACT[C.act]:`${ACT[C.act]} ${C.actMin} min${C.ago<=2?', '+(C.ago?C.ago+' h ago':'just now'):''}`;
+ const act=['rest','walk'].includes(C.act)?ACT[C.act]:`${ACT[C.act]} ${C.actMin} min${agoNow()<=2.5?', '+(r0(agoNow())?r0(agoNow())+' h ago':'just now'):''}`;
  $('#sum').innerHTML=`<span>Assuming</span> <b>${SLOTN[c.slot]}</b> · <b>${esc(act)}</b> · <b>${HUN[C.hunger]}</b>${C.mood?` · <b>${esc(C.mood)}</b>`:''}<button type="button" class="link" data-a="ctx" aria-expanded="${ctxOpen}">${ctxOpen?'Done':'Change'}</button>`;
  const sel=(id,lab,opts,val)=>`<label>${lab}<select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}"${String(val)===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
  $('#ctx').hidden=!ctxOpen;
@@ -498,17 +659,17 @@ function renderLog(){const tt=todayTot(),tg=targets();
  $('#kcalNow').textContent=tt.kcal.toLocaleString();$('#kcalOf').textContent=`of about ${tg.kcal.toLocaleString()} kcal today · ${Math.max(0,tg.kcal-tt.kcal).toLocaleString()} left`;
  $('#macros').innerHTML=[['Calories','kcal',tt.kcal,tg.kcal,''],['Protein','p',tt.p,tg.p,' g'],['Carbs','c',tt.c,tg.c,' g'],['Fat','f',tt.f,tg.f,' g']].map(([l,,v,t,u])=>`<div class="mrow${v>t*1.1?' over':''}"><span class="lbl">${l}</span><span class="trk"><i style="width:${Math.min(100,t?v/t*100:0)}%"></i></span><span class="val"><b>${v}</b> / ${t}${u}</span></div>`).join('');
  const ms=[...tt.ms].sort((a,b)=>a.at-b.at);
- $('#tlist').innerHTML=ms.length?ms.map(m=>`<li><span class="em">${m.e||'🍽️'}</span><span class="nm">${esc(m.n)}${m.por!==1?` <span class="note">×${m.por}</span>`:''}<br><span class="note">${new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${m.kcal} kcal · ${m.p} g protein</span></span><button type="button" class="x" data-a="mdel" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.n)}">×</button></li>`).join(''):'<li>Nothing logged yet today. Tap "Ate this" on a suggestion, or add what you ate.</li>';
+ $('#tlist').innerHTML=ms.length?ms.map(m=>`<li><span class="em">${m.e||'🍽️'}</span><span class="nm">${esc(m.n)}${m.por!==1?` <span class="note">×${m.por}</span>`:''}<br><span class="note">${new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${m.kcal} kcal · ${m.c} g carbs · ${m.p} g protein</span></span><button type="button" class="x" data-a="mdel" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.n)}">×</button></li>`).join(''):'<li>Nothing logged yet today. Tap "Ate this" on a suggestion, or add what you ate.</li>';
  renderFoods();
- const days=[...Array(7)].map((_,i)=>{const a=dayStart(i-6),b=a+DAY,m=S.meals.filter(x=>x.at>=a&&x.at<b);return {l:new Date(a).toLocaleDateString([], {weekday:'short'}),k:m.reduce((s,x)=>s+x.kcal,0),p:m.reduce((s,x)=>s+x.p,0)}});
+ const days=[...Array(7)].map((_,i)=>{const a=dayStart(i-6),b=a+DAY,m=S.meals.filter(x=>x.at>=a&&x.at<b);return {l:new Date(a).toLocaleDateString([], {weekday:'short'}),k:m.reduce((s,x)=>s+x.kcal,0),p:m.reduce((s,x)=>s+x.p,0),c:m.reduce((s,x)=>s+x.c,0)}});
  const mx=Math.max(tg.kcal,...days.map(d=>d.k));
- $('#wbars').innerHTML=days.map(d=>`<div class="bar"><span>${d.l}</span><i style="width:${d.k/mx*100}%"></i><span>${d.k.toLocaleString()} kcal · ${d.p} g</span></div>`).join('');
- const on=days.filter(d=>d.k>0);$('#wavg').textContent=on.length?`On days you logged: about ${r0(avg(on.map(d=>d.k))).toLocaleString()} kcal and ${r0(avg(on.map(d=>d.p)))} g protein a day. Only counts what you logged.`:'';
+ $('#wbars').innerHTML=days.map(d=>`<div class="bar"><span>${d.l}</span><i style="width:${d.k/mx*100}%"></i><span>${d.k.toLocaleString()} kcal<br>${d.c} g carbs</span></div>`).join('');
+ const on=days.filter(d=>d.k>0);$('#wavg').textContent=on.length?`On days you logged: about ${r0(avg(on.map(d=>d.k))).toLocaleString()} kcal, ${r0(avg(on.map(d=>d.c)))} g carbs and ${r0(avg(on.map(d=>d.p)))} g protein a day. Only counts what you logged.`:'';
  const liked=Object.entries(S.aff).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
  $('#learn').innerHTML=liked.map(([k])=>`<li><span class="em">${DM[k]?DM[k].e:''}</span><span class="nm">${esc(DM[k]?DM[k].n:k)}</span><span class="note">You like this, so it shows up more</span></li>`).join('')+S.never.filter(k=>DM[k]).map(k=>`<li><span class="em">${DM[k].e}</span><span class="nm">${esc(DM[k].n)}</span><button type="button" class="ghost" data-a="allow" data-id="${k}">Allow again</button></li>`).join('')||'<li>Nothing yet. It learns from "Ate this" and "Not now".</li>'}
 function renderFoods(){const q=($('#fq').value||'').trim().toLowerCase();
  const list=q?LOGGABLE.filter(x=>x.n.toLowerCase().includes(q)).slice(0,18):FOODS.slice(0,12);
- $('#fgrid').innerHTML=list.length?list.map(x=>`<button type="button" class="tile" data-a="food" data-k="${x.key}"><span class="em">${x.e}</span><span class="nm">${esc(x.n)}</span><span class="d">${x.kcal} kcal</span></button>`).join(''):'<p class="note">No match. Add it below with your own estimate.</p>'}
+ $('#fgrid').innerHTML=list.length?list.map(x=>`<button type="button" class="tile" data-a="food" data-k="${x.key}"><span class="em">${x.e}</span><span class="nm">${esc(x.n)}</span><span class="d">${x.kcal} kcal<br>${x.c} g carbs</span></button>`).join(''):'<p class="note">No match. Add it below with your own estimate.</p>'}
 function renderPantry(){const P=[...S.pantry].sort((a,b)=>dl(a)-dl(b));
  $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'};return `<div class="tile${n<=2?' soon':''}"><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${esc(it.id)}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
  renderPGrid()}
@@ -543,11 +704,12 @@ function readItems(text){const out=[];
  return out}
 function addCustom(n){const id='x-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),e=S.pantry.find(p=>p.id===id),now=Date.now();if(e){e.at=now;e.d=7}else S.pantry.push({id,at:now,d:7,n,e:'🥫'})}
 function addP(ids){const now=Date.now();ids.forEach(id=>{const e=S.pantry.find(x=>x.id===id);if(e){e.at=now;e.d=ING[id].s}else S.pantry.push({id,at:now,d:ING[id].s})})}
-function parse(raw){const t=raw.toLowerCase(),C=S.ctx,ch=new Set(C.chips),got=[];let pant=false;
+function parse(raw){const t=raw.toLowerCase(),C=S.ctx,ch=new Set(),got=[];let pant=false;
  if(/before (my |the )?(gym|workout|run|class)|pre[- ]?workout/.test(t)){ch.add('pre');ch.delete('post');got.push('before a workout')}
- else if(/work(ed)? ?out|gym|lift|train(ed|ing)|\bran\b|running|cycl|yoga|exercis/.test(t)){C.act=/yoga/.test(t)?'yoga':/\bran\b|running|\brun\b/.test(t)?'run':/cycl/.test(t)?'cycle':'gym';C.ago=0;ch.add('post');ch.delete('pre');ch.delete('nopost');got.push('just worked out')}
+ else if(/work(ed)? ?out|gym|lift|train(ed|ing)|\bran\b|running|cycl|yoga|exercis/.test(t)){C.act=/yoga/.test(t)?'yoga':/\bran\b|running|\brun\b/.test(t)?'run':/cycl/.test(t)?'cycle':'gym';C.ago=0;C.actAt=Date.now();ch.add('post');ch.delete('pre');ch.delete('nopost');got.push('just worked out')}
  const m=t.match(/(\d+)\s*(min|minute)/);if(m){ch.add('quick');got.push(m[1]+' minutes')}
  if(/(don'?t|do not|dont) (want|feel like)( to)? cook|no cook|order|lazy|not cooking|can'?t cook/.test(t)){ch.add('nocook');got.push('ordering in')}
+ if(/healthy|low[- ]?cal|clean eating|nutritious/.test(t)&&!/unhealthy|not healthy/.test(t)){ch.add('healthy');ch.delete('indulgent');got.push('healthy')}
  if(/spicy|teekha|chatpata/.test(t)){ch.add('spicy');got.push('spicy')}
  if(/\blight\b|not (very |that )?hungry/.test(t)){ch.add('light');got.push('light')}
  if(/starv|very hungry|super hungry|famished|really hungry/.test(t)){C.hunger='very';got.push('very hungry')}else if(/mildly hungry|bit hungry|peckish|slightly hungry/.test(t)){C.hunger='mild';got.push('a bit hungry')}else if(/hungry/.test(t)&&!/not/.test(t)){C.hunger='hungry'}
@@ -555,14 +717,14 @@ function parse(raw){const t=raw.toLowerCase(),C=S.ctx,ch=new Set(C.chips),got=[]
  for(const [k,re] of [['b',/breakfast/],['l',/lunch/],['s',/snack/],['d',/dinner/],['late',/late night|midnight/]])if(re.test(t)){C.when=k;got.push(WHEN[k].toLowerCase())}
  for(const md of ['tired','stressed','happy','energetic'])if(t.includes(md)){C.mood=md;got.push(md)}
  const hm=t.match(/(?:i have|i've got|i got|got|there is|there's|in my fridge|at home)\s*:?\s*(.+)/);if(hm){const ids=matchIngs(hm[1]);if(ids.length){addP(ids);pant=true;got.push('added '+ids.map(i=>ING[i].n.toLowerCase()).join(', ')+' to your kitchen')}}
- C.chips=[...ch];skip.clear();if(pant)commit('pantry');else saveLocal();return got}
+ C.chips=[...ch];C.at=Date.now();turnOver();skip.clear();if(pant)commit('pantry');else saveLocal();return got}
 
 function toast(msg,fn){undoFn=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)}
 function openDetail(x){const d=x.d,c=ctx();
  let h=`<div class="head"><div class="pic">${d.e}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div></div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
  <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make.`:''}</p>`;
- if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?'You have it':d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p>`}
+ if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p>`}
  else{h+=`<h3>How to order</h3><p>Search for this dish and pick a well-rated place with a delivery time that suits you.</p>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}<p><a class="ext" href="https://www.swiggy.com/search?query=${encodeURIComponent(d.n)}" target="_blank" rel="noopener">Search "${esc(d.n)}" on Swiggy</a></p><p class="note">Typical price: ${'₹'.repeat(d.tier)}. Live prices and delivery times show in the delivery app.</p>`}
  h+=`<div class="acts" style="margin-top:18px"><button type="button" data-a="ate-d">Ate this</button><button type="button" class="ghost" data-a="close">Close</button></div><p style="margin:10px 0 0"><button type="button" class="link" data-a="never-d">Never suggest this again</button></p>`;
  $('#sheet').innerHTML=h;$('#ov').hidden=false;$('#ov').cur=x;$('#sheet').querySelector('button').focus()}
@@ -577,7 +739,7 @@ function drawFood(){const {it,por,when}=pending,k=v=>r0(v*por);
 function logMeal(it,por,when){const at=when==='now'?Date.now():Math.min(Date.now(),dayStart()+WHEN_H[when]*36e5);const m=mealOf(it,at,por);putMeal(m);render();toast(`Added ${it.n} (${m.kcal} kcal).`,()=>{dropMeal(m.id);render()})}
 function ate(x){const d=x.d,m=mealOf(dishItem(d),Date.now(),1),prevP=S.pantry.map(p=>({...p}));let used=[];
  S.aff[d.id]=(S.aff[d.id]||0)+1;
- if(d.t==='cook'){used=x.ck.used.filter(i=>inP(i)&&ING[i].s<=5);S.pantry=S.pantry.filter(p=>!used.includes(p.id))}
+ if(d.t==='cook'){used=[...new Set(x.ck.used.filter(inP).map(i=>pi(i).id))].filter(i=>ING[i].s<=5);S.pantry=S.pantry.filter(p=>!used.includes(p.id))}
  putMeal(m);commit('pantry','learn');skip.clear();render();
  toast(`Logged ${d.n} (${d.kcal} kcal).`+(used.length?` Used up ${used.map(i=>ING[i].n.toLowerCase()).join(', ')}.`:''),()=>{dropMeal(m.id);S.pantry=prevP;S.aff[d.id]=(S.aff[d.id]||1)-1;commit('pantry','learn');render()})}
 
@@ -591,17 +753,16 @@ $('#padd').addEventListener('submit',e=>{e.preventDefault();const r=readItems($(
  r.forEach(x=>x.id?addP([x.id]):addCustom(x.n));commit('pantry');toast('Added '+r.map(x=>x.id?ING[x.id].n.toLowerCase():x.n).join(', ')+'.');$('#ptext').value='';skip.clear();render()});
 $('#ptext').addEventListener('input',renderPGrid);
  $('#cform').addEventListener('submit',e=>{e.preventDefault();const n=$('#cn').value.trim(),k=+$('#ck').value||0,p=+$('#cp').value||0;if(!n||!k){toast('Add a name and an estimate of calories.');return}
-  const f=r0(k*.3/9),c=Math.max(0,r0((k-p*4-f*9)/4));logMeal({n,e:'🍽️',kcal:k,p,c,f},1,'now');$('#cn').value=$('#ck').value=$('#cp').value=''});
+  const cv=$('#cc').value,c=cv!==''?Math.max(0,+cv):Math.max(0,r0((k*.7-p*4)/4)),f=Math.max(0,r0((k-p*4-c*4)/9));logMeal({n,e:'🍽️',kcal:k,p,c,f},1,'now');$('#cn').value=$('#cc').value=$('#ck').value=$('#cp').value=''});
  $('#fq').addEventListener('input',renderFoods);
  document.addEventListener('change',e=>{const t=e.target,C=S.ctx;
   const m={'c-when':v=>C.when=v,'c-act':v=>C.act=v,'c-min':v=>C.actMin=+v,'c-ago':v=>C.ago=+v,'c-hun':v=>C.hunger=v,'c-mood':v=>C.mood=v};
   if(t.id==='pf-dis'){S.prof.dis=matchIngs(t.value);commit('profile')}
   else if(t.id==='pf-wt'){const w=+t.value;if(w>=25&&w<=250){S.prof.wt=w;commit('profile')}}
-  else if(m[t.id]){m[t.id](t.value);saveLocal()}else return;skip.clear();render()});
+  else if(m[t.id]){m[t.id](t.value);C.at=Date.now();if(t.id==='c-act'||t.id==='c-ago')C.actAt=Date.now();turnOver();saveLocal()}else return;skip.clear();render()});
  document.addEventListener('click',e=>{if(e.target===$('#ov')){$('#ov').hidden=true;return}const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.chip){const s=new Set(S.ctx.chips),k=b.dataset.chip;
-   if(k==='post'){if(ctx().post){s.delete('post');s.add('nopost')}else{s.add('post');s.delete('nopost');s.delete('pre')}}
-   else{s.has(k)?s.delete(k):s.add(k);if(k==='pre'&&s.has('pre'))s.delete('post')}S.ctx.chips=[...s];saveLocal();skip.clear();render();return}
+  if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k); // one at a time; tap again to clear
+   C.chips=on?(k==='post'?['nopost']:[]):[k];C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
   const a=b.dataset.a,x=last[+b.dataset.i],P=S.prof;
   if(a==='open')openDetail(x);
   else if(a==='ate')ate(x);
@@ -629,6 +790,8 @@ $('#ptext').addEventListener('input',renderPGrid);
  $('#tundo').addEventListener('click',()=>{if(undoFn){const f=undoFn;undoFn=null;f()}$('#toast').hidden=true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
  addEventListener('hashchange',show);
+ freshCtx();turnOver();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(S.ctx.at||0)>3*36e5){freshCtx();turnOver();skip.clear();render()}});
  show();render();setSync('guest');setupInstall();initAuth();
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}
 start();

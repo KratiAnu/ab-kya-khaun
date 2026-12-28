@@ -1,5 +1,5 @@
 // Offline support. Change VERSION whenever you upload new files, so phones pick up the update.
-const VERSION = 'akk-v4';
+const VERSION = 'akk-v7';
 const SHELL = [
   './',
   './index.html',
