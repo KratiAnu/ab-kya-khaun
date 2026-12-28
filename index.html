@@ -631,7 +631,7 @@ function recommend(){const c=ctx();
  const cook=near.length?near:ck.filter(x=>x.miss.length<=2),q0=ck.filter(x=>!x.miss.length&&x.d.min<=12),quick=near.filter(x=>x.d.min<=15),ord=ok.filter(x=>x.d.t==='order');
  // each pick loses points for being too similar to the cards already chosen
  const out=[],take=(a,label)=>{let b=null,bs=-9;a.forEach(y=>{if(out.some(o=>o.d.id===y.d.id))return;const v=y.s-out.reduce((m,o)=>Math.max(m,alike(y.d,o.d)),0)*.34;if(v>bs){bs=v;b=y}});if(b)out.push({...b,label})};
- if(c.ch.has('nocook')){take(ord,'Order');take(near.filter(x=>x.d.min<=8),'Barely any cooking');take(ord,'Another order idea')}
+ if(c.ch.has('nocook')){take(ord,'Top pick to order');take(ord,'Or try');take(ord,'Something different')}
  else{take(cook,'Cook at home');take(quick,'Quick fix');take(ord,'Or order')}
  // safety validator: re-check every ingredient that will be shown
  return {c,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
