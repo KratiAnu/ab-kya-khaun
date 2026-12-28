@@ -169,7 +169,7 @@ nav a i{font-style:normal;margin-right:6px}
   <div class="band" style="padding-bottom:12px"><div class="wrap hero">
    <h1>What should I eat right now?</h1>
    <form class="ask" id="ask">
-    <input id="q" autocomplete="off" placeholder="e.g. tired, 15 minutes" aria-label="Tell the app what's going on">
+    <input id="q" autocomplete="off" placeholder="e.g. spicy, 30 minutes" aria-label="Tell the app what's going on">
     <button type="submit">Suggest</button>
    </form>
    <div class="heard" id="heard" aria-live="polite"></div>
@@ -581,7 +581,7 @@ function hourNow(){const w=S.ctx.when;return w==='auto'?new Date().getHours():WH
 function ctx(){const C=S.ctx,h=hourNow();let slot=C.when!=='auto'?C.when:h<5?'late':h<11?'b':h<12?'s':h<15?'l':h<18?'s':h<22?'d':'late';
  const chauv=S.prof.diet==='jain'&&+S.prof.chauv&&(h>=19||h<5);if(chauv)slot='b';
  const ch=new Set(C.chips),tt=todayTot(),tg=targets();
- return {slot,chauv,ch,post:ch.has('post')||(!ch.size&&['gym','run','cycle'].includes(C.act)&&agoNow()<=2),pre:ch.has('pre'),hunger:C.hunger,mood:C.mood,h,tt,tg,
+ return {slot,chauv,ch,post:ch.has('post')||(!ch.size&&['gym','run','cycle'].includes(C.act)&&agoNow()<=2),pre:ch.has('pre'),hunger:C.hunger,mood:C.mood,h,tt,tg,lim:ch.has('quick')?15:C.tmax||0,
   pGap:['l','d'].includes(slot)&&tt.kcal>0&&tt.p<tg.p*(slot==='l'?.25:.55),kLeft:tg.kcal-tt.kcal}}
 // small daily rotation so the same dishes don't win every time
 let seed=Math.random();
@@ -592,7 +592,7 @@ const agoNow=()=>S.ctx.ago+(Date.now()-(S.ctx.actAt||0))/36e5;
 // new dishes each tap and each visit: what was just shown steps back for a while
 function turnOver(){S.seen=[...new Set([...(S.cur||[]),...(S.seen||[])])].slice(0,12);seed=Math.random()}
 // cravings, hunger and mood are for the moment, and a workout is for the day, so old ones are cleared
-function freshCtx(){const C=S.ctx,now=Date.now();if(now-(C.at||0)>3*36e5)Object.assign(C,{when:'auto',hunger:'hungry',mood:'',chips:[],at:now});
+function freshCtx(){const C=S.ctx,now=Date.now();if(now-(C.at||0)>3*36e5)Object.assign(C,{when:'auto',hunger:'hungry',mood:'',chips:[],tmax:0,at:now});
  if(C.act!=='rest'&&(C.actAt||0)<dayStart())Object.assign(C,{act:'rest',ago:1});if((C.chips||[]).length>1)C.chips=[]}
 const STAPLE=new Set(['rice','atta','tomato','onion','garlic','ginger','capsicum','lemon','curd','milk','bread','maida','pav','butter','ghee','greenchilli','curryleaves','coriander','mint','cucumber','peas']);
 const mains=d=>d.req.filter(i=>!STAPLE.has(i));
@@ -611,7 +611,7 @@ function score(d,c){const P=S.prof,has=k=>c.ch.has(k),now=Date.now();
  // 3. taste, including dishes similar to ones you liked or passed on
  const pref=Math.max(0,Math.min(1,(P.cu.includes(d.cu)?.6:.3)+(1-Math.abs(d.sp-P.spice)/2)*.25+Math.max(-.4,Math.min(.3,(S.aff[d.id]||0)*.1))));
  // 4. effort; weekends allow a little longer
- const wk=[0,6].includes(new Date().getDay());let max=has('quick')?15:+P.max+(wk?15:0);if(c.mood==='tired'||c.mood==='stressed')max=Math.min(max,20);
+ const wk=[0,6].includes(new Date().getDay());let max=c.lim||+P.max+(wk?15:0);if(!c.lim&&(c.mood==='tired'||c.mood==='stressed'))max=Math.min(max,20);
  let eff;if(d.t==='order')eff=has('nocook')?1:.4;else{eff=d.min<=max?1:Math.max(0,1-(d.min-max)/20);if(has('nocook'))eff=d.min<=8?.6:.05}
  // 5. goal: the right size for this meal, plus protein for muscle
  const mk=mealKcal(c),over=(d.kcal-mk)/mk,size=Math.max(0,1-(over>0?over*(P.goal==='loss'?1.6:1):-over*(P.goal==='loss'?.4:.8)));
@@ -631,6 +631,7 @@ function score(d,c){const P=S.prof,has=k=>c.ch.has(k),now=Date.now();
  // a gentle lean towards healthier food, stronger for weight-loss and wellness goals; go easier on carbs once today's are used up
  if(!has('indulgent'))s+=d.hl*(['loss','wellness'].includes(P.goal)?.12:.05);
  if(c.tt.c+d.c>c.tg.c+15)s-=.1;
+ if(c.lim>=40&&d.t==='cook')s+=d.min>=25?.12:d.min>=18?.06:0; // plenty of time: lean towards a proper cooked dish
  s+=jit(d.id+c.slot);if((S.seen||[]).includes(d.id))s-=.2;
  if(d.t==='order'&&d.tier>+P.bud)s-=.2;return s}
 function reasons(x,c){const d=x.d,r=[],C=S.ctx,has=k=>c.ch.has(k);
@@ -640,7 +641,7 @@ function reasons(x,c){const d=x.d,r=[],C=S.ctx,has=k=>c.ch.has(k);
  if(c.pre)r.push('Light enough to sit well before a workout');
  if(d.t==='cook'){const nmP=i=>ING[pi(i).id].n.toLowerCase(),exp=[...new Set(x.ck.used.filter(i=>{const p=pi(i);return p&&dl(p)<=2}).map(nmP))].slice(0,3);const have=[...new Set(d.req.filter(inP).map(nmP))];
   if(exp.length)r.push(`Uses up your ${exp.join(' and ')} before it goes off`);else if(have.length)r.push(`Made from what you have: ${have.slice(0,3).join(', ')}`);else r.push(`Just ${d.req.length} main ingredient${d.req.length>1?'s':''} and about ${d.min} minutes`);
-  if(has('quick')||c.mood==='tired')r.push(`Ready in about ${d.min} minutes`)}
+  if(c.lim||c.mood==='tired')r.push(`Ready in about ${d.min} minutes`)}
  else{if(d.h===1)r.push('A lighter thing to order');else if(d.p>=20)r.push(`Filling, with about ${d.p} g protein`);r.push(has('nocook')?'No cooking at all':"For when you'd rather not cook")}
  if(c.tt.kcal>0&&d.kcal<=c.kLeft)r.push(`Fits the ${c.kLeft} kcal left in your day`);
  if((S.aff[d.id]||0)>=1)r.push('You ate this before and it suits your taste');
@@ -658,7 +659,7 @@ function reasons(x,c){const d=x.d,r=[],C=S.ctx,has=k=>c.ch.has(k);
 function recommend(){const c=ctx();
  const ok=D.filter(d=>!S.never.includes(d.id)&&!skip.has(d.id)).map(d=>({d,ck:check(d)})).filter(x=>x.ck);
  ok.forEach(x=>{x.s=score(x.d,c);x.miss=x.d.t==='cook'?x.d.req.filter(i=>!inP(i)):[]});ok.sort((a,b)=>b.s-a.s);
- const q=c.ch.has('quick'),ck=ok.filter(x=>x.d.t==='cook'&&(!q||x.d.min<=15)),near=ck.filter(x=>x.miss.length<=1);
+ const ck=ok.filter(x=>x.d.t==='cook'&&(!c.lim||x.d.min<=c.lim)),near=ck.filter(x=>x.miss.length<=1);
  const cook=near.length?near:ck.filter(x=>x.miss.length<=2),q0=ck.filter(x=>!x.miss.length&&x.d.min<=12),quick=near.filter(x=>x.d.min<=15),ord=ok.filter(x=>x.d.t==='order');
  // each pick loses points for being too similar to the cards already chosen
  const out=[],take=(a,label)=>{let b=null,bs=-9;a.forEach(y=>{if(out.some(o=>o.d.id===y.d.id))return;const v=y.s-out.reduce((m,o)=>Math.max(m,alike(y.d,o.d)),0)*.34;if(v>bs){bs=v;b=y}});if(b)out.push({...b,label})};
@@ -681,7 +682,7 @@ function renderNow(){const {c,out}=recommend();last=out;S.cur=out.map(x=>x.d.id)
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();
  $('#chips').innerHTML=CHIPS.map(([k,l])=>`<button type="button" class="chip${EXTRA.includes(k)&&!(k==='post'?c.post:ch.has(k))?' xtra':''}" data-chip="${k}" aria-pressed="${k==='post'?c.post:ch.has(k)}">${l}</button>`).join('')+`<button type="button" class="chip morechips" data-a="chips" aria-expanded="${chipsOpen}">${chipsOpen?'Less':'More'}</button>`;$('#chips').classList.toggle('open',chipsOpen);
  const act=['rest','walk'].includes(C.act)?ACT[C.act]:`${ACT[C.act]} ${C.actMin} min${agoNow()<=2.5?', '+(r0(agoNow())?r0(agoNow())+' h ago':'just now'):''}`;
- $('#sum').innerHTML=`<span>For</span> <b>${SLOTN[c.slot]}</b> · <b>${[DIET[S.prof.diet],...S.prof.all.map(a=>'no '+ALG[a].toLowerCase())].join(', ')}</b>${C.act==='rest'?'':` · <b>${esc(act)}</b>`}${C.hunger==='hungry'?'':` · <b>${HUN[C.hunger]}</b>`}${C.mood?` · <b>${esc(C.mood)}</b>`:''}<button type="button" class="link" data-a="ctx" aria-expanded="${ctxOpen}">${ctxOpen?'Done':'Change'}</button>`;
+ $('#sum').innerHTML=`<span>For</span> <b>${SLOTN[c.slot]}</b> · <b>${[DIET[S.prof.diet],...S.prof.all.map(a=>'no '+ALG[a].toLowerCase())].join(', ')}</b>${C.act==='rest'?'':` · <b>${esc(act)}</b>`}${C.tmax?` · <b>Up to ${C.tmax} min</b>`:''}${C.hunger==='hungry'?'':` · <b>${HUN[C.hunger]}</b>`}${C.mood?` · <b>${esc(C.mood)}</b>`:''}<button type="button" class="link" data-a="ctx" aria-expanded="${ctxOpen}">${ctxOpen?'Done':'Change'}</button>`;
  const sel=(id,lab,opts,val)=>`<label>${lab}<select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}"${String(val)===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
  $('#ctx').hidden=!ctxOpen;
  $('#ctx').innerHTML=sel('c-when','Meal',WHEN,C.when)+sel('c-act','Activity today',ACT,C.act)+(['rest','walk'].includes(C.act)?'':sel('c-min','How long',{20:'20 min',30:'30 min',45:'45 min',60:'60 min',90:'90 min'},C.actMin)+sel('c-ago','Finished',{0:'Just now',1:'1 h ago',2:'2 h ago',4:'4 h ago',8:'This morning'},C.ago))
@@ -738,10 +739,19 @@ function readItems(text){const out=[];
  return out}
 function addCustom(n){const id='x-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),e=S.pantry.find(p=>p.id===id),now=Date.now();if(e){e.at=now;e.d=7}else S.pantry.push({id,at:now,d:7,n,e:'🥫'})}
 function addP(ids){const now=Date.now();ids.forEach(id=>{const e=S.pantry.find(x=>x.id===id);if(e){e.at=now;e.d=ING[id].s}else S.pantry.push({id,at:now,d:ING[id].s})})}
+// times in a typed message: how long the workout was, how long ago it ended, and how long there is to cook
+function readTimes(t){const r={},W='(?:gym|workout|work ?out|worked out|run|ran|running|cycl\\w*|yoga|walk\\w*|exercis\\w*|train\\w*|lift\\w*)',U='\\s*-?\\s*(minutes?|mins?|min|hours?|hrs?|hr|h|m)\\b',
+ N='(\\d+(?:\\.\\d+)?)',mins=(n,u)=>Math.round(+n*(u[0]==='h'?60:1));
+ t=t.replace(/\bhalf (an |a )?hour\b/g,'30 min').replace(/\b(one|an) and a half hours?\b|\b(an|one) hour and a half\b/g,'90 min').replace(/\b(an|a|one) hour\b/g,'60 min').replace(/\btwo hours\b/g,'120 min').replace(/(\d+)\s*(?:hours?|hrs?|hr|h)\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?|min|m)\b/g,(m,a,b)=>(+a*60+ +b)+' min');
+ t=t.replace(new RegExp(N+U+'\\s*(?:ago|back)'),(m,n,u)=>{r.ago=mins(n,u)/60;return ' '});
+ t=t.replace(new RegExp(W+'\\s+(?:session\\s+)?(?:for|of)\\s+(?:about\\s+)?'+N+U),(m,n,u)=>{r.act=mins(n,u);return ' '});
+ t=t.replace(new RegExp(N+U+'\\s*(?:of\\s+)?(?:(?:at|in) the\\s+)?'+W),(m,n,u)=>{r.act=mins(n,u);return ' '});
+ const m=t.match(new RegExp(N+U));if(m){const x=mins(m[1],m[2]);if(x>0)r.cook=Math.min(x,240)}return r}
 function parse(raw){const t=raw.toLowerCase(),C=S.ctx,ch=new Set(),got=[];let pant=false;
  if(/before (my |the )?(gym|workout|run|class)|pre[- ]?workout/.test(t)){ch.add('pre');ch.delete('post');got.push('before a workout')}
  else if(/work(ed)? ?out|gym|lift|train(ed|ing)|\bran\b|running|cycl|yoga|exercis/.test(t)){C.act=/yoga/.test(t)?'yoga':/\bran\b|running|\brun\b/.test(t)?'run':/cycl/.test(t)?'cycle':'gym';C.ago=0;C.actAt=Date.now();ch.add('post');ch.delete('pre');ch.delete('nopost');got.push('just worked out')}
- const m=t.match(/(\d+)\s*(min|minute)/);if(m){ch.add('quick');got.push(m[1]+' minutes')}
+ const tm=readTimes(t);C.tmax=0;if(tm.cook){if(tm.cook===15)ch.add('quick');else C.tmax=tm.cook;got.push('up to '+tm.cook+' minutes to cook')}
+ if(ch.has('post')){if(tm.act)C.actMin=tm.act;if(tm.ago!=null){C.ago=tm.ago;const g=got.indexOf('just worked out');if(g>=0)got[g]=tm.ago<1?'just worked out':'worked out '+r0(tm.ago)+' h ago';if(tm.ago>2)ch.delete('post')}}
  if(/(don'?t|do not|dont) (want|feel like)( to)? cook|no cook|order|lazy|not cooking|can'?t cook/.test(t)){ch.add('nocook');got.push('ordering in')}
  if(/healthy|low[- ]?cal|clean eating|nutritious/.test(t)&&!/unhealthy|not healthy/.test(t)){ch.add('healthy');ch.delete('indulgent');got.push('healthy')}
  if(/spicy|teekha|chatpata/.test(t)){ch.add('spicy');got.push('spicy')}
@@ -815,7 +825,7 @@ $('#ptext').addEventListener('input',renderPGrid);
   else if(m[t.id]){m[t.id](t.value);C.at=Date.now();if(t.id==='c-act'||t.id==='c-ago')C.actAt=Date.now();turnOver();saveLocal()}else return;skip.clear();render()});
  document.addEventListener('click',e=>{if(e.target===$('#ov')&&setupOn)return;if(e.target===$('#ov')){$('#ov').hidden=true;return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k); // one at a time; tap again to clear
-   C.chips=on?(k==='post'?['nopost']:[]):[k];C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
+   C.chips=on?(k==='post'?['nopost']:[]):[k];C.tmax=0;C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
   const a=b.dataset.a,x=last[+b.dataset.i],P=S.prof;
   if(a==='open')openDetail(x);
   else if(a==='ate')ate(x);
