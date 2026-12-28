@@ -160,10 +160,17 @@ nav a i{font-style:normal;margin-right:6px}
 }
 #scanbox{margin-bottom:22px}.scan{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:var(--card);color:var(--ink);border:1.5px dashed var(--lav);font-weight:400}.scan .em{font-size:30px}.scan b{color:var(--lav2)}
 .found{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.found label{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);cursor:pointer}.found input{width:22px;height:22px;flex:none;accent-color:var(--vio)}.found .em{font-size:24px}
+button.heart{background:none;color:var(--lav);font-size:26px;line-height:1;padding:0;width:44px;height:44px;min-height:44px;flex:none;border-radius:50%}.nut{align-items:center}.nut .heart{margin:-10px -8px -10px auto}.sheet .head .heart{margin-left:auto;align-self:flex-start}
+.rw{display:flex;align-items:center;border-top:1px solid var(--line)}.rw button.drow{border-top:0;flex:1;min-width:0}
+.tiles.big{grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr))}.tiles.big .tile{align-content:start}.tiles.big .em{font-size:44px}
+.tile.sv{padding:0}.svb{background:none;color:var(--ink);width:100%;height:100%;padding:16px 10px 12px;display:grid;gap:4px;justify-items:center;align-content:start;font-weight:500;border-radius:18px}.tile.off .svb{opacity:.5}
+.buy{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.buy .em{font-size:26px}.buy .nm{flex:1 1 90px;font-weight:600}.buy .lk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.buy button{min-height:44px;padding:8px 12px;font-size:14px}.buy .x{width:44px;padding:0;background:none;color:var(--muted);font-size:20px}
+a.shop{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--lav);color:var(--lav);text-decoration:none;font-weight:600;font-size:14px}
+.place{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.place .ext{display:inline-block;padding:6px 0}.citysel{display:grid;gap:6px;max-width:260px;margin:8px 0 12px;font-weight:600}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
- <nav aria-label="Sections"><a href="#now"><i aria-hidden="true">🍽️</i>Eat</a><a href="#pantry"><i aria-hidden="true">🥕</i>Kitchen</a><a href="#log"><i aria-hidden="true">📒</i>Food log</a><a href="#profile"><i aria-hidden="true">👤</i>Me</a></nav>
+ <nav aria-label="Sections"><a href="#now"><i aria-hidden="true">🍽️</i>Eat</a><a href="#saved"><i aria-hidden="true">💜</i>Saved</a><a href="#pantry"><i aria-hidden="true">🥕</i>Kitchen</a><a href="#log"><i aria-hidden="true">📒</i>Food log</a><a href="#profile"><i aria-hidden="true">👤</i>Me</a></nav>
  <div class="acct"><button type="button" class="ghost" id="installBtn" hidden>Install app</button><button type="button" id="acctBtn" data-a="acct" hidden>Sign in</button></div>
 </div></header>
 
@@ -172,7 +179,7 @@ nav a i{font-style:normal;margin-right:6px}
   <div class="band" style="padding-bottom:12px"><div class="wrap hero">
    <h1>What should I eat right now?</h1>
    <form class="ask" id="ask">
-    <input id="q" autocomplete="off" placeholder="e.g. spicy, 30 minutes" aria-label="Tell the app what's going on">
+    <input id="q" autocomplete="off" placeholder="e.g. calories in dosa" aria-label="Tell the app what's going on">
     <button type="submit">Suggest</button>
    </form>
    <div class="heard" id="heard" aria-live="polite"></div>
@@ -184,9 +191,13 @@ nav a i{font-style:normal;margin-right:6px}
    <div id="banner"></div>
    <p class="fit" id="fit"></p>
    <div class="cards" id="cards"></div>
-   <p style="margin-top:18px"><button type="button" class="ghost" data-a="more">Show me other options</button> <button type="button" class="ghost" data-a="browse">See all dishes</button></p>
+   <p style="margin-top:18px"><button type="button" class="ghost" data-a="more">Show me other options</button></p>
+   <div id="morebox"><h2 id="moreh" style="margin-top:26px"></h2><div class="tiles big" id="morel"></div></div>
+   <p class="acts" style="margin-top:16px"><button type="button" class="ghost" id="moreb" data-a="moreideas">Show more ideas</button><button type="button" class="ghost" data-a="browse">See all dishes</button><button type="button" class="ghost" data-a="places">Famous places</button></p>
   </div></div>
  </section>
+
+ <section id="s-saved" class="band" hidden><div class="wrap"><h2>Saved</h2><div id="svbox"></div></div></section>
 
  <section id="s-log" class="band" hidden><div class="wrap">
   <div class="sync" id="sync"><i></i><span>Saved on this device only.</span><button type="button" data-a="acct" hidden>Sign in to sync</button></div>
@@ -223,6 +234,9 @@ nav a i{font-style:normal;margin-right:6px}
  </div></section>
 
  <section id="s-pantry" class="band" hidden><div class="wrap">
+  <h2>Shopping list</h2>
+  <form class="ask" id="sform" style="margin-bottom:10px"><input id="stext" placeholder="milk, bread, tomato" aria-label="Add items to buy"><button type="submit">Add</button></form>
+  <div id="shoplist" style="margin-bottom:28px"></div>
   <h2>Your kitchen</h2>
   <p class="note" style="margin-top:-6px">Type what you bought. Use commas for more than one.</p>
   <form class="ask" id="padd" style="margin-bottom:14px"><input id="ptext" placeholder="paneer, palak, dahi" aria-label="Add pantry items"><button type="submit">Add</button></form>
@@ -239,7 +253,7 @@ nav a i{font-style:normal;margin-right:6px}
  </div></section>
 </main>
 
-<footer class="band"><div class="wrap note">Your food log, profile and pantry are saved on this device. Nutrition numbers are rough estimates (about ±20%), not medical advice. Ordering opens a search on the delivery app; no live prices, ratings or delivery times are shown.</div></footer>
+<footer class="band"><div class="wrap note">Your food log, profile and pantry are saved on this device. Nutrition numbers are rough estimates (about ±20%), not medical advice. Ordering opens a search on the delivery app; no live prices, ratings or delivery times are shown. Famous places come from food guides, so check timings before you go.</div></footer>
 
 <div class="overlay" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" id="sheet"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
@@ -810,7 +824,175 @@ padthai|🍜|Chicken pad Thai|25|chicken ricenoodles egg peanut tamarind fishsau
 frenchtoast|🍞|French toast|10|bread egg milk|honey banana cinnamon butter strawberry|17,370,44,2,0|bs|c|2|Whisk 2 eggs with milk and a little sugar.~Soak the bread for 30 seconds a side.~Cook in a pan until golden and set.
 pancakes|🥞|Pancakes|15|maida milk egg|honey banana butter blueberry|14,420,64,2,0|bs|ci|2|Whisk maida, baking powder, milk and egg until just mixed.~Ladle into a warm pan.~Flip when bubbles form and cook until golden.
 sausageegg|🍳|Sausages and eggs|12|sausage egg|bread tomato mushroom|26,430,6,3,0|bd||3|Cook the sausages until brown and hot all through.~Fry or scramble 2 eggs in the same pan.~Serve hot.
-hotdog|🌭|Chicken hot dog|10|sausage burgerbun|ketchup mustardsauce onion mayo|18,420,36,3,0|sn|i|2|Cook the sausages until hot all through.~Toast the bun.~Fill and add sauces.`.trim().split('\n').forEach(l=>{if(l[0]==='#'){grp=l.slice(1);return}
+hotdog|🌭|Chicken hot dog|10|sausage burgerbun|ketchup mustardsauce onion mayo|18,420,36,3,0|sn|i|2|Cook the sausages until hot all through.~Toast the bun.~Fill and add sauces.
+#North Indian
+aloomatar|🥔|Aloo matar with roti|25|potato peas tomato atta|onion ginger coriander|12,410,70,2,1|ld|c|1|Cook tomato with cumin and chilli until pulpy.~Add potato, peas and water and simmer until soft.~Mash a few pieces to thicken and serve with rotis.
+aloomethi|🌿|Aloo methi with roti|20|potato methi atta|garlic ginger|10,370,64,1,1|ld||1|Fry small potato cubes with cumin until nearly done.~Add chopped methi and salt.~Cook uncovered until dry and serve with rotis.
+alooPalak|🥬|Aloo palak with roti|20|potato spinach atta|garlic tomato|11,370,64,1,1|ld||1|Fry potato cubes with cumin and turmeric until soft.~Add chopped spinach.~Cook until dry and serve with rotis.
+palakcorn|🌽|Corn palak with roti|25|spinach corn atta|garlic cream onion|12,390,66,1,1|ld||2|Blanch and purée the spinach.~Heat cumin in oil and add the purée and corn.~Simmer 6 minutes and serve with rotis.
+mushpalak|🍄|Mushroom palak with roti|25|spinach mushroom atta|garlic onion|14,350,54,1,1|ld||2|Brown the mushrooms.~Add blanched, puréed spinach with garam masala.~Simmer 5 minutes and serve with rotis.
+paneerlabab|🧀|Paneer lababdar with roti|30|paneer tomato nuts cream atta|onion gingergarlic kasurimethi|25,640,50,3,1|ld|ci|3|Simmer tomato and cashews until soft and blend.~Cook until thick with chilli and garam masala.~Add cream, cubed and grated paneer and serve with rotis.
+paneerjal|🧀|Paneer jalfrezi with roti|20|paneer capsicum tomato vinegar atta|onion ginger|24,480,46,2,2|ld||2|Stir-fry capsicum and tomato strips on high heat.~Add chilli, cumin and a little vinegar.~Toss in the paneer and serve with rotis.
+methimalai|🌿|Methi matar malai with roti|30|methi peas cream nuts atta|onion ginger|15,540,58,3,0|ld|ci|2|Grind soaked cashews to a paste.~Sauté chopped methi, then add peas and the paste.~Stir in cream, simmer 5 minutes and serve with rotis.
+paneermakh|🧀|Achari paneer with roti|25|paneer curd atta mustardoil|saunf methidana kalonji onion|24,520,46,2,2|ld||2|Whisk curd with pickling spices, chilli and turmeric.~Coat the paneer for 10 minutes.~Cook in hot mustard oil until thick and serve with rotis.
+veggkadai|🥘|Kadai veg with roti|30|carrot beans cauliflower capsicum tomato atta|onion gingergarlic corianderpowder|12,400,66,2,2|ld||2|Roast and crush coriander seeds and dry chilli.~Steam the vegetables until just tender.~Cook tomato with the spice, toss everything and serve with rotis.
+mixveg|🥕|Mixed veg sabzi with roti|25|carrot beans peas potato atta|onion tomato ginger|12,390,68,1,1|ld|c|1|Heat cumin in oil.~Add the vegetables, turmeric and coriander powder.~Cover and cook until tender and serve with rotis.
+lachharajma|🍛|Rajma masala with roti|45|rajma tomato atta|onion gingergarlic|19,460,80,2,1|ld|c|1|Soak the rajma overnight, boil hard for 10 minutes, then pressure-cook until soft.~Cook a thick tomato masala.~Simmer together 15 minutes and serve with rotis.
+dalfry|🍲|Dal fry with jeera rice|30|toor tomato rice cumin|onion garlic ghee|16,460,80,2,1|ld|c|1|Pressure-cook the dal with turmeric.~Fry cumin and tomato with chilli and stir into the dal.~Serve with rice cooked with cumin.
+panchratna|🍲|Panchratna dal with rice|35|toor moong masoor chanadal urad rice|tomato ghee garlic|20,470,82,2,1|ld|c|2|Pressure-cook the five dals with turmeric.~Whisk and simmer until creamy.~Pour over a cumin and chilli tadka and serve with rice.
+langarwali|🍲|Langar dal with roti|50|blackurad chanadal atta|ginger garlic onion ghee tomato|21,450,74,2,1|ld|c|1|Pressure-cook whole urad and chana dal until very soft.~Simmer on low, stirring, until creamy.~Add a cumin and chilli tadka and serve with rotis.
+punjabikadhi|🍲|Punjabi kadhi pakora with rice|45|curd besan rice potato|onion ginger methidana|16,540,80,2,1|ld|c|2|Whisk curd, besan and turmeric with water and simmer 25 minutes, stirring often.~Fry small besan and potato pakoras.~Add them to the kadhi and serve with rice.
+tawapulao|🍚|Tawa pulao|20|rice capsicum tomato peas|onion garlic butter carrot|10,430,78,2,2|ld||1|Cook tomato and capsicum with pav bhaji masala.~Mash lightly.~Add cooked rice and peas and toss on high heat.
+jeerarice|🍚|Jeera rice and boondi raita|20|rice cumin curd namkeen|coriander ghee|11,430,72,1,0|ld||1|Fry cumin in a little oil and add rice and water.~Cover and cook until fluffy.~Whisk curd with salt, stir in boondi and serve alongside.
+vegbiryani|🍚|Veg dum biryani|50|rice carrot beans potato curd|onion mint gingergarlic saffron nuts|13,560,96,3,2|ld|ci|2|Cook the vegetables with curd and biryani spices.~Boil the rice until 70% cooked.~Layer and cook covered on the lowest heat for 20 minutes.
+paneerbiryani|🍚|Paneer biryani|45|rice paneer curd|onion mint gingergarlic saffron|25,680,82,3,2|ld|i|3|Marinate the paneer in curd and spices, then sear.~Boil the rice until 70% cooked.~Layer with mint and cook covered on low heat for 15 minutes.
+mushbiryani|🍚|Mushroom biryani|40|rice mushroom curd|onion mint gingergarlic|14,500,84,2,2|ld||2|Brown the mushrooms with biryani spices and curd.~Boil the rice until 70% cooked.~Layer and cook covered on low heat for 15 minutes.
+mooliparatha|🫓|Mooli paratha with curd|30|radish atta curd|ginger greenchilli coriander|14,420,64,2,1|bld|c|1|Grate the radish, salt it and squeeze very dry.~Mix with chilli and ajwain and stuff into dough balls.~Roll, cook on a tawa and serve with curd.
+pyazparatha|🫓|Pyaz paratha|20|onion atta|greenchilli coriander curd|9,360,60,2,1|bld||1|Mix finely chopped onion with chilli and salt just before using.~Stuff into dough balls and roll.~Cook on a hot tawa until brown.
+palakpuri|🫓|Palak paratha with curd|20|spinach atta curd|ginger greenchilli|14,400,62,1,1|bld||1|Purée the spinach and knead it into atta with ajwain.~Roll into parathas.~Cook on a tawa with a little oil and serve with curd.
+missiroti|🫓|Missi roti with curd|20|besan atta curd|onion ajwain coriander|18,410,60,1,1|bld||1|Knead besan and atta with ajwain, turmeric and chilli.~Roll slightly thick rotis.~Cook on a hot tawa and serve with curd.
+hariyalikebab|🧆|Hara bhara kebab|25|spinach peas potato|cornflour ginger coriander|9,280,42,1,1|s||2|Mash boiled potato with blanched spinach and peas.~Season and shape into patties.~Pan-fry until crisp on both sides.
+dahikebab|🧆|Dahi ke kebab|25|greekyogurt besan paneer|coriander ginger nuts|20,360,24,2,1|s|i|3|Mix thick hung curd with roasted besan and crumbled paneer.~Shape with wet hands and chill.~Shallow-fry gently until golden.
+tandooriaaloo|🥔|Tandoori aloo|30|potato curd besan|gingergarlic chaatmasala|9,320,54,2,2|s||2|Boil small potatoes until just tender.~Coat with thick curd, roasted besan and tandoori spices.~Grill or roast until charred.
+mushtikka|🍄|Mushroom tikka|20|mushroom curd besan|gingergarlic capsicum|14,210,20,1,2|sd||2|Mix thick curd with roasted besan, chilli and garam masala.~Coat the mushrooms.~Grill or pan-roast on high heat until charred.
+boondiraita|🥣|Vegetable raita bowl|8|curd cucumber tomato|onion mint coriander|9,170,16,1,0|lsd|f|1|Whisk the curd until smooth.~Fold in chopped cucumber and tomato.~Season with roasted cumin and salt.
+lassisweet|🥛|Sweet lassi|5|curd sugar|cardamom|8,250,38,1,0|bs|f|1|Blend curd, sugar and cold water.~Add cardamom if you like.~Serve chilled.
+moongdalhalwa|🍮|Moong dal halwa|50|moong ghee sugar milk|nuts cardamom|11,460,54,3,0|s|ci|2|Grind soaked moong dal coarsely.~Roast in ghee on low, stirring, until golden.~Add hot milk and sugar and cook until thick.
+rabri|🍮|Rabri|0|milk sugar|nuts saffron cardamom|11,380,42,2,0|sn|i|2
+phirni|🍮|Phirni|30|milk rice sugar|nuts cardamom saffron|9,300,46,1,0|sn|f|1|Grind soaked rice coarsely.~Whisk into simmering milk and stir until thick.~Add sugar, pour into bowls and chill.
+#South Indian
+oniondosa|🥞|Onion dosa|15|dosabatter onion|greenchilli coriander coconutchutney|9,360,62,1,1|bsd||1|Spread batter on a hot tawa.~Scatter chopped onion and press in.~Cook with a little oil until crisp.
+setdosa|🥞|Set dosa with veg sagu|30|dosabatter potato carrot coconut|onion beans|11,440,76,2,1|bd|c|1|Boil the vegetables until soft.~Grind coconut with chilli and simmer with them.~Cook small, thick dosas covered and serve together.
+neerdosa|🥞|Neer dosa with coconut|20|rice coconut|jaggery coconutchutney|6,340,60,1,0|bsd|f|1|Grind soaked rice with a little coconut to a very thin batter.~Pour onto a hot tawa and cover for a minute.~Fold and serve with grated coconut.
+adai|🥞|Adai|20|chanadal toor rice|curryleaves onion ginger drychilli|16,360,60,1,2|bd||1|Soak the dals and rice, then grind coarsely with chilli.~Spread thick on a tawa.~Cook slowly with a little oil until crisp both sides.
+paneerdosa|🥞|Paneer dosa|20|dosabatter paneer|capsicum onion tomato|22,460,52,2,1|bsd||2|Crumble the paneer and cook with chilli and turmeric for 3 minutes.~Spread batter thin on a hot tawa.~Fill, fold and serve hot.
+ravaidli|🍥|Rava idli|25|sooji curd|carrot curryleaves nuts coriander|12,320,54,1,1|bs||1|Roast the sooji with mustard seeds.~Mix with curd and water, rest 10 minutes and add a pinch of baking soda.~Steam 12 minutes.
+idliupma|🍥|Idli upma|10|leftidli|onion curryleaves greenchilli peas|7,250,46,1,1|bs||0|Crumble the idlis.~Temper mustard and dal in oil.~Toss the idli in and sprinkle with water.
+paniyaram|🧆|Kuzhi paniyaram|15|dosabatter|onion curryleaves greenchilli carrot|7,280,48,1,1|bs||1|Season the batter with chilli and salt.~Spoon into an oiled paniyaram pan.~Cook covered, turn and cook until golden.
+sambarvada|🍩|Curd vada|40|urad curd|curryleaves ginger coriander|17,350,42,2,1|s|f|1|Grind soaked urad into a fluffy batter.~Fry small vadas and soak in warm water.~Squeeze and cover with whisked, salted curd.
+masalavada|🧆|Masala vada|30|chanadal|onion curryleaves ginger saunf drychilli|13,310,34,3,2|s|i|1|Soak the chana dal for 2 hours and grind coarsely.~Mix with chilli and salt and flatten small discs.~Fry until deep golden.
+vegstewappam|🍲|Kerala veg stew with rice|25|potato carrot beans coconutmilk rice|onion ginger curryleaves|10,480,76,2,0|bld|c|2|Simmer the vegetables in thin coconut milk with whole spices.~Cook until tender.~Finish with thick coconut milk and serve with rice.
+thoran|🥬|Cabbage thoran with rice|20|cabbage coconut rice|curryleaves greenchilli moong|8,400,70,1,1|ld||1|Temper mustard seeds in oil.~Add shredded cabbage, turmeric and salt and cook 5 minutes.~Stir in coconut and serve with rice.
+beansporiyal|🫘|Beans poriyal with sambar rice|35|beans coconut toor tamarind rice|curryleaves sambarpowder tomato|15,440,78,1,1|ld|c|1|Cook toor dal and simmer with tamarind and sambar spices.~Steam-fry the beans with mustard seeds.~Add coconut to the beans and serve all with rice.
+olan|🍲|Olan with rice|25|ashgourd lobia coconutmilk rice|curryleaves greenchilli|14,440,74,1,0|ld||2|Cook the lobia until soft.~Simmer ash gourd slices in thin coconut milk.~Mix both, finish with thick coconut milk and serve with rice.
+morkuzhambu|🍲|Mor kuzhambu with rice|25|curd coconut ashgourd rice|curryleaves chanadal ginger|12,430,70,1,1|ld|c|1|Cook the ash gourd until tender.~Grind coconut, cumin and chilli and whisk into curd.~Heat gently with the vegetable without boiling and serve with rice.
+vathakuzhambu|🍲|Vatha kuzhambu with rice|25|tamarind rice sambarpowder|shallots garlic curryleaves papad|7,390,76,1,2|ld||1|Fry curry leaves and fenugreek in sesame or cooking oil.~Add tamarind water and sambar powder.~Boil until thick and serve with hot rice.
+gutti|🍆|Gutti vankaya with rice|35|brinjal peanut sesame rice|tamarind onion coconut|13,520,76,2,2|ld|c|2|Grind roasted peanuts, sesame and chilli into a paste.~Stuff small slit brinjals.~Cook covered on low until soft and serve with rice.
+pappu|🍲|Tomato pappu with rice|25|toor tomato rice|garlic curryleaves drychilli|15,420,78,1,1|ld|c|1|Pressure-cook the dal with tomato and turmeric.~Mash and season.~Add a mustard and chilli tadka and serve with rice.
+gongurapappu|🍲|Gongura pappu with rice|30|toor gongura rice|garlic drychilli|16,420,76,1,2|ld||1|Pressure-cook the dal.~Cook the gongura until it melts and stir in.~Finish with a mustard and chilli tadka and serve with rice.
+curryleafrice|🍚|Curry leaf rice|15|rice curryleaves|peanut urad blackpepper|8,390,70,1,1|bl||0|Roast curry leaves with pepper and cumin until crisp.~Grind to a powder.~Toss with cooked rice and a little oil.
+mangorice|🍚|Raw mango rice|20|rice rawmango|peanut chanadal curryleaves|8,400,72,1,1|ld|f|1|Temper mustard, chilli and turmeric in oil.~Add grated raw mango for 2 minutes.~Fold into cooked, cooled rice.
+vangibath|🍚|Vangi bath|25|rice brinjal|peanut curryleaves onion coconut|9,420,74,2,2|ld||1|Fry brinjal strips until soft.~Add vangi bath powder or sambar-style spices.~Fold in cooked rice.
+kesaribath|🍮|Kesari bath|20|sooji sugar ghee|nuts raisins saffron|6,390,62,2,0|bs|ci|1|Roast sooji in ghee until fragrant.~Pour in hot water while stirring.~Add sugar and cook until glossy.
+mysorepak|🍬|Mysore pak|0|besan ghee sugar||6,420,42,3,0|s|i|2
+#Gujarati & Rajasthani
+sevkhamani|🍰|Sev khamani|30|chanadal bhujia lemon|garlic coriander coconut sugar|14,340,44,1,1|bs||1|Steam ground, soaked chana dal and crumble it.~Temper mustard seeds and toss with lemon.~Top with sev before serving.
+muthiya|🌿|Methi muthiya|30|methi besan atta curd|ginger sesame|15,320,48,1,1|bsd||1|Knead chopped methi with besan, atta, curd and spices.~Shape into rolls and steam 18 minutes.~Slice and toss with mustard seeds and oil.
+dudhimuthiya|🥒|Dudhi muthiya|30|lauki atta besan|ginger sesame coriander|12,310,50,1,1|bsd||1|Mix grated lauki with atta, besan and spices.~Shape into rolls and steam 20 minutes.~Slice and pan-toast with mustard seeds.
+gujkadhi|🍲|Gujarati kadhi with khichdi|35|curd besan rice moong|jaggery ginger curryleaves ghee|18,480,78,1,0|ld|c|2|Cook rice and moong dal into soft khichdi.~Whisk curd and besan with water and simmer 10 minutes.~Add a cumin tadka and serve together.
+ringnaolo|🍆|Ringan bateta with roti|25|brinjal potato tomato atta|garlic coriander|10,390,68,1,1|ld||1|Temper mustard and cumin in oil.~Add potato, brinjal and spices with a little water.~Cook until soft, add tomato and serve with rotis.
+lasaniyabatata|🥔|Lasaniya batata with roti|25|potato garlic atta|tomato coriander|10,420,70,2,2|ld||1|Grind garlic with red chilli.~Fry the paste gently in oil.~Add boiled baby potatoes and a splash of water and serve with rotis.
+rajkadhi|🍲|Rajasthani mangodi with roti|30|vadi curd atta|ginger coriander|17,430,60,2,2|ld|c|1|Fry the dal vadi until brown.~Whisk curd with chilli and turmeric and heat gently, stirring.~Add the vadi, simmer until soft and serve with rotis.
+govindgatta|🥣|Bajra khichdi with curd|40|bajra moong curd|ghee garlic|17,410,64,1,0|ld|c|1|Use broken bajra, or stir bajra flour into the pot for a porridge style.~Cook with moong dal and four times the water until soft.~Serve hot with curd.
+churmaladoo|🍬|Churma ladoo|30|atta ghee jaggery|nuts sesame cardamom|6,360,46,3,0|s|i|1|Fry or roast stiff atta dough until brown.~Grind coarsely.~Mix with warm ghee and jaggery and roll into balls.
+#Maharashtrian & Goan
+batatabhaji|🥔|Batata bhaji with chapati|20|potato atta|curryleaves onion greenchilli|9,390,66,1,1|bld||1|Temper mustard, turmeric and chilli in oil.~Add boiled potato cubes and salt.~Toss for 4 minutes and serve with chapatis.
+usal|🍲|Matki usal with bhakri|25|moth jowar|onion garlic coconut kokum|18,410,70,1,2|ld||1|Cook sprouted matki with turmeric until tender.~Add goda or garam masala and a little water.~Simmer and serve with jowar bhakri.
+sabudanavada|🧆|Sabudana vada|30|sabudana potato peanut|greenchilli coriander curd|7,410,56,3,1|bs|i|1|Soak the sabudana until soft and drain well.~Mix with mashed potato, crushed peanuts and chilli.~Shape and fry until golden.
+kothimbirvadi|🌿|Kothimbir vadi|35|coriander besan|sesame peanut ginger|13,280,34,2,1|s||1|Mix a big bunch of coriander with besan, chilli and water.~Steam in a greased tin for 15 minutes.~Slice and pan-fry until crisp.
+aluvadi|🌿|Zunka with chapati|20|besan onion atta|garlic coriander|16,410,58,1,2|ld||1|Fry the onion with mustard seeds and chilli.~Sprinkle in dry besan and roast.~Add a little water, steam covered and serve with chapatis.
+bharlisimla|🫑|Stuffed capsicum with roti|30|capsicum besan peanut atta|onion coriander|15,430,56,2,1|ld||1|Roast besan and mix with crushed peanuts and spices.~Stuff into small capsicums.~Cook covered on low, turning, and serve with rotis.
+kelichesikran|🍌|Banana shikran|5|banana milk|sugar cardamom|7,240,44,1,0|bs|f|0|Mash or slice ripe bananas.~Stir into cold milk.~Sweeten a little and serve at once.
+ukdichemodak|🥟|Ukdiche modak|45|riceflour coconut jaggery|ghee cardamom|5,340,60,2,0|s|ci|2|Cook coconut and jaggery until thick.~Make a soft dough with rice flour and boiling water.~Fill, pleat and steam 10 minutes.
+goanveg|🍲|Goan veg curry with rice|30|cauliflower carrot peas coconut rice|kokum onion garlic|11,460,74,2,2|ld|c|2|Grind coconut with chilli, coriander and cumin.~Simmer the vegetables in the paste and water until tender.~Sharpen with kokum and serve with rice.
+#Bengali & Eastern
+bandhakopi|🥬|Bandhakopi with rice|25|cabbage potato peas rice|ginger tomato|11,400,78,1,1|ld||1|Fry potato cubes until golden.~Add shredded cabbage, cumin and turmeric and cook covered.~Stir in peas, cook dry and serve with rice.
+phulkopi|🥦|Phulkopir dalna with rice|30|cauliflower potato tomato rice|ginger ghee cumin|11,430,78,1,1|ld|c|1|Fry cauliflower and potato lightly.~Cook tomato with cumin and ginger if using.~Simmer everything until tender and serve with rice.
+chhanardalna|🧆|Chhanar dalna with rice|40|chhena potato tomato rice|ginger ghee|21,540,76,2,1|ld|c|2|Knead chhena with a little salt, shape balls and fry lightly.~Simmer potato in a tomato and cumin gravy.~Add the balls for 5 minutes and serve with rice.
+dhokardalna|🍲|Dhokar dalna with rice|50|chanadal potato tomato rice|ginger hing|18,540,86,2,1|ld|c|2|Grind soaked chana dal and cook it until thick; set and cut into diamonds.~Fry the pieces.~Simmer with potato in tomato gravy and serve with rice.
+echorer|🥘|Echorer dalna with rice|45|rawjackfruit potato tomato rice|ginger garlic|10,460,86,2,2|ld|c|2|Boil the raw jackfruit until tender.~Fry with potato and spices.~Simmer in tomato gravy and serve with rice.
+lauchana|🥒|Lau with moong dal and rice|25|lauki moong rice|ginger panchphoron|14,390,74,1,0|ld||1|Roast the moong dal and boil until soft.~Add lauki cubes and cook until tender.~Finish with a cumin tadka and serve with rice.
+khichuri|🍲|Bhuna khichuri|35|rice moong potato peas|cauliflower ginger ghee|15,470,84,2,1|ld|c|1|Dry-roast the moong dal until fragrant.~Add rice, potato, cumin and turmeric.~Cook with hot water until soft and stir in the peas.
+dahibaraaloodum|🥣|Dahi bara aloo dum|45|urad curd potato tomato|onion bhujia ginger|17,450,62,2,2|bs|c|1|Fry small urad vadas and soak in thin salted curd.~Cook spicy baby potatoes in tomato gravy.~Spoon the potatoes over the vadas.
+dalma|🍲|Odia dalma with rice|35|toor rawpapaya pumpkin brinjal rice|coconut ginger panchphoron|16,430,80,1,0|ld|c|1|Pressure-cook toor dal with the vegetables.~Season with roasted cumin and chilli.~Finish with a panch phoron tadka and serve with rice.
+sandesh|🍬|Sandesh|15|chhena sugar|cardamom nuts|8,190,22,1,0|s|f|1|Knead the chhena until smooth.~Cook with sugar on low for 5 minutes.~Shape and chill.
+#North-Eastern
+vegmomoh|🥟|Homemade veg momos|40|maida cabbage carrot|onion garlic ginger|8,290,54,1,1|lsd|c|0|Squeeze salted cabbage and carrot dry and season with pepper.~Fill thin maida rounds and pleat.~Steam 10 minutes.
+ootenga|🍲|Outenga dal with rice|30|masoor elephantapple rice|mustardoil|15,400,78,1,0|ld|c|1|Boil masoor dal with turmeric.~Add sliced elephant apple and simmer until sour and soft.~Season and serve with rice.
+gundrukjhol|🍲|Gundruk soup with rice|25|gundruk potato rice|tomato soybean garlic|10,370,74,1,1|ld|c|1|Soak the gundruk.~Fry potato with turmeric and cumin.~Add gundruk and water, simmer 12 minutes and serve with rice.
+#Home-style
+moongsalad|🥗|Sprouts salad|8|sprouts cucumber tomato|onion lemon coriander|13,170,28,1,1|bs|f|1|Steam the sprouts for 5 minutes and cool.~Mix with cucumber and tomato.~Season with lemon and roasted cumin.
+vegdaliakhichdi|🍲|Dalia moong khichdi|25|dalia moong carrot|peas ghee ginger|16,360,62,1,0|ld|c|1|Roast the dalia lightly.~Add moong dal, carrot, turmeric and water.~Pressure-cook 3 whistles.
+oatsidli|🍥|Oats idli|25|oats curd sooji|carrot curryleaves coriander|14,320,50,1,0|bs||1|Roast and grind the oats.~Mix with sooji, curd and a pinch of baking soda.~Steam 12 minutes.
+oatschilla|🥞|Oats veg chilla|15|oats besan|carrot onion spinach greenchilli|15,300,46,1,1|bs||1|Grind the oats and mix with besan, chilli and water.~Stir in grated vegetables.~Cook thin on a tawa until golden.
+soojichilla|🥞|Sooji veg toast|12|bread sooji curd|capsicum tomato onion|13,340,56,1,1|bs||1|Mix sooji and curd with chopped vegetables.~Spread on the bread.~Cook face down on a tawa until crisp, then flip.
+paneerfrankie|🥪|Paneer bhurji sandwich|12|paneer bread tomato|capsicum onion coriander|24,430,40,2,1|bs||1|Crumble the paneer and cook with tomato and spices.~Fill the bread.~Toast until crisp.
+lemoncorn|🥗|Corn and peanut salad|8|corn peanut cucumber|lemon tomato coriander|12,310,34,1,1|s|f|1|Boil the corn and cool.~Mix with roasted peanuts and cucumber.~Season with lemon and chilli.
+beetcutlet|🧆|Beetroot cutlets|30|beetroot potato breadcrumbs|peas ginger|7,300,52,2,1|s||1|Mash boiled potato with grated beetroot and spices.~Shape and coat with crumbs.~Pan-fry until crisp.
+vegcutlet|🧆|Veg cutlets|30|potato carrot peas breadcrumbs|ginger coriander|8,310,54,2,1|s|c|1|Mash the boiled vegetables with spices.~Shape and coat with crumbs.~Pan-fry until golden.
+soyacurry|🍲|Soya chunk curry with rice|25|soya tomato rice|onion gingergarlic curd|29,470,72,2,1|ld||1|Soak the soya chunks in hot water and squeeze.~Cook tomato with spices until thick.~Simmer the soya for 10 minutes and serve with rice.
+soyakeema|🍲|Soya keema with roti|20|soya peas tomato atta|onion gingergarlic|31,440,60,1,2|ld||1|Soak and coarsely grind the soya.~Cook with tomato and garam masala.~Add peas, cook dry and serve with rotis.
+tofucurry|🧊|Tofu matar curry with rice|25|tofu peas tomato rice|onion ginger|22,460,66,1,1|ld||2|Sear the tofu cubes.~Cook tomato with cumin and garam masala.~Add peas and tofu, simmer 6 minutes and serve with rice.
+chanabowl|🥗|Roasted chana bowl|15|chana cucumber tomato lettuce|lemon onion coriander|15,300,46,1,1|ls|f|1|Dry cooked chana and roast in a pan with chilli until crisp.~Chop the vegetables.~Toss together with lemon and salt.
+fruitoats|🥣|Overnight oats|5|oats milk chia|banana strawberry honey nuts|13,320,48,1,0|bs|f|1|Stir oats, chia and milk in a jar.~Chill overnight.~Top with fruit in the morning.
+bananapancake|🥞|Banana oat pancakes|12|banana oats milk|cinnamon honey|11,340,60,1,0|bs||1|Blend the banana, oats and milk to a thick batter.~Cook small pancakes on low heat.~Flip when set and golden underneath.
+greensmooth|🥤|Green smoothie|5|spinach banana apple|mint lemon chia|4,190,44,1,0|bs|f|1|Blend everything with cold water.~Add more water until pourable.~Drink fresh.
+watermeloncool|🍉|Watermelon mint cooler|5|watermelon mint lemon|sabja|2,110,24,1,0|s|f|1|Blend the watermelon.~Add lemon, mint and black salt.~Serve cold.
+coconutfruit|🥥|Tender coconut fruit bowl|5|tendercoconut mango|pineapple sabja|4,180,36,1,0|bs|f|1|Pour chilled coconut water into a bowl.~Add its soft flesh and chopped fruit.~Eat straight away.
+aampanna|🥤|Aam panna|20|rawmango sugar mint|cumin blackpepper|1,110,27,1,0|s|f|1|Boil the raw mango until soft and scoop the pulp.~Blend with mint, sugar and roasted cumin.~Dilute with cold water.
+masaladoodh|🥛|Haldi doodh|7|milk turmeric|blackpepper honey|8,170,16,1,0|n|c|0|Warm the milk with turmeric.~Simmer 3 minutes.~Sweeten if you like and drink warm.
+#Street food
+cornbhel|🌽|Corn bhel|10|corn tomato bhujia lemon|onion coriander chutney|8,270,40,1,2|s|f|1|Boil the corn and cool a little.~Toss with tomato, lemon and chilli.~Top with sev.
+chanajor|🥣|Chana jor garam|8|roastedchana tomato lemon|onion greenchilli coriander|14,240,36,1,2|s||1|Lightly crush the roasted chana.~Toss with chopped tomato, lemon and chilli.~Eat at once.
+tokrichaat|🥗|Basket chaat|0|potato curd chana tamarind|bhujia pomegranate|11,460,62,3,1|s|i|2
+rajkachori|🥮|Raj kachori|0|sooji curd potato sprouts tamarind|bhujia pomegranate|12,480,66,3,1|s|i|2
+dahibhalla|🥣|Dahi bhalla|40|urad curd tamarind|ginger coriander pomegranate|17,360,46,2,1|s|f|1|Grind soaked urad to a fluffy batter and fry small balls.~Soak in warm water and squeeze.~Cover with whisked curd and tamarind chutney.
+chillicheesedosa|🥞|Pizza-style uttapam|18|dosabatter cheese tomato|capsicum corn onion|15,420,56,2,1|bs|i|1|Spread the batter thick on a tawa.~Top with tomato and cheese.~Cover and cook on low until the cheese melts.
+masalapeanut|🥜|Peanut chaat|6|peanut tomato lemon|onion greenchilli coriander|13,320,18,2,1|s||1|Boil or roast the peanuts.~Toss with tomato, lemon and chilli.~Sprinkle with salt and roasted cumin.
+tawaburger|🍔|Aloo tikki burger|20|potato burgerbun lettuce|onion tomato mayo cornflour|10,430,68,3,1|ls|i|1|Shape spiced mashed potato into patties.~Pan-fry until crisp.~Stack in a toasted bun with lettuce.
+vegcheeseroll|🌯|Cheese corn roll|15|tortilla cheese corn|capsicum oregano|15,420,46,2,1|s|i|1|Mix corn with grated cheese and chilli flakes.~Roll in a tortilla.~Toast in a pan until crisp.
+#Italian
+lemonpasta|🍝|Lemon garlic pasta|15|pasta lemon garlic oliveoil|cheese basil spinach|12,430,72,1,0|ld|f|2|Boil the pasta and save some water.~Warm garlic in oil.~Toss with the pasta, lemon juice and pasta water.
+spinpasta|🍝|Spinach ricotta-style pasta|20|pasta spinach paneer|garlic oliveoil|24,520,72,2,0|ld||2|Blend paneer with a splash of milk or water until creamy.~Wilt the spinach.~Toss both with boiled pasta.
+mushpasta|🍝|Creamy mushroom pasta|20|pasta mushroom cream|garlic cheese oregano|15,540,74,3,0|ld|c|2|Brown the mushrooms.~Add cream and pepper.~Toss with boiled pasta.
+primavera|🍝|Pasta primavera|20|pasta zucchini capsicum tomato|broccoli oliveoil garlic cheese|13,420,74,1,0|ld|f|2|Boil the pasta.~Sauté the vegetables on high heat for 4 minutes.~Toss together with a splash of pasta water.
+pastaefagioli|🍲|Pasta and bean soup|30|pasta rajma tomato|carrot celery garlic oregano|16,380,68,1,0|ld|c|2|Simmer tomato, vegetables and water for 10 minutes.~Add cooked rajma and small pasta.~Cook until the pasta is tender.
+breadpizza|🍕|Bread pizza|12|bread tomato cheese|capsicum onion corn oregano|15,370,44,2,0|s|i|1|Spread thick tomato sauce on the bread.~Top with cheese.~Toast covered in a pan until melted.
+panzanella|🥗|Bread and tomato salad|12|bread tomato cucumber oliveoil|basil onion olives|8,310,42,1,0|l|f|2|Toast torn bread until crisp.~Chop the tomato and cucumber.~Toss with oil, salt and pepper and rest 5 minutes.
+#Chinese
+tofublackpepper|🧊|Black pepper tofu with rice|20|tofu capsicum blackpepper soysauce rice|garlic springonion|21,460,62,1,2|ld||2|Sear the tofu until golden.~Stir-fry the capsicum with crushed pepper.~Add soy sauce and the tofu and serve with rice.
+eggplantsoy|🍆|Soy garlic brinjal with rice|20|brinjal garlic soysauce rice|ginger springonion chillibean|8,410,68,1,1|ld||2|Fry brinjal batons until soft.~Add garlic and soy sauce with a little water.~Simmer until glossy and serve with rice.
+sesamenoodle|🍜|Cold sesame noodles|15|hakkanoodles sesame soysauce cucumber|garlic peanut springonion|14,460,66,2,1|ld|f|2|Boil the noodles and rinse cold.~Mix ground sesame, soy sauce and a little warm water.~Toss and top with cucumber.
+babycornstir|🌽|Baby corn and mushroom stir-fry|15|babycorn mushroom soysauce|garlic capsicum ginger|8,170,20,1,1|ld||2|Stir-fry baby corn on high heat for 3 minutes.~Add mushrooms and cook until brown.~Finish with soy sauce and pepper.
+#Indo-Chinese
+crispycorn|🌽|Crispy corn|15|corn cornflour riceflour|onion lemon chaatmasala|6,330,46,3,2|s|i|2|Boil the corn for 3 minutes and drain well.~Coat with cornflour and rice flour.~Fry until crisp and toss with chilli and salt.
+paneermanch|🧀|Paneer Manchurian with rice|25|paneer cornflour soysauce rice|gingergarlic springonion|24,600,70,2,2|ld||2|Coat the paneer with cornflour and sear.~Make a soy and chilli gravy thickened with cornflour.~Toss together and serve with rice.
+mushchilli|🍄|Chilli mushroom|18|mushroom capsicum cornflour soysauce|onion gingergarlic greenchilli|9,240,28,2,2|sd||2|Coat the mushrooms with cornflour and fry until crisp.~Stir-fry the capsicum with chilli.~Toss with soy sauce on high heat.
+#Japanese
+yakiudonveg|🍜|Veg yaki udon|18|udon cabbage carrot soysauce|mushroom springonion ginger|12,400,72,1,0|ld||3|Loosen the udon in hot water.~Stir-fry the vegetables on high heat.~Add udon and soy sauce and toss.
+vegcurryjp|🍛|Japanese veg curry with rice|30|potato carrot curryroux rice|onion peas|10,560,92,2,1|ld|c|3|Simmer potato and carrot until soft.~Stir in the curry roux off the boil.~Simmer until thick and serve with rice.
+edamamebowl|🫛|Edamame rice bowl|12|edamame rice cucumber soysauce|sesame nori avocado|18,420,64,1,0|ls|f|3|Boil the edamame for 4 minutes.~Slice the cucumber.~Arrange over rice and season with soy sauce.
+#Korean
+gochutofu|🧊|Gochujang tofu with rice|18|tofu gochujang soysauce rice|garlic sesame springonion|21,470,64,1,2|ld||3|Sear the tofu until golden.~Stir in gochujang, soy sauce and a little water.~Cook until sticky and serve with rice.
+bibimguksu|🍜|Spicy cold noodles|15|hakkanoodles gochujang cucumber|carrot sesame vinegar sesameoil|11,410,74,1,2|ls|f|3|Boil the noodles and rinse cold.~Mix gochujang with a little sugar and vinegar if using.~Toss and top with cucumber.
+#Continental
+vegtacos|🌮|Rajma tacos|15|rajma tortilla tomato|lettuce corn cheese onion lemon|15,400,62,1,1|lsd||2|Mash warm cooked rajma with cumin and chilli.~Warm the tortillas.~Fill with rajma and tomato.
+falafelwrap|🧆|Falafel wrap|35|chana tortilla cucumber|garlic coriander curd lettuce hummus|16,470,68,2,1|lsd||2|Grind chana soaked overnight, uncooked, with cumin and coriander powder.~Shape and fry until deep brown.~Roll in a warm wrap with cucumber.
+hummusplate|🥣|Hummus and veg plate|5|hummus cucumber carrot|tomato bread olives|9,280,30,1,0|s|f|2|Spoon hummus into a bowl.~Cut the vegetables into sticks.~Serve together.
+greeksalad|🥗|Greek-style paneer salad|10|paneer cucumber tomato oliveoil|olives onion oregano|19,330,12,1,0|ls|f|2|Cube the paneer, cucumber and tomato.~Toss with oil, lemon and pepper.~Serve cold.
+vegchili|🍲|Bean chilli with rice|30|rajma tomato corn rice|onion garlic capsicum|17,470,88,2,2|ld|c|2|Cook tomato with cumin and chilli until thick.~Add cooked rajma and corn.~Simmer 12 minutes and serve with rice.
+pumpkinsoup|🎃|Pumpkin soup|25|pumpkin|garlic onion cream ginger|4,140,24,1,0|sdn|c|2|Simmer pumpkin cubes in water until soft.~Blend until smooth.~Season with salt and pepper.
+broccolisoup|🥦|Broccoli soup|20|broccoli milk|garlic onion nuts|10,180,20,1,0|sdn|c|2|Boil the broccoli until just soft.~Blend with milk.~Warm through and season with pepper.
+stirtofuthai|🍛|Thai-style coconut veg curry with rice|25|coconutmilk carrot beans brinjal rice|basil lemongrass galangal tofu|10,520,74,2,1|ld|c|3|Simmer coconut milk with chilli, coriander and lemon zest.~Add the vegetables and cook until tender.~Season and serve with rice.
+bakedpotato|🥔|Loaded baked potato|45|potato cheese corn|butter springonion broccoli|13,430,58,2,0|ld|c|2|Bake or pressure-cook the potatoes until soft.~Split and fluff the inside.~Fill with corn and cheese and heat until melted.
+grillveg|🥦|Grilled veg plate|20|zucchini capsicum mushroom broccoli|paneer oliveoil garlic|9,180,18,1,0|ld|f|2|Slice the vegetables thick.~Toss with oil, salt and pepper.~Grill on high heat until charred.
+chocomousse|🍫|Chocolate mug cake|5|maida milk chocolate|walnuts|8,390,54,2,0|sn|ci|0|Melt the chocolate with the milk.~Stir in maida and a pinch of baking powder in a mug.~Microwave 90 seconds until just set.
+#North Indian
+nihari|🍲|Mutton nihari with kulcha|90|mutton atta maida curd|ginger onion garlic ghee|42,650,50,3,2|ld|c|3|Brown the mutton with fennel, chilli and garam masala.~Add water and cook on low until very soft, at least an hour.~Thicken with roasted atta, simmer 10 minutes and serve with kulcha.
+haleem|🥣|Mutton haleem|90|mutton dalia chanadal|ghee onion ginger lemon mint|40,560,42,3,2|ld|c|3|Pressure-cook the mutton with spices until it falls apart.~Cook the dalia and dal until very soft.~Mash both together and stir on low until thick and smooth.
+galouti|🍢|Galouti kebab|50|mutton rawpapaya besan|ghee onion gingergarlic mint|30,400,14,2,2|sd|i|3|Mix fine mutton mince with raw papaya paste and rest it 30 minutes.~Add roasted besan and ground spices.~Shape soft patties and pan-fry on low until browned and cooked through.
+#Maharashtrian & Goan
+berrypulao|🍚|Mutton berry pulao|75|mutton rice curd|onion saffron nuts gingergarlic|36,700,78,3,1|ld|ci|3|Cook the mutton with curd and spices until tender.~Boil the rice until 70% cooked.~Layer, cook covered on low heat and top with dried barberries or cranberries.`.trim().split('\n').forEach(l=>{if(l[0]==='#'){grp=l.slice(1);return}
  const [id,e,n,min,req,opt,nu,sl,tg,tier,st]=l.split('|'),[p,kcal,c,h,sp]=nu.split(',').map(Number),w=x=>x?x.split(' '):[];
  const b={e,n,cu:grp,p,kcal,c,h,sp,sl:[...sl].map(x=>x==='n'?'late':x),tg:[...tg].map(x=>({c:'comfort',f:'fresh',i:'indulgent'})[x]).filter(Boolean)};
  if(+min)D.push({...b,id,t:'cook',min:+min,req:w(req),opt:w(opt),st:st.split('~')});
@@ -847,11 +1029,11 @@ function sample(){const now=Date.now(),p=(id,d)=>({id,at:now,d}),m=(id,ago)=>({.
  return {v:2,sample:true,ex:true,prof:{diet:'veg',chauv:0,all:[],dis:[],goal:'muscle',cu:['North Indian','South Indian','Home-style'],spice:1,max:30,bud:2,wt:65},
  pantry:[p('paneer',1),p('rice',120),p('curd',3),p('capsicum',2),p('tomato',4),p('spinach',1),p('atta',60),p('moong',150),p('banana',3),p('peanut',60),p('onion',15),p('milk',2),p('besan',90)],
  meals:[m('khichdi',DAY),m('pwrap',2*DAY),m('o-idli',2*DAY+5*36e5),m('chilla',3*DAY)],
- aff:{pwrap:1,khichdi:1},never:[],
+ aff:{pwrap:1,khichdi:1},never:[],saved:[],shop:[],
  ctx:{when:'auto',act:'rest',actMin:60,ago:1,steps:8200,hunger:'hungry',mood:'',chips:[]}};}
 function load(){try{const x=JSON.parse(localStorage.getItem('akk-state'));if(x&&x.prof){
   if(x.v!==2){x.v=2;x.sample=true;x.meals=(x.hist||[]).filter(h=>DM[h.id]).map(h=>({...mealOf(dishItem(DM[h.id]),h.at,1)}));delete x.hist}
-  x.prof.wt=x.prof.wt||65;return x}}catch(e){}return sample()}
+  x.prof.wt=x.prof.wt||65;x.saved=x.saved||[];x.shop=x.shop||[];return x}}catch(e){}return sample()}
 let S, skip=new Set(), last=[], undoFn=null, ctxOpen=false, pending=null;
 let cloud='guest';
 function saveLocal(){try{localStorage.setItem('akk-state',JSON.stringify(S))}catch(e){}}
@@ -862,7 +1044,7 @@ let sb=null,user=null,flushing=false,queue=[],otpEmail='',deferredInstall=null;
 try{queue=JSON.parse(localStorage.getItem('akk-queue'))||[]}catch(e){}
 const saveQ=()=>{try{localStorage.setItem('akk-queue',JSON.stringify(queue))}catch(e){}};
 const mealRow=m=>({id:m.id,n:m.n,e:m.e||'',dish:m.dish||'',at:m.at,por:m.por,kcal:m.kcal,p:m.p,c:m.c,f:m.f});
-function docVal(k){return JSON.parse(JSON.stringify(k==='profile'?S.prof:k==='pantry'?{items:S.pantry}:{aff:S.aff,never:S.never}))}
+function docVal(k){return JSON.parse(JSON.stringify(k==='profile'?S.prof:k==='pantry'?{items:S.pantry,shop:S.shop}:{aff:S.aff,never:S.never,saved:S.saved}))}
 function enqueue(op){if(!user)return;if(op.t==='state')queue=queue.filter(o=>!(o.t==='state'&&o.k===op.k));queue.push(op);saveQ();flush()}
 function write(k){enqueue({t:'state',k,v:docVal(k)})}
 function unsample(){if(S.sample){S.meals=S.meals.filter(m=>!m.ex);S.sample=false}}
@@ -887,15 +1069,15 @@ async function pull(){if(!sb||!user)return;if(!navigator.onLine){setSync('offlin
  }else{
   const st0=st.data||{};
   if(st0.profile)S.prof={...S.prof,...st0.profile};
-  if(st0.pantry)S.pantry=(st0.pantry.items||[]).map(x=>({...x}));
-  if(st0.learn){S.aff={...(st0.learn.aff||{})};S.never=[...(st0.learn.never||[])]}
+  if(st0.pantry){S.pantry=(st0.pantry.items||[]).map(x=>({...x}));if(st0.pantry.shop)S.shop=st0.pantry.shop}
+  if(st0.learn){S.aff={...(st0.learn.aff||{})};S.never=[...(st0.learn.never||[])];if(st0.learn.saved)S.saved=[...st0.learn.saved]}
   const dels=new Set(queue.filter(o=>o.t==='del').map(o=>o.id));
   const pend=queue.filter(o=>o.t==='meal'&&!remote.some(r=>r.id===o.v.id)).map(o=>o.v);
   const guest=S.sample?[]:S.meals.filter(m=>m.local&&!remote.some(r=>r.id===m.id)&&!pend.some(p=>p.id===m.id)).map(mealRow);
   S.meals=[...remote.filter(m=>!dels.has(m.id)),...pend,...guest];
   guest.forEach(m=>enqueue({t:'meal',v:m}));
   // edits made offline and not yet sent win over the server copy
-  queue.filter(o=>o.t==='state').forEach(o=>{if(o.k==='profile')S.prof=o.v;else if(o.k==='pantry')S.pantry=o.v.items;else{S.aff=o.v.aff;S.never=o.v.never}});
+  queue.filter(o=>o.t==='state').forEach(o=>{if(o.k==='profile')S.prof=o.v;else if(o.k==='pantry'){S.pantry=o.v.items;S.shop=o.v.shop||S.shop}else{S.aff=o.v.aff;S.never=o.v.never;S.saved=o.v.saved||S.saved}});
   S.sample=false}
  saveLocal();render();await flush();if(!queue.length)setSync('cloud')}
 function setSync(s){cloud=s;if(['local','nocfg','guest','cloud'].includes(s))setTimeout(maybeSetup,s==='cloud'?1500:300);const el=$('#sync');if(!el)return;el.className='sync '+(s==='cloud'?'ok':s==='err'||s==='offline'?'err':'');
@@ -1056,16 +1238,16 @@ function recommend(){const c=ctx();
  // still short of three: anything else that fits, then anything at all
  for(const l of [ok,all])for(let i=out.length;i<3;i++)take(l.filter(x=>x.d.t==='order'?!c.lim||c.ch.has('nocook')||l===all:!c.ch.has('nocook')&&(!c.lim||x.d.min<=c.lim)),'Another idea');
  // safety validator: re-check every ingredient that will be shown
- return {c,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
+ return {c,rest:ok,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
 // a different reason on each card where possible
 function pickReasons(out,c){const seen=new Set(),key=r=>r.replace(/\d+/g,'').slice(0,9);return out.map(x=>{const r=reasons(x,c),w=r.find(t=>!seen.has(key(t)))||r[0]||'';seen.add(key(w));return w})}
 
-function renderNow(){const {c,out}=recommend();last=out;S.cur=out.map(x=>x.d.id);saveLocal();const why=pickReasons(out,c);
+function renderNow(){const r=recommend(),{c,out}=r;renderMore(r);last=out;S.cur=out.map(x=>x.d.id);saveLocal();const why=pickReasons(out,c);
  $('#banner').innerHTML=(S.ex?`<div class="banner try"><span>These ideas use an example kitchen, not yours.</span><button type="button" data-a="setup">Set up yours</button></div>`:'')+(c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'');
  $('#fit').textContent=`Today: ${c.tt.kcal.toLocaleString()} of ${c.tg.kcal.toLocaleString()} kcal · ${c.tt.c} of ${c.tg.c} g carbs`;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
  $('#cards').innerHTML=out.map((x,i)=>{const d=x.d;const sub=(d.t==='cook'?`${d.min} min`:'Delivery')+(healthy(d)?' · 💚 Healthy':'');
- return `<article class="card"><div class="pic" role="img" aria-label="${esc(d.n)}">${d.e}</div><div class="kind">${esc(x.label)} · ${sub}</div><h3>${esc(d.n)}</h3><div class="nut"><span><b>${d.kcal}</b> kcal</span><span><b>${d.c} g</b> carbs</span><span><b>${d.p} g</b> protein</span></div><p class="why">${esc(why[i])}</p>
+ return `<article class="card"><div class="pic" role="img" aria-label="${esc(d.n)}">${d.e}</div><div class="kind">${esc(x.label)} · ${sub}</div><h3>${esc(d.n)}</h3><div class="nut"><span><b>${d.kcal}</b> kcal</span><span><b>${d.c} g</b> carbs</span><span><b>${d.p} g</b> protein</span>${heart(d.id,d.n)}</div><p class="why">${esc(why[i])}</p>
  <div class="ings">${x.ck.used.slice(0,7).map(id=>`<span class="${x.miss.includes(id)?'no':''}" title="${ING[id].n}">${ico(ING[id])}</span>`).join('')}</div>
  ${x.miss.length?`<div class="miss">Need to get: ${x.miss.map(i=>ING[i].n.toLowerCase()).join(', ')}</div>`:''}
  <div class="acts"><button type="button" data-a="open" data-i="${i}">${d.t==='cook'?'See recipe':'Order this'}</button><button type="button" class="ghost" data-a="ate" data-i="${i}">I ate this</button><button type="button" class="ghost" data-a="skip" data-i="${i}">Skip</button></div></article>`}).join('')}
@@ -1115,11 +1297,12 @@ function renderProfile(){const P=S.prof;
  <div class="field"><span class="lab">Cuisines I like</span><div class="opts">${CUIS.map(c=>`<button type="button" data-a="tog" data-k="cu" data-v="${c}" aria-pressed="${P.cu.includes(c)}">${c}</button>`).join('')}</div></div>
  <div class="field"><span class="lab">Spice</span>${opts('spice',[[0,'Mild'],[1,'🌶️ Medium'],[2,'🌶️🌶️ Hot']],P.spice)}</div>
  <div class="field"><span class="lab">Weekday cooking time</span>${opts('max',[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hour+']],P.max)}</div>
+ <div class="field">${citySel('pf-city')}</div>
  <div class="field"><span class="lab">Ordering budget</span>${opts('bud',[[1,'₹'],[2,'₹₹'],[3,'₹₹₹']],P.bud)}</div>`;
- $('#prof2').innerHTML+=`<div class="help"><h3 style="margin-bottom:12px">How it works</h3><ol><li><b>Kitchen:</b> add what you have.</li><li><b>Eat:</b> pick one of three ideas, or tap a mood button.</li><li><b>I ate this:</b> saves it to your food log and takes used-up items out of your kitchen.</li></ol><button type="button" class="ghost" data-a="setup">Run the quick setup again</button></div>`;
+ $('#prof2').innerHTML+=`<div class="help"><h3 style="margin-bottom:12px">How it works</h3><ol><li><b>Kitchen:</b> add what you have.</li><li><b>Eat:</b> pick an idea, or tap a mood button. You can also ask "calories in dosa", "what can I make with paneer" or "best biryani in Delhi".</li><li><b>Saved:</b> tap ♡ on a dish or place to keep it.</li><li><b>I ate this:</b> saves it to your food log and takes used-up items out of your kitchen.</li></ol><button type="button" class="ghost" data-a="setup">Run the quick setup again</button></div>`;
  $('#pf-dis').value=P.dis.map(i=>ING[i]?ING[i].n:i).join(', ');$('#pf-wt').value=P.wt||''}
 function tidyP(){S.pantry.forEach(p=>{if(ING[p.id]||!p.n)return;const id=ALIAS[p.n.toLowerCase()];if(id&&!S.pantry.some(x=>x.id===id)){p.id=id;p.d=ING[id].s;delete p.n;delete p.e}})}
-function render(){tidyP();if(setupOn&&su.fresh&&!S.sample){setupOn=false;$('#ov').hidden=true}renderHero();renderNow();renderPantry();if(!document.activeElement||!document.activeElement.closest('#s-profile'))renderProfile();renderLog()}
+function render(){tidyP();renderSaved();renderShop();if(setupOn&&su.fresh&&!S.sample){setupOn=false;$('#ov').hidden=true}renderHero();renderNow();renderPantry();if(!document.activeElement||!document.activeElement.closest('#s-profile'))renderProfile();renderLog()}
 
 function matchIngs(t){t=' '+t.toLowerCase()+' ';const f=new Set();
  for(const k of AKEYS){const re=new RegExp('([^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(e?s)?(?=[^a-z])','g');if(re.test(t)){f.add(ALIAS[k]);t=t.replace(re,'$1 ')}}
@@ -1246,17 +1429,17 @@ function setupDone(){Object.assign(S.prof,{diet:su.diet,all:su.all.filter(a=>alg
 
 function toast(msg,fn){undoFn=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)}
 // ---- the full list of dishes, only ever showing what this person can eat ----
-const bw={q:'',cu:'',k:''};
+const bw={q:'',cu:'',k:'',ings:[]};
 const canEat=()=>{const seen=new Set();return D.filter(d=>!S.never.includes(d.id)&&check(d)&&!seen.has(d.n)&&seen.add(d.n))};
-function findDishes(q){const t=q.toLowerCase().replace(/^(i want|i feel like|show me|how to make|recipe for|make)\s+/,'').replace(/\s+(recipe|please)$/,'').trim();return t.length<4||/^(spicy|quick|fresh|light|healthy|cold|simple|mixed|cheesy|warm|creamy|clear|crispy|leftover|high-protein)\b/.test(t)&&t.split(' ').length<3||CUIRE.some(([,r])=>r.test(t))||t.split(/\s+/).length>5?[]:D.filter(d=>(' '+d.n.toLowerCase()).includes(' '+t))}
-function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|i feel like|show me|how to make|recipe for|make)\s+/i,'').replace(/\s+(recipe|please)$/i,''),cu:'',k:''});
+function findDishes(q){const t=q.toLowerCase().replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/,'').replace(/\s+(recipe|please)$/,'').trim();return t.length<4||/^(spicy|quick|fresh|light|healthy|cold|simple|mixed|cheesy|warm|creamy|clear|crispy|leftover|high-protein)\b/.test(t)&&t.split(' ').length<3||CUIRE.some(([,r])=>r.test(t))||t.split(/\s+/).length>5?[]:D.filter(d=>(' '+d.n.toLowerCase()).includes(' '+t))}
+function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/i,'').replace(/\s+(recipe|please)$/i,''),cu:'',k:'',ings:[]});
  const o=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
  $('#sheet').innerHTML=`<h2 id="dt">All dishes</h2><p class="note">Only dishes that fit your diet and allergies.</p><form class="ask" id="bform" style="margin:12px 0"><input id="bq" type="search" placeholder="Search, e.g. biryani" aria-label="Search dishes" value="${esc(bw.q)}"></form><div class="ctx" style="margin-bottom:12px"><label>Cuisine<select id="bcu">${o([['','All cuisines'],...CUIS.map(k=>[k,k])],'')}</select></label>${['nonveg','egg'].includes(S.prof.diet)?`<label>Show<select id="bk">${o([['','Veg and non-veg'],['nv','Non-veg'],['v','Veg']],S.prof.diet==='nonveg'&&!bw.q&&nvMode()==='nonveg'?(bw.k='nv'):'')}</select></label>`:''}</div><p class="note" id="bn" role="status"></p><div id="bl"></div><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
  $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0;drawBrowse();
  $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
-function drawBrowse(){const q=bw.q.trim().toLowerCase(),l=canEat().filter(d=>(!q||d.n.toLowerCase().includes(q)||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.k||isNV(d)===(bw.k==='nv')));
- $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
- $('#bl').innerHTML=l.sort((a,b)=>a.n.localeCompare(b.n)).map(d=>`<button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal</span></span></button>`).join('')}
+function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.k||isNV(d)===(bw.k==='nv')));
+ $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}${bw.ings.length?` with ${bw.ings.map(i=>ING[i].n.toLowerCase()).join(every.length?' and ':' or ')}`:''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
+ $('#bl').innerHTML=l.sort((a,b)=>a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
 // Swiggy's iPhone app opens swiggy.com links only for some pages; its search page is not one of them, so there we open the app's home and copy the dish name.
 function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=window.top!==window){const q=encodeURIComponent(n),web='https://www.swiggy.com/search?query='+q,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1),and=/Android/.test(ua);
  const app=ios?'https://www.swiggy.com/':and&&!framed?`intent://www.swiggy.com/search?query=${q}#Intent;scheme=https;package=in.swiggy.android;S.browser_fallback_url=${encodeURIComponent(web)};end`:web;
@@ -1265,14 +1448,110 @@ function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=wind
 function copyText(t){const old=()=>{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();try{document.execCommand('copy')}catch(_){}e.remove()};
  if(navigator.clipboard)navigator.clipboard.writeText(t).catch(old);else old()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-copy]');if(a)copyText(a.dataset.copy)});
-function openDetail(x){const d=x.d,c=ctx();
- let h=`<div class="head"><div class="pic">${d.e}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div></div>
+// ---- saved dishes and places, shopping list, shop links, famous places, and questions typed in the main box ----
+const isSaved=k=>S.saved.some(x=>k.startsWith('p:')?x===k:sameDish(x,k));
+const heart=(k,n)=>`<button type="button" class="heart" data-a="save" data-k="${esc(k)}" aria-pressed="${isSaved(k)}" aria-label="Save ${esc(n)}">${isSaved(k)?'♥':'♡'}</button>`;
+function toggleSave(k){const prev=[...S.saved],on=!isSaved(k),n=k.startsWith('p:')?(PLACE[k.slice(2)]||{}).n:(DM[k]||{}).n;
+ S.saved=on?[k,...S.saved]:S.saved.filter(x=>k.startsWith('p:')?x!==k:!sameDish(x,k));const done=()=>{commit('learn');renderSaved();document.querySelectorAll('.heart').forEach(b=>{const s=isSaved(b.dataset.k);b.setAttribute('aria-pressed',s);b.textContent=s?'♥':'♡'})};
+ done();toast(on?`Saved ${n}. Find it under Saved.`:`Removed ${n} from Saved.`,()=>{S.saved=prev;done()})}
+const savedDishes=()=>S.saved.map(k=>DM[k]).filter(Boolean);
+function renderSaved(){const l=savedDishes(),pl=S.saved.filter(k=>k.startsWith('p:')).map(k=>PLACE[k.slice(2)]).filter(Boolean),fit=l.filter(d=>check(d));
+ $('#svbox').innerHTML=(l.length?`${fit.length>1?'<p><button type="button" data-a="pick">Pick one for me</button></p>':''}<div class="tiles big">${l.map(d=>{const ok=check(d);return `<div class="tile sv${ok?'':' off'}"><button type="button" class="svb" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${ok?`${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal`:"Doesn't fit your diet now"}</span></button><button type="button" class="x" data-a="save" data-k="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></div>`}).join('')}</div>`:'<div class="empty"><h3>No saved dishes yet</h3><p class="note">Tap ♡ on any dish and it will wait for you here.</p><button type="button" data-a="browse">See all dishes</button></div>')
+ +`<h2 style="margin-top:28px">Saved places</h2>`+(pl.length?pl.map(placeRow).join(''):'<p class="note">Tap ♡ on a famous place to keep it here.</p>')+'<p style="margin-top:14px"><button type="button" class="ghost" data-a="places">See famous places</button></p>'}
+// links that open the shopping apps on a search for one item
+function shopLink(app,n,ua=navigator.userAgent,framed=window.top!==window){const q=encodeURIComponent(n),[u,pkg]=app==='Blinkit'?['blinkit.com/s/?q='+q,'com.grofers.customerapp']:['www.swiggy.com/instamart/search?query='+q,'in.swiggy.android'];
+ const href=/Android/.test(ua)&&!framed?`intent://${u}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent('https://'+u)};end`:'https://'+u;
+ return `<a class="shop" href="${esc(href)}"${href.startsWith('intent')?'':' target="_blank" rel="noopener"'} aria-label="${esc(n)} on ${app}">${app}</a>`}
+const plain=n=>n.replace(/\s*(\(|\/).*/,'');
+const buyRow=(it,extra)=>{const g=ING[it.id]||{n:it.n||it.id,e:'🥫'};return `<div class="buy"><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span><span class="lk">${shopLink('Blinkit',plain(g.n))}${shopLink('Instamart',plain(g.n))}${extra||''}</span></div>`};
+function addShop(items){let n=0;items.forEach(i=>{if(!S.shop.some(x=>x.id===i.id)){S.shop.push(i);n++}});commit('pantry');renderShop();return n}
+function gotIt(l){const prev=[S.shop,S.pantry.map(p=>({...p}))];S.shop=S.shop.filter(x=>!l.includes(x));l.forEach(x=>ING[x.id]?addP([x.id]):addCustom(x.n));commit('pantry');skip.clear();render();
+ toast(`Added ${l.length===1?nm(l[0].id):l.length+' things'} to your kitchen.`,()=>{[S.shop,S.pantry]=prev;commit('pantry');render()})}
+function renderShop(){$('#shoplist').innerHTML=S.shop.length?S.shop.map((it,i)=>buyRow(it,`<button type="button" class="ghost" data-a="got" data-i="${i}">Got it</button><button type="button" class="x" data-a="unshop" data-i="${i}" aria-label="Remove ${esc(ING[it.id]?ING[it.id].n:it.n)}">×</button>`)).join('')+(S.shop.length>1?'<p><button type="button" class="ghost" data-a="gotall">Got everything</button></p>':'')+'<p class="note">Blinkit and Instamart open on a search for that item. You add it to the cart and pay there.</p>':'<p class="note">Nothing to buy. Open a recipe and tap "Add to shopping list", or type items here.</p>'}
+// Well-known places named in food guides. No ratings are kept here because they change; the map link shows live ones.
+// id|city|name|area|known for|main ingredients (to hide places that do not suit the diet)|words in dish names|note
+const PLACE={};`
+moti|Delhi|Moti Mahal|Daryaganj|Butter chicken|chicken butter cream|butter chicken,tandoori chicken
+karim|Delhi|Karim's|Near Jama Masjid|Nihari, mutton korma and kebabs|mutton|nihari,korma,mutton curry,seekh
+sitaram|Delhi|Sita Ram Diwan Chand|Paharganj|Chole bhature|chana maida curd|chole,bhature
+ashok|Mumbai|Ashok Vada Pav (Kirti College)|Dadar|Vada pav|potato pav|vada pav
+sardar|Mumbai|Sardar|Tardeo|Pav bhaji with plenty of butter|potato pav butter|pav bhaji
+mamledar|Mumbai|Mamledar Misal||Spicy misal pav|moth pav onion|misal
+britannia|Mumbai|Britannia & Co.|Ballard Estate|Berry pulao, an Irani and Parsi classic|mutton rice|berry pulao,mutton biryani,mutton pulao,dhansak
+bademiya|Mumbai|Bademiya|Colaba|Late-night kebabs and rolls|mutton chicken|seekh,kebab roll,chicken tikka
+trishna|Mumbai|Trishna|Fort|Butter garlic crab and coastal seafood|crab butter|crab,butter garlic prawn,fish thali
+vidyarthi|Bengaluru|Vidyarthi Bhavan|Basavanagudi|Crisp butter masala dosa|dosabatter potato butter|masala dosa,plain dosa
+ctr|Bengaluru|CTR (Shri Sagar)|Malleshwaram|Benne masala dosa|dosabatter potato butter|masala dosa,benne dosa
+mtr|Bengaluru|MTR|Lalbagh Road|Rava idli, kesari bath and filter coffee|sooji curd|rava idli,kesari bath,bisi bele
+brahmin|Bengaluru|Brahmin's Coffee Bar|Basavanagudi|Idli, vada and chutney|rice urad urad coconut|idli,vada with,medu vada,sambar vada
+paradise|Hyderabad|Paradise|SD Road, Secunderabad|Hyderabadi dum biryani|mutton rice curd|biryani
+bawarchi|Hyderabad|Bawarchi|RTC Cross Roads|Mutton biryani|mutton rice curd|biryani
+shahghouse|Hyderabad|Shah Ghouse|Tolichowki|Biryani, haleem and nihari|mutton rice curd|biryani,haleem,nihari
+pista|Hyderabad|Pista House||Haleem|mutton dalia ghee|haleem
+ratna|Chennai|Ratna Cafe|Triplicane|Idli soaked in sambar|rice urad toor|idli,sambar vada
+murugan|Chennai|Murugan Idli Shop||Soft idli with chutneys and podi|rice urad coconut|idli,uttapam
+saravana|Chennai|Saravana Bhavan||South Indian tiffin and meals|dosabatter toor|dosa,uttapam,south indian
+buhari|Chennai|Buhari|Mount Road|Chicken 65 and biryani|chicken rice|chicken 65,biryani
+nizam|Kolkata|Nizam's|New Market|The original kathi roll|maida mutton|kathi roll,egg roll,seekh roll,frankie
+arsalan|Kolkata|Arsalan||Kolkata biryani|mutton rice curd potato|biryani
+petercat|Kolkata|Peter Cat|Park Street|Chelo kebab|mutton rice butter|kebab
+kcdas|Kolkata|K.C. Das||Rosogolla and sandesh|chhena sugar|rasgulla,rosogolla,sandesh,mishti doi
+beijing|Kolkata|Beijing|Tangra|Indo-Chinese food|chicken soysauce|chilli chicken,manchurian,hakka,chow mein,wonton
+bedekar|Pune|Bedekar Misal||Misal since 1948|moth pav onion|misal
+garden|Pune|Garden Vada Pav|Camp|Vada pav|potato pav|vada pav
+vaishali|Pune|Vaishali|FC Road|Mysore masala dosa and sabudana vada|dosabatter potato|masala dosa,sabudana vada,plain dosa
+goodluck|Pune|Goodluck Cafe|Deccan Gymkhana|Mutton keema pav and chicken biryani|mutton pav|keema pav,chicken biryani
+tunday|Lucknow|Tunday Kababi|Aminabad|Galouti kebab|mutton ghee|galouti,seekh,kebab|Some branches serve beef. Ask which meat is used.
+idris|Lucknow|Idris Biryani|Chowk|Mutton biryani|mutton rice milk|mutton biryani
+raheem|Lucknow|Raheem's|Chowk|Nihari with kulcha|mutton maida|nihari|Ask which meat is used.
+royal|Lucknow|Royal Cafe|Hazratganj|Basket chaat|potato curd chana|basket chaat,papdi chaat,aloo tikki chaat,dahi bhalla
+rawat|Jaipur|Rawat Misthan Bhandar|Station Road|Pyaaz kachori|maida onion potato|kachori
+lmb|Jaipur|LMB (Laxmi Misthan Bhandar)|Johari Bazaar|Rajasthani thali and dal baati churma|atta ghee toor|dal baati,rajasthani thali,churma,gatte
+handi|Jaipur|Handi|MI Road|Mutton cooked in clay pots|mutton|laal maas,mutton curry
+lassiwala|Jaipur|Lassiwala|MI Road|Lassi in clay cups|curd sugar|lassi
+chokhi|Jaipur|Chokhi Dhani|About 22 km outside the city|Rajasthani meal in a village setting|atta ghee toor|rajasthani thali,dal baati
+agashiye|Ahmedabad|Agashiye (House of MG)|Lal Darwaja|Rooftop Gujarati thali|atta toor curd ghee|gujarati thali,undhiyu,gujarati kadhi
+chandra|Ahmedabad|Chandravilas|Gandhi Road|Fafda jalebi, open since 1900|besan maida sugar|fafda,jalebi,gujarati thali`.trim().split('\n').forEach(l=>{const [id,city,n,area,k,ing,w,note]=l.split('|');PLACE[id]={id,city,n,area,k,ing:ing.split(' '),w:w.split(','),note}});
+const CITIES=[...new Set(Object.values(PLACE).map(p=>p.city))].sort();
+const placeOk=p=>!p.ing.some(i=>{const b=bad(i);return b&&b!=='dislike'});
+const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const mlink=(q,t)=>`<a class="ext" href="${esc(maps(q))}" target="_blank" rel="noopener">${t}</a>`;
+const shortN=n=>n.replace(/ (with|at home|and) .*$| at home$/,'');
+const placeRow=p=>`<div class="place"><div><b>${esc(p.n)}</b><br><span class="note">${esc([p.k,[p.area,p.city].filter(Boolean).join(', ')].join(' · '))}${p.note?'<br>'+esc(p.note):''}</span><br>${mlink(p.n+' '+p.area+' '+p.city,'Ratings and directions')}</div>${heart('p:'+p.id,p.n)}</div>`;
+const placesFor=(q,city)=>{const t=' '+q.toLowerCase();return Object.values(PLACE).filter(p=>p.city===city&&placeOk(p)&&(!q||p.w.some(w=>t.includes(' '+w))))};
+const citySel=id=>`<label class="citysel">My city<select id="${id}"><option value="">Choose</option>${CITIES.map(c=>`<option${S.prof.city===c?' selected':''}>${c}</option>`).join('')}<option value="other"${S.prof.city==='other'?' selected':''}>Another city</option></select></label>`;
+function eatOut(d){const n=shortN(d.n),c=S.prof.city,l=c&&c!=='other'?placesFor(d.n,c):[];return `<h3>Where to eat it</h3>${citySel('d-city')}${l.slice(0,3).map(placeRow).join('')}<p>${mlink('best '+n+' near me',`Top-rated ${esc(n.toLowerCase())} near me`)}</p>`}
+let plq='';
+function openPlaces(q=''){plq=q;const c=S.prof.city,t=q.toLowerCase(),here=c&&c!=='other'?Object.values(PLACE).filter(p=>p.city===c&&placeOk(p)):[],l=t?here.filter(p=>(p.n+' '+p.k+' '+p.w.join(' ')).toLowerCase().includes(t)||p.w.some(w=>t.includes(w))):here;
+ $('#sheet').innerHTML=`<h2 id="dt">${q?esc(q.charAt(0).toUpperCase()+q.slice(1))+': where to eat':'Famous places'}</h2><p class="note">Well-known names from food guides, shown only if their main dish suits your diet. Tell the staff about any allergy.</p>${citySel('pl-city')}${l.map(placeRow).join('')||(c&&c!=='other'?`<p class="note">No famous place on our list for this in ${esc(c)}. Try the map link.</p>`:`<p class="note">${c?"We don't have a list for your city yet, but the map link works anywhere.":'Choose your city to see the list.'}</p>`)}
+ <p style="margin-top:14px">${mlink(q?'best '+q+' near me':(S.prof.diet==='nonveg'||S.prof.diet==='egg'?'best':'best vegetarian')+' restaurants near me',q?`Top-rated ${esc(q)} near me`:'Top-rated restaurants near me')}</p><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
+ $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
+// questions typed in the main box, answered from the app's own lists; returns false when it is not one of these
+function answer(v){const t=v.toLowerCase().replace(/[?!.]|\b\d+\b/g,' ').replace(/\s+/g,' ').trim();let m;
+ if(/\b(calories?|kcal|protein|carbs?|fat|nutrition)\b/.test(t)&&/\b(in|of|how|has|have)\b/.test(t)){
+  const q=t.replace(/\b(how|many|much|what|is|are|there|calories?|kcal|protein|carbs?|fat|nutrition|value|in|of|does|do|has|have|the|a|an|one|and|high|low)\b/g,' ').replace(/\s+/g,' ').trim();
+  if(q.length>2){const f=LOGGABLE.filter(x=>(' '+x.n.toLowerCase()).includes(' '+q)).sort((a,b)=>(b.n.toLowerCase()===q)-(a.n.toLowerCase()===q)||a.n.length-b.n.length)[0];
+   if(f){$('#heard').textContent=`${f.n} (${f.u}): about ${f.kcal} kcal, ${f.p} g protein, ${f.c} g carbs and ${f.f} g fat. This is an estimate.`;return true}}}
+ if(m=t.match(/\b(?:make|cook|recipes?|dish(?:es)?|ideas?)\b.*?\b(?:with|using|from)\s+(.+)$/)){const ids=readItems(m[1]).map(x=>x.id).filter(Boolean);if(ids.length){openBrowse('');bw.ings=ids;drawBrowse();return true}}
+ if(/\b(restaurants?|near me|where (can|to|do|should)|eat out|famous|best)\b/.test(t)){const q=t.replace(/\b(restaurants?|near me|nearby|where|can|to|do|should|i|we|eat|out|find|get|famous|best|places?|the|for|good|a|in|my city|show me|which|is|are|top|rated)\b/g,' ').replace(/\s+/g,' ').trim(),city=CITIES.find(c=>q.includes(c.toLowerCase()));
+  const w=city?q.replace(city.toLowerCase(),'').trim():q;if(/\b(restaurants?|near me|where|eat out|famous)\b/.test(t)||Object.values(PLACE).some(p=>p.w.some(x=>w.length>3&&(w.includes(x)||x.includes(w))))){if(city&&S.prof.city!==city){S.prof.city=city;commit('profile')}openPlaces(w);return true}}
+ return false}
+// more ideas under the three cards: same filters, best first, and not all alike
+let moreN=12,lastPick='';
+function moreIdeas({c,out,rest},n){const got=[],shown=out.map(x=>x.d),noc=c.ch.has('nocook'),pool=rest.filter(x=>x.d.sl.includes(c.slot)&&(noc?x.d.t==='order':x.d.t==='cook'?!c.lim||x.d.min<=c.lim:!c.lim)&&x.ck.used.every(i=>!bad(i))).map(x=>({x,m:shown.reduce((a,d)=>Math.max(a,alike(x.d,d)),0)}));
+ while(got.length<n){let b=null,bs=-9;pool.forEach(y=>{const v=y.x.s-y.m*.25;if(!y.off&&v>bs){bs=v;b=y}});if(!b)break;b.off=1;if([...shown,...got.map(g=>g.d)].some(d=>sameDish(d.id,b.x.d.id)))continue;got.push(b.x);pool.forEach(y=>{if(!y.off)y.m=Math.max(y.m,alike(y.x.d,b.x.d)*.8)})}
+ return got}
+function renderMore(r){const l=moreIdeas(r,moreN+1),more=l.length>moreN;$('#moreh').textContent='More ideas for '+SLOTN[r.c.slot].toLowerCase();$('#morebox').hidden=!l.length;
+ $('#morel').innerHTML=l.slice(0,moreN).map(({d})=>`<button type="button" class="tile" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal</span></button>`).join('');$('#moreb').hidden=!more}
+function openDetail(x){const d=x.d,c=ctx(),need=d.t==='cook'?d.req.filter(i=>!inP(i)):[];
+ let h=`<div class="head"><div class="pic">${d.e}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
  <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make.`:''}</p>`;
- if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><h3>Rather order it?</h3>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
+ if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}${need.length?`<h3>Buy what's missing</h3>${need.map(i=>buyRow({id:i})).join('')}<p><button type="button" class="ghost" data-a="shopadd" data-ids="${need.join(' ')}">Add to shopping list</button></p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><h3>Rather order it?</h3>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
  else{h+=`<h3>How to order</h3><p>Search for this dish and pick a well-rated place with a delivery time that suits you.</p>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}${swiggy(d.n)}<p class="note">Typical price: ${'₹'.repeat(d.tier)}. Live prices and delivery times show in the delivery app.</p>`}
+ h+=eatOut(d);
  h+=`<div class="acts" style="margin-top:18px"><button type="button" data-a="ate-d">I ate this</button><button type="button" class="ghost" data-a="close">Close</button></div><p style="margin:10px 0 0"><button type="button" class="link" data-a="never-d">Never suggest this again</button></p>`;
- $('#sheet').innerHTML=h;$('#ov').hidden=false;$('#ov').cur=x;$('#sheet').querySelector('button').focus()}
+ $('#sheet').innerHTML=h;$('#ov').hidden=false;$('#ov').cur=x;$('#sheet').querySelector('button').focus({preventScroll:true})}
 function openFood(it){pending={it,por:1,when:'now'};drawFood()}
 function drawFood(){const {it,por,when}=pending,k=v=>r0(v*por);
  $('#sheet').innerHTML=`<div class="head"><div class="pic">${it.e}</div><div><div class="kind">${esc(it.u)}</div><h2 id="dt" style="margin:4px 0 0">${esc(it.n)}</h2></div></div>
@@ -1288,7 +1567,7 @@ function ate(x){const d=x.d,m=mealOf(dishItem(d),Date.now(),1),prevP=S.pantry.ma
  putMeal(m);commit('pantry','learn');skip.clear();render();
  toast(`Logged ${d.n} (${d.kcal} kcal).`+(used.length?` Used up ${used.map(i=>ING[i].n.toLowerCase()).join(', ')}.`:''),()=>{dropMeal(m.id);S.pantry=prevP;S.aff[d.id]=(S.aff[d.id]||1)-1;commit('pantry','learn');render()})}
 
-function show(){let h=(location.hash||'#now').slice(1);if(h==='history')h='log';const tab=['now','log','pantry','profile'].includes(h)?h:'now';
+function show(){let h=(location.hash||'#now').slice(1);if(h==='history')h='log';const tab=['now','saved','log','pantry','profile'].includes(h)?h:'now';
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='s-'+tab);
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 
@@ -1298,10 +1577,11 @@ const NEWPIC={'🫓':['round:#e2bd82','🥞'],'🫑':['round:#4a9a3a','🥗'],'�
 function oldPics(ok=picOk){if(!ok('🍎'))return 0;const no=Object.keys(NEWPIC).filter(k=>!ok(k)),fix=o=>{if(no.includes(o.e))o.e=NEWPIC[o.e][1]};if(!no.length)return 0;
  Object.values(ING).forEach(g=>{if(no.includes(g.e))g.e=NEWPIC[g.e][0]});D.forEach(fix);LOGGABLE.forEach(fix);S.meals.forEach(fix);return no.length}
 function start(){S=load();oldPics();
- $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;if(findDishes(v).length){$('#q').value='';openBrowse(v);return}const got=parse(v);$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
+ $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;if(answer(v)){$('#q').value='';return}if(findDishes(v).length){$('#q').value='';openBrowse(v);return}const got=parse(v);$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
 $('#padd').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#ptext').value);if(!r.length){toast('Type what you have, separated by commas.');return}
  r.forEach(x=>x.id?addP([x.id]):addCustom(x.n));commit('pantry');toast('Added '+r.map(x=>x.id?ING[x.id].n.toLowerCase():x.n).join(', ')+'.');$('#ptext').value='';skip.clear();render()});
 $('#ptext').addEventListener('input',renderPGrid);
+$('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#stext').value);if(!r.length){toast('Type what you need, separated by commas.');return}addShop(r.map(x=>x.id?{id:x.id}:{id:'x-'+x.n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),n:x.n}));$('#stext').value=''});
  $('#fridgebox').hidden=!SCANURL;$('#fridgefile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';scanFridge(f)});
  $('#scanfile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';scan(fs)});
  // closing the sheet in any way stops a scan that is still running
@@ -1311,16 +1591,25 @@ $('#ptext').addEventListener('input',renderPGrid);
  $('#fq').addEventListener('input',renderFoods);
  document.addEventListener('change',e=>{const t=e.target,C=S.ctx;
   const m={'c-when':v=>C.when=v,'c-act':v=>C.act=v,'c-min':v=>C.actMin=+v,'c-ago':v=>C.ago=+v,'c-hun':v=>C.hunger=v,'c-mood':v=>C.mood=v,'c-cui':v=>C.cui=v,'c-nv':v=>{C.nv=v;C.nvAt=Date.now()}};
+  if(['pf-city','d-city','pl-city'].includes(t.id)){S.prof.city=t.value;commit('profile');if(t.id==='pl-city')openPlaces(plq);else if(t.id==='d-city'){const y=$('#sheet').scrollTop;openDetail($('#ov').cur);$('#sheet').scrollTop=y}renderProfile();return}
   if(t.id==='pf-dis'){S.prof.dis=matchIngs(t.value);commit('profile')}
   else if(t.id==='pf-wt'){const w=+t.value;if(w>=25&&w<=250){S.prof.wt=w;commit('profile')}}
   else if(m[t.id]){m[t.id](t.value);C.at=Date.now();if(t.id==='c-act'||t.id==='c-ago')C.actAt=Date.now();turnOver();saveLocal()}else return;skip.clear();render()});
  document.addEventListener('click',e=>{if(e.target===$('#ov')&&setupOn)return;if(e.target===$('#ov')){$('#ov').hidden=true;return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k); // one at a time; tap again to clear
-   C.chips=on?(k==='post'?['nopost']:[]):[k];C.tmax=0;C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
+   C.chips=on?(k==='post'?['nopost']:[]):[k];C.tmax=0;moreN=12;C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
   const a=b.dataset.a,x=last[+b.dataset.i],P=S.prof;
   if(a==='open')openDetail(x);
   else if(a==='browse')openBrowse();
-  else if(a==='bopen'){const d=DM[b.dataset.id];openDetail({d,ck:check(d),label:d.cu,miss:[],s:0});$('#sheet').scrollTop=0}
+  else if(a==='save')toggleSave(b.dataset.k);
+  else if(a==='pick'){const l=savedDishes().filter(d=>check(d)),fit=l.filter(d=>d.sl.includes(ctx().slot)),p=(fit.length?fit:l).filter((d,i,y)=>y.length<2||d.id!==lastPick),d=p[Math.floor(Math.random()*p.length)];lastPick=d.id;openDetail({d,ck:check(d),label:'From your saved',miss:[],s:0});$('#sheet').scrollTop=0}
+  else if(a==='places')openPlaces();
+  else if(a==='moreideas'){moreN+=12;renderNow()}
+  else if(a==='shopadd'){const n=addShop(b.dataset.ids.split(' ').map(id=>({id})));toast(n?`Added ${n} item${n>1?'s':''} to your shopping list, under Kitchen.`:'Already on your shopping list.')}
+  else if(a==='got')gotIt([S.shop[+b.dataset.i]]);
+  else if(a==='gotall')gotIt([...S.shop]);
+  else if(a==='unshop'){const prev=[...S.shop];S.shop.splice(+b.dataset.i,1);commit('pantry');renderShop();toast('Removed from your shopping list.',()=>{S.shop=prev;commit('pantry');renderShop()})}
+  else if(a==='bopen'){const d=DM[b.dataset.id];if(!check(d)){toast(`${d.n} doesn't fit your diet or allergies now.`);return}openDetail({d,ck:check(d),label:d.cu,miss:[],s:0});$('#sheet').scrollTop=0}
   else if(a==='ate')ate(x);
   else if(a==='ate-d'){$('#ov').hidden=true;ate($('#ov').cur)}
   else if(a==='close')$('#ov').hidden=true;
