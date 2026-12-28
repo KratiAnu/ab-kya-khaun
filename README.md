@@ -9,11 +9,12 @@ The app already works without any setup: each person's data stays on their own d
 | File | What it is |
 |---|---|
 | `index.html` | The whole app |
-| `config.js` | Where you paste your Supabase details (step 1) |
+| `config.js` | Where you paste your Supabase details (step 1) and the scan server address |
 | `supabase-schema.sql` | Creates the database tables and privacy rules (step 1) |
 | `manifest.webmanifest`, `icons/` | Name and icon used when the app is installed |
 | `sw.js` | Makes the app open offline and load fast |
 | `netlify.toml` | Settings for Netlify hosting |
+| `scan-server/` | Optional: the small server for fridge photo scanning. See its own README |
 
 ## 1. Create the database (Supabase, free)
 
