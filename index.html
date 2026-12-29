@@ -168,6 +168,7 @@ button.heart{background:none;color:var(--lav);font-size:26px;line-height:1;paddi
 a.shop{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--lav);color:var(--lav);text-decoration:none;font-weight:600;font-size:14px}
 .place{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.place .ext{display:inline-block;padding:6px 0}.citysel{display:grid;gap:6px;max-width:260px;margin:8px 0 12px;font-weight:600}
 .meals{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px;max-width:560px}.meals button{background:none;color:var(--muted);padding:6px 0;min-height:54px;font-size:13px;font-weight:600;border-radius:14px;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0}.meals i{font-style:normal;font-size:20px;line-height:1.1}.meals button[aria-pressed=true]{background:var(--lav);color:#16102a}
+#sheet .ctx{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;border:0}#sheet .ctx label,#sheet .ctx select{min-width:0;width:100%}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
@@ -1085,6 +1086,12 @@ const GOODCAT=['Vegetables','Fruits','Dals & beans'];
 D.forEach(d=>{const veg=d.req.some(i=>GOODCAT.includes(ING[i].cat)&&!['potato','lemon','greenchilli','tamarind'].includes(i));
  d.hl=d.tg.includes('indulgent')||d.h===3||d.kcal>480?0:.3*(d.kcal<=450)+.25*(d.p*4/d.kcal>=.14)+.2*(d.f*9/d.kcal<=.45)+.25*veg});
 const healthy=d=>d.hl>=.79;
+// hours of soaking or chilling before you start; the minutes shown are only for cooking
+const WAIT={8:'pesarattu falafelwrap fruitoats dalmakhanih langarwali kolluras',4:'sabudana sabudanavada meduvada sambarvada dahibaraaloodum dahibhalla moongdalhalwa neerdosa adai bedmi radhaballabhi minitiffin lobia olan',3:'moongchilla blackkheer',2:'chiapud masalavada sevkhamani dhokardalna kachori'};
+const CHILL=['fruitoats','chiapud'],BEANS=['chana','kalachana','rajma','whitepeas','horsegram'];
+D.forEach(d=>{if(d.t!=='cook')return;for(const h in WAIT)if(WAIT[h].split(' ').includes(d.id))d.wait=+h;if(!d.wait&&d.req.some(i=>BEANS.includes(i)))d.wait=8});
+const waitW=d=>CHILL.includes(d.id)?'chilling':'soaking',tm=d=>d.t==='cook'?d.min+' min'+(d.wait?' + '+waitW(d):''):'To order';
+const inTime=(d,l)=>!l||d.min<=l&&!d.wait;
 const DM=Object.fromEntries(D.map(d=>[d.id,d]));
 // a non-veg dish is one built on meat, fish or egg (a dash of fish sauce doesn't count)
 const isNV=d=>d.req.some(i=>ING[i].cat==='Meat & fish'||['egg','duckegg','quailegg','leftchicken','nuggets'].includes(i));
@@ -1278,6 +1285,7 @@ function score(d,c){const P=S.prof,has=k=>c.ch.has(k),now=Date.now();
  if(!has('indulgent'))s+=d.hl*(['loss','wellness'].includes(P.goal)?.12:.05);
  if(c.tt.c+d.c>c.tg.c+15)s-=.1;
  if(c.lim>=40&&d.t==='cook')s+=d.min>=25?.12:d.min>=18?.06:0; // plenty of time: lean towards a proper cooked dish
+ if(d.wait)s-=.08; // needs planning ahead
  s+=jit(d.id+c.slot);if((S.seen||[]).includes(d.id))s-=.2;
  if(d.t==='order'&&d.tier>+P.bud)s-=.2;return s}
 function reasons(x,c){const d=x.d,r=[],C=S.ctx,has=k=>c.ch.has(k);
@@ -1311,14 +1319,14 @@ function recommend(){const c=ctx();
  if(S.ctx.cui)only(x=>x.d.cu===S.ctx.cui||(S.ctx.cui==='Chinese'&&x.d.cu==='Indo-Chinese'));
  const want=nvMode();if(want==='nonveg')only(x=>isNV(x.d));else if(want==='veg')only(x=>!isNV(x.d));
  const wide=ok;only(x=>x.d.sl.includes(c.slot)); // food for this meal
- const ck=ok.filter(x=>x.d.t==='cook'&&(!c.lim||x.d.min<=c.lim)),near=ck.filter(x=>x.miss.length<=1);
- const some=(...l)=>l.find(a=>a.length)||[],cook=some(near,ck.filter(x=>x.miss.length<=2),ck),q0=ck.filter(x=>!x.miss.length&&x.d.min<=12),quick=some(near.filter(x=>x.d.min<=15),want==='nonveg'||S.ctx.cui?ck.filter(x=>x.d.min<=20):[]),ord=ok.filter(x=>x.d.t==='order');
+ const ck=ok.filter(x=>x.d.t==='cook'&&inTime(x.d,c.lim)),near=ck.filter(x=>x.miss.length<=1);
+ const some=(...l)=>l.find(a=>a.length)||[],cook=some(near,ck.filter(x=>x.miss.length<=2),ck),q0=ck.filter(x=>!x.miss.length&&x.d.min<=12),quick=some(near.filter(x=>inTime(x.d,15)),want==='nonveg'||S.ctx.cui?ck.filter(x=>inTime(x.d,20)):[]),ord=ok.filter(x=>x.d.t==='order');
  // each pick loses points for being too similar to the cards already chosen
  const out=[],take=(a,label)=>{let b=null,bs=-9;a.forEach(y=>{if(out.some(o=>o.d.id===y.d.id))return;const v=y.s-out.reduce((m,o)=>Math.max(m,alike(y.d,o.d)),0)*.34;if(v>bs){bs=v;b=y}});if(b)out.push({...b,label})};
  if(c.ch.has('nocook')){take(ord,'Top pick to order');take(ord,'Or try');take(ord,'Something different')}
  else{take(cook,'Cook at home');take(quick,'Quick fix');take(ord,'Or order')}
  // still short of three: anything else that fits, then anything at all
- for(const l of [ok,wide,all])for(let i=out.length;i<3;i++)take(l.filter(x=>x.d.t==='order'?!c.lim||c.ch.has('nocook')||l===all:!c.ch.has('nocook')&&(!c.lim||x.d.min<=c.lim)),'Another idea');
+ for(const l of [ok,wide,all])for(let i=out.length;i<3;i++)take(l.filter(x=>x.d.t==='order'?!c.lim||c.ch.has('nocook')||l===all:!c.ch.has('nocook')&&inTime(x.d,c.lim)),'Another idea');
  // safety validator: re-check every ingredient that will be shown
  return {c,rest:ok,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
 // a different reason on each card where possible
@@ -1328,7 +1336,7 @@ function renderNow(){const r=recommend(),{c,out}=r;renderMore(r);last=out;S.cur=
  $('#banner').innerHTML=(S.ex?`<div class="banner try"><span>These ideas use an example kitchen, not yours.</span><button type="button" data-a="setup">Set up yours</button></div>`:'')+(c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'');
  $('#fit').textContent=`Today: ${c.tt.kcal.toLocaleString()} of ${c.tg.kcal.toLocaleString()} kcal · ${c.tt.c} of ${c.tg.c} g carbs`;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
- $('#cards').innerHTML=out.map((x,i)=>{const d=x.d;const sub=(d.t==='cook'?`${d.min} min`:'Delivery')+(healthy(d)?' · 💚 Healthy':'');
+ $('#cards').innerHTML=out.map((x,i)=>{const d=x.d;const sub=(d.t==='cook'?tm(d):'Delivery')+(healthy(d)?' · 💚 Healthy':'');
  return `<article class="card"><div class="pic" role="img" aria-label="${esc(d.n)}">${d.e}</div><div class="kind">${esc(x.label)} · ${sub}</div><h3>${esc(d.n)}</h3><div class="nut"><span><b>${d.kcal}</b> kcal</span><span><b>${d.c} g</b> carbs</span><span><b>${d.p} g</b> protein</span>${heart(d.id,d.n)}</div><p class="why">${esc(why[i])}</p>
  <div class="ings">${x.ck.used.slice(0,7).map(id=>`<span class="${x.miss.includes(id)?'no':''}" title="${ING[id].n}">${ico(ING[id])}</span>`).join('')}</div>
  ${x.miss.length?`<div class="miss">Need to get: ${x.miss.map(i=>ING[i].n.toLowerCase()).join(', ')}</div>`:''}
@@ -1512,17 +1520,19 @@ function setupDone(){Object.assign(S.prof,{diet:su.diet,all:su.all.filter(a=>alg
 
 function toast(msg,fn){undoFn=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)}
 // ---- the full list of dishes, only ever showing what this person can eat ----
-const bw={q:'',cu:'',k:'',ings:[],me:''};
-const canEat=()=>{const seen=new Set();return D.filter(d=>!S.never.includes(d.id)&&check(d)&&!seen.has(d.n)&&seen.add(d.n))};
+const bw={q:'',cu:'',k:'',ings:[],me:'',mx:0,so:'az'};
+const canEat=()=>{const seen=new Set();return [...D.filter(d=>d.t==='cook'),...D.filter(d=>d.t!=='cook')].filter(d=>!S.never.includes(d.id)&&check(d)&&!seen.has(d.n)&&seen.add(d.n))};
 function findDishes(q){const t=q.toLowerCase().replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/,'').replace(/\s+(recipe|please)$/,'').trim();return t.length<4||/^(spicy|quick|fresh|light|healthy|cold|simple|mixed|cheesy|warm|creamy|clear|crispy|leftover|high-protein)\b/.test(t)&&t.split(' ').length<3||CUIRE.some(([,r])=>r.test(t))||t.split(/\s+/).length>5?[]:D.filter(d=>(' '+d.n.toLowerCase()).includes(' '+t))}
-function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/i,'').replace(/\s+(recipe|please)$/i,''),cu:'',k:'',ings:[],me:''});
+function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/i,'').replace(/\s+(recipe|please)$/i,''),cu:'',k:'',ings:[],me:'',mx:0,so:'az'});
  const o=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
- $('#sheet').innerHTML=`<h2 id="dt">All dishes</h2><p class="note">Only dishes that fit your diet and allergies.</p><form class="ask" id="bform" style="margin:12px 0"><input id="bq" type="search" placeholder="Search, e.g. biryani" aria-label="Search dishes" value="${esc(bw.q)}"></form><div class="ctx" style="margin-bottom:12px"><label>Cuisine<select id="bcu">${o([['','All cuisines'],...CUIS.map(k=>[k,k])],'')}</select></label><label>Meal<select id="bme">${o([['','Any meal'],...Object.entries(SLOTN)],'')}</select></label>${['nonveg','egg'].includes(S.prof.diet)?`<label>Show<select id="bk">${o([['','Veg and non-veg'],['nv','Non-veg'],['v','Veg']],S.prof.diet==='nonveg'&&!bw.q&&nvMode()==='nonveg'?(bw.k='nv'):'')}</select></label>`:''}</div><p class="note" id="bn" role="status"></p><div id="bl"></div><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
+ $('#sheet').innerHTML=`<h2 id="dt">All dishes</h2><p class="note">Only dishes that fit your diet and allergies.</p><form class="ask" id="bform" style="margin:12px 0"><input id="bq" type="search" placeholder="Search, e.g. biryani" aria-label="Search dishes" value="${esc(bw.q)}"></form><div class="ctx" style="margin-bottom:12px"><label>Cuisine<select id="bcu">${o([['','All cuisines'],...CUIS.map(k=>[k,k])],'')}</select></label><label>Meal<select id="bme">${o([['','Any meal'],...Object.entries(SLOTN)],'')}</select></label><label>Cooking time<select id="bmx">${o([['0','Any time'],['10','Up to 10 min'],['15','Up to 15 min'],['30','Up to 30 min'],['45','Up to 45 min']],'0')}</select></label><label>Sort by<select id="bso">${o([['az','Name'],['min','Quickest first'],['kcal','Fewest calories'],['p','Most protein']],'az')}</select></label>${['nonveg','egg'].includes(S.prof.diet)?`<label>Show<select id="bk">${o([['','Veg and non-veg'],['nv','Non-veg'],['v','Veg']],S.prof.diet==='nonveg'&&!bw.q&&nvMode()==='nonveg'?(bw.k='nv'):'')}</select></label>`:''}</div><p class="note" id="bn" role="status"></p><div id="bl"></div><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
  $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0;drawBrowse();
- $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
-function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.k||isNV(d)===(bw.k==='nv')));
+ $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bmx').addEventListener('change',e=>{bw.mx=+e.target.value;drawBrowse()});$('#bso').addEventListener('change',e=>{bw.so=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
+// for sorting: soaking counts as time, and dishes to order come last
+const mins=d=>d.t==='cook'?d.min+(d.wait||0)*60:9999;
+function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
  $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}${bw.ings.length?` with ${bw.ings.map(i=>ING[i].n.toLowerCase()).join(every.length?' and ':' or ')}`:''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
- $('#bl').innerHTML=l.sort((a,b)=>a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
+ $('#bl').innerHTML=l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
 // Swiggy's iPhone app opens swiggy.com links only for some pages; its search page is not one of them, so there we open the app's home and copy the dish name.
 function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=window.top!==window){const q=encodeURIComponent(n),web='https://www.swiggy.com/search?query='+q,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1),and=/Android/.test(ua);
  const app=ios?'https://www.swiggy.com/':and&&!framed?`intent://www.swiggy.com/search?query=${q}#Intent;scheme=https;package=in.swiggy.android;S.browser_fallback_url=${encodeURIComponent(web)};end`:web;
@@ -1539,7 +1549,7 @@ function toggleSave(k){const prev=[...S.saved],on=!isSaved(k),n=k.startsWith('p:
  done();toast(on?`Saved ${n}. Find it under Saved.`:`Removed ${n} from Saved.`,()=>{S.saved=prev;done()})}
 const savedDishes=()=>S.saved.map(k=>DM[k]).filter(Boolean);
 function renderSaved(){const l=savedDishes(),pl=S.saved.filter(k=>k.startsWith('p:')).map(k=>PLACE[k.slice(2)]).filter(Boolean),fit=l.filter(d=>check(d));
- $('#svbox').innerHTML=(l.length?`${fit.length>1?'<p><button type="button" data-a="pick">Pick one for me</button></p>':''}<div class="tiles big">${l.map(d=>{const ok=check(d);return `<div class="tile sv${ok?'':' off'}"><button type="button" class="svb" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${ok?`${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal`:"Doesn't fit your diet now"}</span></button><button type="button" class="x" data-a="save" data-k="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></div>`}).join('')}</div>`:'<div class="empty"><h3>No saved dishes yet</h3><p class="note">Tap ♡ on any dish and it will wait for you here.</p><button type="button" data-a="browse">See all dishes</button></div>')
+ $('#svbox').innerHTML=(l.length?`${fit.length>1?'<p><button type="button" data-a="pick">Pick one for me</button></p>':''}<div class="tiles big">${l.map(d=>{const ok=check(d);return `<div class="tile sv${ok?'':' off'}"><button type="button" class="svb" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${ok?`${tm(d)} · ${d.kcal} kcal`:"Doesn't fit your diet now"}</span></button><button type="button" class="x" data-a="save" data-k="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></div>`}).join('')}</div>`:'<div class="empty"><h3>No saved dishes yet</h3><p class="note">Tap ♡ on any dish and it will wait for you here.</p><button type="button" data-a="browse">See all dishes</button></div>')
  +`<h2 style="margin-top:28px">Saved places</h2>`+(pl.length?pl.map(placeRow).join(''):'<p class="note">Tap ♡ on a famous place to keep it here.</p>')+'<p style="margin-top:14px"><button type="button" class="ghost" data-a="places">See famous places</button></p>'}
 // links that open the shopping apps on a search for one item
 function shopLink(app,n,ua=navigator.userAgent,framed=window.top!==window){const q=encodeURIComponent(n),[u,pkg]=app==='Blinkit'?['blinkit.com/s/?q='+q,'com.grofers.customerapp']:['www.swiggy.com/instamart/search?query='+q,'in.swiggy.android'];
@@ -1621,15 +1631,15 @@ function answer(v){const t=v.toLowerCase().replace(/[?!.]|\b\d+\b/g,' ').replace
  return false}
 // more ideas under the three cards: same filters, best first, and not all alike
 let moreN=12,lastPick='';
-function moreIdeas({c,out,rest},n){const got=[],shown=out.map(x=>x.d),noc=c.ch.has('nocook'),pool=rest.filter(x=>x.d.sl.includes(c.slot)&&(noc?x.d.t==='order':x.d.t==='cook'?!c.lim||x.d.min<=c.lim:!c.lim)&&x.ck.used.every(i=>!bad(i))).map(x=>({x,m:shown.reduce((a,d)=>Math.max(a,alike(x.d,d)),0)}));
+function moreIdeas({c,out,rest},n){const got=[],shown=out.map(x=>x.d),noc=c.ch.has('nocook'),pool=rest.filter(x=>x.d.sl.includes(c.slot)&&(noc?x.d.t==='order':x.d.t==='cook'?inTime(x.d,c.lim):!c.lim)&&x.ck.used.every(i=>!bad(i))).map(x=>({x,m:shown.reduce((a,d)=>Math.max(a,alike(x.d,d)),0)}));
  while(got.length<n){let b=null,bs=-9;pool.forEach(y=>{const v=y.x.s-y.m*.25;if(!y.off&&v>bs){bs=v;b=y}});if(!b)break;b.off=1;if([...shown,...got.map(g=>g.d)].some(d=>sameDish(d.id,b.x.d.id)))continue;got.push(b.x);pool.forEach(y=>{if(!y.off)y.m=Math.max(y.m,alike(y.x.d,b.x.d)*.8)})}
  return got}
 function renderMore(r){const l=moreIdeas(r,moreN+1),more=l.length>moreN;$('#moreh').textContent='More ideas for '+SLOTN[r.c.slot].toLowerCase();$('#morebox').hidden=!l.length;
- $('#morel').innerHTML=l.slice(0,moreN).map(({d})=>`<button type="button" class="tile" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?d.min+' min':'To order'} · ${d.kcal} kcal</span></button>`).join('');$('#moreb').hidden=!more}
+ $('#morel').innerHTML=l.slice(0,moreN).map(({d})=>`<button type="button" class="tile" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${tm(d)} · ${d.kcal} kcal</span></button>`).join('');$('#moreb').hidden=!more}
 function openDetail(x){const d=x.d,c=ctx(),need=d.t==='cook'?d.req.filter(i=>!inP(i)):[];
  let h=`<div class="head"><div class="pic">${d.e}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
- <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make.`:''}</p>`;
+ <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make${d.wait?`, plus ${d.wait===8?waitW(d)+' overnight':d.wait+' hours of '+waitW(d)} first${d.req.some(i=>BEANS.includes(i))&&d.id!=='falafelwrap'?'. Skip the soaking if you use canned or already cooked beans':''}`:''}.`:''}</p>`;
  if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip them in the steps.</p>`:''}${need.length?`<h3>Buy what's missing</h3>${need.map(i=>buyRow({id:i})).join('')}<p><button type="button" class="ghost" data-a="shopadd" data-ids="${need.join(' ')}">Add to shopping list</button></p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><h3>Rather order it?</h3>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
  else{h+=`<h3>How to order</h3><p>Search for this dish and pick a well-rated place with a delivery time that suits you.</p>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}${swiggy(d.n)}<p class="note">Typical price: ${'₹'.repeat(d.tier)}. Live prices and delivery times show in the delivery app.</p>`}
  h+=eatOut(d);
