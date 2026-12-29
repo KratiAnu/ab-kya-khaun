@@ -212,6 +212,7 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
 .meals{max-width:none;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}.meals button{border-radius:0;font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px}.meals button[aria-pressed=true]{background:none;color:var(--lav2);border-bottom-color:var(--lav)}
 .chip.more{color:var(--lav);border-color:var(--lav)}
 @media(max-width:640px){.meals button{font-size:14.5px}.dishes{margin-top:12px}}
+#fadd{display:grid;gap:8px}#fadd:not(:empty){margin-bottom:12px}.wide{width:100%;text-align:left;padding:12px 16px;line-height:1.35}.wide small,.opts small{font-weight:400;opacity:.8}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
@@ -256,9 +257,10 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
    </div>
    <div>
     <h2>Add something you ate</h2>
-    <input class="box" id="fq" autocomplete="off" placeholder="Search: samosa, chai, dal, pizza…" aria-label="Search foods" style="width:100%;margin-bottom:12px">
+    <input class="box" id="fq" autocomplete="off" placeholder="e.g. 2 roti, dal, bhelpuri" aria-label="Search foods" style="width:100%;margin-bottom:12px">
+    <div id="fadd"></div>
     <div class="tiles" id="fgrid"></div>
-    <p class="note" style="margin:16px 0 0">Not listed? Add it with your own estimate.</p>
+    <p class="note" style="margin:20px 0 0">Know the exact numbers? Add them here.</p>
     <form class="custom" id="cform">
      <input id="cn" placeholder="What you ate" aria-label="Food name">
      <input id="ck" type="number" min="0" inputmode="numeric" placeholder="Calories" aria-label="Calories">
@@ -1146,7 +1148,301 @@ const sameDish=(a,b)=>a===b||a==='o-'+b||b==='o-'+a||(DM[a]&&DM[b]&&DM[a].n===DM
 // everyday foods for logging: name, emoji, portion, kcal, protein, carbs, fat (per portion, estimates)
 const FOODS=[['Masala chai','☕','1 cup',110,3,15,4],['Coffee with milk','☕','1 cup',90,3,10,4],['Roti','🫓','1 roti',100,3,18,2],['Rice','🍚','1 cup cooked',200,4,44,1],['Dal','🍲','1 bowl',180,10,25,4],['Paneer sabzi','🍛','1 bowl',300,14,10,22],['Mixed veg sabzi','🥘','1 bowl',150,4,15,8],['Curd','🥣','1 bowl',100,6,8,5],['Paratha','🫓','1 plain',260,5,35,11],['Poha','🍛','1 plate',300,6,50,8],['Idli','🍥','2 pieces',120,4,25,1],['Plain dosa','🥞','1 dosa',170,4,30,4],['Samosa','🥟','1 piece',260,4,30,14],['Vada pav','🍔','1 piece',300,7,40,13],['Namkeen','🥜','1 handful',160,4,15,10],['Biscuits','🍪','4 biscuits',160,2,22,7],['Chips','🍟','small pack',150,2,15,10],['Boiled egg','🥚','1 egg',78,6,1,5],['Chicken curry','🍗','1 bowl',320,28,8,20],['Banana','🍌','1 medium',105,1,27,0],['Apple','🍎','1 medium',95,0,25,0],['Salad','🥗','1 bowl',80,3,12,2],['Protein shake','🥤','1 scoop in water',120,24,3,2],['Lassi','🥛','1 glass',220,8,30,7],['Fruit juice','🧃','1 glass',110,1,26,0],['Soft drink','🥤','1 can',140,0,39,0],['Pizza','🍕','1 slice',285,12,36,10],['Burger','🍔','1 burger',450,20,45,20],['Instant noodles','🍜','1 packet',350,8,48,14],['Gulab jamun','🍡','1 piece',150,2,25,5]]
  .map(([n,e,u,kcal,p,c,f],i)=>({key:'f'+i,n,e,u,kcal,p,c,f}));
-const LOGGABLE=[...FOODS,...D.filter((d,i)=>D.findIndex(x=>x.n===d.n)===i).map(d=>({key:d.id,n:d.n,e:d.e,u:'1 serving',kcal:d.kcal,p:d.p,c:d.c,f:d.f,dish:d.id}))];
+// more everyday foods for the log: name|picture|amount|kcal|protein|carbs
+const MOREFOODS=`Plain paratha|🫓|1 paratha|200|4|28
+Puri|🫓|2 puris|200|3|24
+Naan|🫓|1 naan|270|8|46
+Butter naan|🫓|1 naan|330|8|46
+Garlic naan|🫓|1 naan|330|8|47
+Tandoori roti|🫓|1 roti|130|4|26
+Rumali roti|🫓|1 roti|150|4|29
+Kulcha|🫓|1 kulcha|240|6|42
+Bhatura|🫓|1 bhatura|280|6|38
+Missi roti|🫓|1 roti|160|6|24
+Lachha paratha|🫓|1 paratha|280|5|34
+Jeera rice|🍚|1 cup|240|4|42
+Fried rice|🍚|1 plate|400|9|62
+Dal fry|🍲|1 bowl|200|10|25
+Chole|🍛|1 bowl|260|11|34
+Rajma|🍛|1 bowl|230|12|34
+Kadhi|🍲|1 bowl|180|6|16
+Sambar|🍲|1 bowl|130|6|20
+Rasam|🍲|1 bowl|60|2|9
+Bhindi sabzi|🥘|1 bowl|150|3|14
+Aloo sabzi|🥔|1 bowl|190|3|28
+Chicken curry|🍗|1 bowl|300|26|9
+Mutton curry|🍖|1 bowl|360|25|9
+Fish curry|🐟|1 bowl|260|24|8
+Egg curry|🥚|2 eggs|260|15|9
+Papad|🫓|1 papad|45|3|7
+Pickle|🥒|1 spoon|30|0|2
+Green chutney|🌿|2 spoons|20|1|3
+Coconut chutney|🥥|2 spoons|70|1|3
+Raita|🥣|1 bowl|90|4|9
+Kachumber salad|🥗|1 bowl|40|2|8
+Green salad|🥗|1 bowl|60|2|10
+Khichdi|🍲|1 bowl|280|10|45
+Maggi noodles|🍜|1 packet|310|7|44
+Bread slice|🍞|1 slice|75|3|14
+Bread butter|🍞|2 slices|220|5|28
+Bread jam|🍞|2 slices|210|5|42
+Bun maska|🍞|1 bun|290|6|38
+Cornflakes with milk|🥣|1 bowl|230|8|42
+Muesli with milk|🥣|1 bowl|290|11|46
+Protein shake|🥤|1 glass|180|25|10
+Banana shake|🥤|1 glass|250|8|42
+Mango shake|🥤|1 glass|270|7|48
+Cold coffee|🥤|1 glass|220|7|32
+Black coffee|☕|1 cup|5|0|1
+Green tea|🍵|1 cup|2|0|0
+Black tea|☕|1 cup|25|0|6
+Lassi|🥛|1 glass|220|7|32
+Chaas|🥛|1 glass|50|3|5
+Coconut water|🥥|1 glass|45|0|11
+Sugarcane juice|🥤|1 glass|180|0|45
+Orange juice|🧃|1 glass|110|2|26
+Lemonade|🍋|1 glass|70|0|17
+Cola|🥤|1 can|140|0|35
+Beer|🍺|330 ml|145|1|12
+Wine|🍷|1 glass|125|0|4
+Whisky|🥃|30 ml|70|0|0
+Orange|🍊|1 fruit|60|1|14
+Mango|🥭|1 fruit|200|3|48
+Papaya|🍈|1 bowl|60|1|14
+Watermelon|🍉|1 bowl|50|1|12
+Grapes|🍇|1 bowl|100|1|25
+Guava|🍐|1 fruit|70|3|14
+Pomegranate|🍎|1 bowl|120|2|27
+Pear|🍐|1 fruit|100|1|25
+Pineapple|🍍|1 bowl|80|1|20
+Strawberries|🍓|1 bowl|50|1|12
+Kiwi|🥝|1 fruit|42|1|9
+Dates|🌴|3 dates|70|1|17
+Walnuts|🥜|5 halves|130|3|3
+Cashews|🥜|10 pieces|90|3|5
+Peanuts|🥜|1 handful|170|7|5
+Roasted chana|🥜|1 handful|110|6|17
+Makhana|🍿|1 bowl|110|3|18
+Boiled chana|🥣|1 bowl|210|12|33
+Popcorn|🍿|1 bowl|110|3|18
+Potato chips|🥔|1 small packet|160|2|15
+Namkeen|🥨|1 handful|160|4|13
+Bhujia|🥨|1 handful|170|4|12
+Khakhra|🫓|1 khakhra|70|2|11
+Mathri|🥨|2 pieces|150|2|15
+Murukku|🥨|2 pieces|140|2|16
+Biscuits|🍪|3 biscuits|130|2|20
+Cookie|🍪|1 cookie|150|2|20
+Rusk|🍞|2 rusks|110|3|20
+Cake|🍰|1 slice|320|4|44
+Pastry|🍰|1 piece|300|4|34
+Brownie|🍫|1 piece|280|4|34
+Doughnut|🍩|1 piece|260|4|31
+Muffin|🧁|1 piece|340|5|47
+Chocolate|🍫|4 squares|110|1|12
+Ice cream|🍨|1 scoop|140|2|16
+Kulfi|🍨|1 stick|180|5|20
+Barfi|🍬|1 piece|130|3|16
+Kaju katli|🍬|1 piece|80|2|9
+Ladoo|🍬|1 piece|180|3|20
+Rasmalai|🍮|1 piece|170|5|22
+Kheer|🍮|1 bowl|260|7|42
+Halwa|🍮|1 bowl|330|4|42
+Jaggery|🍬|1 piece|40|0|10
+Sugar|🍬|1 spoon|20|0|5
+Ghee|🧈|1 spoon|45|0|0
+Butter|🧈|1 spoon|36|0|0
+Peanut butter|🥜|1 spoon|95|4|3
+Cheese slice|🧀|1 slice|60|3|1
+Paneer|⬜|100 g|290|18|4
+Tofu|⬜|100 g|90|10|2
+Soya chunks|🍲|1 bowl cooked|170|26|16
+Sprouts|🌱|1 bowl|100|8|16
+Boiled potato|🥔|1 potato|110|3|25
+Sweet corn|🌽|1 bowl|130|5|27
+Soup|🥣|1 bowl|90|3|15
+French fries|🍟|1 medium|340|4|44
+Nachos|🌮|1 plate|430|8|50
+Chicken nuggets|🍗|6 pieces|290|15|18
+Fried chicken|🍗|2 pieces|480|34|18
+Omelette|🍳|2 eggs|190|13|2
+Fried egg|🍳|1 egg|90|6|1
+Scrambled eggs|🍳|2 eggs|200|13|2
+Garlic bread|🥖|2 pieces|200|5|25
+Veg puff|🥐|1 puff|280|5|28
+Egg puff|🥐|1 puff|310|9|27
+Croissant|🥐|1 piece|270|5|31
+Pakora|🧆|5 pieces|250|6|24
+Bhajiya|🧆|5 pieces|250|6|24
+Batata vada|🧆|1 vada|160|3|18
+Cutlet|🧆|1 piece|140|3|17
+Kachori|🥮|1 kachori|230|4|24
+Chaat|🥙|1 plate|320|8|45
+Aloo chaat|🥔|1 plate|300|4|40
+Papdi chaat|🥙|1 plate|340|9|44
+Chana chaat|🥗|1 plate|240|10|36
+Misal pav|🍛|1 plate|450|16|58
+Thali|🍱|1 thali|800|24|115
+Pizza slice|🍕|1 slice|280|12|33
+Instant noodles|🍜|1 packet|330|7|45
+Curd rice|🍚|1 bowl|300|8|48
+Litti chokha|🧆|2 litti|430|13|65
+Dal baati churma|🧆|1 plate|720|18|90
+Pav|🍞|2 pavs|160|5|30
+Milk|🥛|1 glass|150|8|12
+Oats|🥣|1 bowl|190|7|32
+Upma|🍲|1 bowl|250|6|40
+Uttapam|🥞|1 uttapam|220|6|36
+Appam|🥞|2 appams|240|4|46
+Idiyappam|🍜|3 pieces|230|4|50
+Pesarattu dosa|🥞|1 piece|180|9|26
+Medu vada|🍩|2 vadas|270|8|28
+Biryani|🍚|1 plate|520|16|72
+Veg biryani|🍚|1 plate|460|10|72
+Egg biryani|🍚|1 plate|540|20|70
+Pulao|🍚|1 plate|360|8|60
+Momos|🥟|6 pieces|280|9|42
+Pasta|🍝|1 plate|430|13|64
+Sandwich|🥪|1 sandwich|280|9|38
+Toast|🍞|2 slices|160|5|28
+Cheese toast|🍞|2 slices|290|12|30
+Wrap|🌯|1 wrap|400|14|50
+Kathi roll|🌯|1 roll|420|15|48
+Aloo gobi|🥔|1 bowl|170|4|22
+Lauki sabzi|🥒|1 bowl|110|3|12
+Karela sabzi|🥒|1 bowl|130|3|13
+Methi sabzi|🌿|1 bowl|140|4|13
+Palak sabzi|🥬|1 bowl|130|5|11
+Cabbage sabzi|🥬|1 bowl|120|3|14
+Baingan bharta|🍆|1 bowl|150|3|15
+Dum aloo|🥔|1 bowl|260|4|32
+Malai kofta|🧆|1 bowl|400|10|28
+Paneer butter masala|🍛|1 bowl|390|15|14
+Palak paneer|🥬|1 bowl|300|15|11
+Matar paneer|🍛|1 bowl|310|15|18
+Dal makhani|🍲|1 bowl|300|12|30
+Dal tadka|🍲|1 bowl|200|10|26
+Sarson saag|🥬|1 bowl|190|6|15
+Butter chicken|🍗|1 bowl|430|28|13
+Keema|🍖|1 bowl|340|25|8
+Prawn curry|🍤|1 bowl|260|22|9
+Fried fish|🐟|1 piece|230|20|9
+Kebab|🍢|2 pieces|240|18|6
+Almonds|🥜|10 almonds|70|3|3
+Pistachios|🥜|15 pieces|60|2|3
+Raisins|🍇|1 handful|85|1|22
+Mixed nuts|🥜|1 handful|170|5|7
+Puffed rice|🍚|1 bowl|60|1|13
+Pitha|🥟|2 pieces|220|3|40
+Shrikhand|🍮|1 bowl|260|7|38
+Basundi|🍮|1 bowl|280|8|34
+Malpua|🥞|1 piece|210|3|30
+Ghevar|🍮|1 piece|360|5|44
+Peda|🍬|1 piece|90|2|13
+Soan papdi|🍬|1 piece|120|1|16
+Jalebi pieces|🥨|2 pieces|200|2|36
+Falooda|🍨|1 glass|330|8|52
+Mango drink|🧃|1 small pack|100|0|25
+Kombucha|🥤|1 glass|35|0|8
+Thandai|🥛|1 glass|260|8|30
+Chicken burger|🍔|1 burger|480|24|46
+Veg cutlet burger|🍔|1 burger|380|10|52
+Honey|🍯|1 spoon|60|0|17
+Jam|🍓|1 spoon|50|0|13
+Mayonnaise|🥣|1 spoon|95|0|0
+Ketchup|🍅|1 spoon|17|0|4`.split('\n').map((l,i)=>{const [n,e,u,k,p,c]=l.split('|'),K=+k;return {key:'x'+i,n,e,u,kcal:K,p:+p,c:+c,f:Math.max(0,r0((K-4*p-4*c)/9))}});
+// ---- matching a typed name to a dish, whatever the spelling: bhelpuri, bhel poori, belpuri ----
+const fkey=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,' ').replace(/ey\b/g,'e').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo|ou/g,'u').replace(/y/g,'i').replace(/w/g,'v').replace(/z/g,'j').replace(/ck/g,'k').replace(/([bdgkptjs])h/g,'$1').replace(/chh/g,'ch').replace(/([a-z])\1+/g,'$1').replace(/\s+/g,' ').trim();
+const within=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return false;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]<=m};
+const slack=n=>n>=9?2:n>=4?1:0,sameW=(q,w)=>q===w||(q.length>=3&&w.startsWith(q))||(q[0]===w[0]&&within(q,w,slack(Math.min(q.length,w.length))));
+const FKEY={},keyOf=n=>FKEY[n]||(FKEY[n]=(k=>({k,j:k.replace(/ /g,''),w:k.split(' ').filter(x=>!['vit','and','at','home','in','on'].includes(x))}))(fkey(n)));
+const AKA={};`Pani puri:golgappa,gol gappa,puchka,phuchka,gupchup,pani puri
+Curd:dahi,yogurt,yoghurt
+Masala chai:chai,tea,milk tea,doodh chai
+Roti:chapati,chapatti,phulka,fulka
+Rice:chawal,plain rice,steamed rice,bhaat
+Dal:daal,yellow dal,varan
+Banana:kela
+Milk:doodh
+Apple:seb
+Chaas:buttermilk,mattha
+Chole:chana masala,chickpea curry,chhole
+Bhindi sabzi:bhindi,okra
+Boiled egg:egg,anda,eggs
+Soft drink:coke,pepsi,sprite,thums up,soda,cold drink
+Cola:coke,pepsi,sprite,thums up,soda,cold drink,soft drink
+Lemonade:nimbu pani,shikanji,lime soda
+Potato chips:lays,chips,wafers
+French fries:fries,finger chips
+Kaju katli:kaju barfi,kaju katri
+Ladoo:laddu,besan ladoo,motichoor ladoo,boondi ladoo
+Maggi noodles:maggi,maggie
+Pakora:bhajji,bhajia,pakoda,pakode
+Makhana:fox nuts
+Barfi:burfi,mithai
+Halwa:sheera,suji halwa
+Kheer:payasam
+Chicken curry:chicken gravy,chicken masala
+Whisky:rum,vodka,whiskey,gin
+Ice cream:icecream,softy
+Mixed nuts:dry fruits,dryfruits
+Almonds:badam
+Cashews:kaju
+Pistachios:pista
+Raisins:kishmish
+Walnuts:akhrot
+Pickle:achar,achaar
+Rasgulla:rasogolla,roshogolla
+Khichdi:khichadi,khichri,khichuri
+Poha:pohe,aval,avalakki
+Plain dosa:dosai
+Puffed rice:murmura,mudi,kurmura,pori
+Mango drink:frooti,maaza,slice,mango frooti
+Biscuits:parle g,marie,good day,glucose biscuit
+Fried fish:surmai fry,pomfret fry,fish fry
+Chicken burger:zinger
+Dahi bhalla:dahi vada,dahi wada
+Papaya:papita
+Watermelon:tarbooz
+Grapes:angoor
+Orange:santra
+Pomegranate:anar
+Guava:amrood
+Jaggery:gud,gur
+Boiled chana:chana,chickpeas,boiled chickpeas
+Dates:khajur
+Medu vada:vada
+Lauki sabzi:lauki,ghiya,dudhi
+Baingan bharta:baingan
+Veg chow mein:chowmein,chow mein,noodles
+Protein shake:whey,protein powder
+Sarson saag:sarson ka saag,saag
+Palak sabzi:palak
+Karela sabzi:karela
+Methi sabzi:methi`.split('\n').forEach(l=>{const [n,a]=l.split(':');a.split(',').forEach(x=>(AKA[fkey(x).replace(/ /g,'')]||(AKA[fkey(x).replace(/ /g,'')]=[])).push(n))});
+function fscore(q,n){const Q=keyOf(q),N=keyOf(n);if(!Q.j||Q.j.length<2)return 0;const ex=N.w.length*.6;
+ if((AKA[Q.j]||[]).includes(n))return 99;if(Q.j===N.j)return 100;if(N.j.startsWith(Q.j))return 82-ex;
+ if(Q.w.length&&Q.w.every(w=>N.w.some(x=>x===w||(w.length>=3&&x.startsWith(w)))))return 74-ex;
+ for(let i=0;i<N.w.length;i++)for(let z=1;z<=3&&i+z<=N.w.length;z++){const g=N.w.slice(i,i+z).join('');if(g===Q.j)return 72-ex;if(Q.j.length>=5&&g[0]===Q.j[0]&&within(Q.j,g,slack(Q.j.length)))return (z===N.w.length?66:58)-ex}
+ if(Q.w.length&&Q.w.every(w=>N.w.some(x=>sameW(w,x))))return 56-ex;
+ if(N.j.length>=4&&Q.w.length>1&&N.w.every(x=>Q.w.some(w=>w===x)))return 44+N.w.length;
+ return 0}
+const LOGGABLE=(()=>{const seen=new Set(),l=[...FOODS,...D.map(d=>({key:d.id,n:d.n,e:d.e,u:'1 serving',kcal:d.kcal,p:d.p,c:d.c,f:d.f,dish:d.id})),...MOREFOODS];return l.filter(x=>{const k=keyOf(x.n).j;return !seen.has(k)&&seen.add(k)})})();
+// foods the person typed in themselves before are remembered too
+const ownFoods=()=>{const o={};[...S.meals].sort((a,b)=>b.at-a.at).forEach(m=>{if(m.dish||m.ex||o[m.n]||LOGGABLE.some(x=>x.n===m.n))return;const r=m.por||1;o[m.n]={key:'own:'+m.n,n:m.n,e:m.e||'🍽️',u:'1 serving',kcal:r0(m.kcal/r),p:r0(m.p/r),c:r0(m.c/r),f:r0(m.f/r)}});return Object.values(o)};
+const findFood=k=>k.startsWith('own:')?ownFoods().find(x=>x.key===k):LOGGABLE.find(x=>x.key===k);
+const matchFoods=q=>[...ownFoods(),...LOGGABLE].map(x=>{const s=fscore(q,x.n);return {x,s:s&&x.dish&&s<99&&!check(DM[x.dish])?Math.max(1,s-12):s}}).filter(y=>y.s>0).sort((a,b)=>b.s-a.s||a.x.n.length-b.x.n.length);
+// "2 roti, dal and bhelpuri" becomes three things with amounts
+const NUMW={half:.5,a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6};
+// "2 pieces" counts pieces, so typing 3 means three pieces, not three portions
+const pcs=x=>{const m=/^(\d+) (?!ml|g\b|spoon)/.exec(x.u);return m?+m[1]:1};
+const amount=(x,por)=>pcs(x)>1?`${esc(x.n)} (${+(por*pcs(x)).toFixed(1)} ${esc(x.u.replace(/^\d+ /,''))})`:(por!==1?+por.toFixed(2)+' × ':'')+esc(x.n);
+function readEaten(t){const one=s=>{s=s.trim().replace(/^(i )?(just )?(ate|had|log|add)\s+/i,'');let n=0,plate=false;const m=/^(\d+(?:\.\d+)?|half|an?|one|two|three|four|five|six)\s*(?:x\s*)?(?=[a-z])/i.exec(s);if(m&&(/^\d/.test(m[1])||/\s$/.test(m[0]))){n=NUMW[m[1].toLowerCase()]||+m[1];s=s.slice(m[0].length)}
+  s=s.replace(/^(small |big |large |full )?(plates?|bowls?|cups?|glass(es)?|pieces?|pcs?|servings?|slices?|katori)\s+(of\s+)?/i,w=>{plate=!/piece|pc|slice/i.test(w);return ''}).trim();const l=s?matchFoods(s):[],por=!n?1:l[0]&&!plate&&n>=1?n/pcs(l[0].x):n;return {q:s,por:Math.max(.1,Math.min(12,por)),l}};
+ const all=one(t),SEP=/[,+&\n]|\b(?:and|with|aur)\b/i;if(!SEP.test(t))return [all];
+ const parts=t.split(SEP).filter(s=>s.trim()).map(one);
+ // one dish whose own name has "with" or "and" stays whole
+ return all.l[0]&&((all.l[0].s>=95&&!(/^\D{0,12}\d/.test(t)&&parts.every(p=>p.l[0]&&p.l[0].s>=95)))||(all.l[0].s>=70&&!parts.every(p=>p.l[0]&&p.l[0].s>=95)))?[all]:parts}
 const CHIPS=[['healthy','Healthy'],['quick','15 min'],['light','Light'],['spicy','Spicy'],['comfort','Comfort'],['fresh','Refreshing'],['indulgent','Treat'],['pre','Pre-workout'],['post','Post-workout']];
 const WHEN={auto:'Right now',b:'Breakfast',l:'Lunch',s:'Snack',d:'Dinner',late:'Late night'};
 const SLOTN={b:'Breakfast',l:'Lunch',s:'Snack',d:'Dinner',late:'Late night'};
@@ -1400,7 +1696,7 @@ function renderLog(){const tt=todayTot(),tg=targets();
  $('#wtn').textContent=(+S.prof.wt||65)+' kg';$('#kcalNow').textContent=tt.kcal.toLocaleString();$('#kcalOf').textContent=`of about ${tg.kcal.toLocaleString()} kcal today · ${Math.max(0,tg.kcal-tt.kcal).toLocaleString()} left`;
  $('#macros').innerHTML=[['Calories','kcal',tt.kcal,tg.kcal,''],['Protein','p',tt.p,tg.p,' g'],['Carbs','c',tt.c,tg.c,' g'],['Fat','f',tt.f,tg.f,' g']].map(([l,,v,t,u])=>`<div class="mrow${v>t*1.1?' over':''}"><span class="lbl">${l}</span><span class="trk"><i style="width:${Math.min(100,t?v/t*100:0)}%"></i></span><span class="val"><b>${v}</b> / ${t}${u}</span></div>`).join('');
  const ms=[...tt.ms].sort((a,b)=>a.at-b.at);
- $('#tlist').innerHTML=ms.length?ms.map(m=>`<li><span class="em">${m.e||'🍽️'}</span><span class="nm">${esc(m.n)}${m.por!==1?` <span class="note">×${m.por}</span>`:''}<br><span class="note">${new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${m.kcal} kcal · ${m.c} g carbs · ${m.p} g protein</span></span><button type="button" class="x" data-a="mdel" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.n)}">×</button></li>`).join(''):'<li>Nothing logged yet today. Open a dish and tap "I ate this", or add what you ate.</li>';
+ $('#tlist').innerHTML=ms.length?ms.map(m=>`<li><span class="em">${m.e||'🍽️'}</span><span class="nm">${eatenName(m)}<br><span class="note">${new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${m.kcal} kcal · ${m.c} g carbs · ${m.p} g protein</span></span><button type="button" class="x" data-a="mdel" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.n)}">×</button></li>`).join(''):'<li>Nothing logged yet today. Open a dish and tap "I ate this", or add what you ate.</li>';
  renderFoods();
  const days=[...Array(7)].map((_,i)=>{const a=dayStart(i-6),b=a+DAY,m=S.meals.filter(x=>x.at>=a&&x.at<b);return {l:new Date(a).toLocaleDateString([], {weekday:'short'}),k:m.reduce((s,x)=>s+x.kcal,0),p:m.reduce((s,x)=>s+x.p,0),c:m.reduce((s,x)=>s+x.c,0)}});
  const mx=Math.max(tg.kcal,...days.map(d=>d.k));
@@ -1408,9 +1704,22 @@ function renderLog(){const tt=todayTot(),tg=targets();
  const on=days.filter(d=>d.k>0);$('#wavg').textContent=on.length?`On days you logged: about ${r0(avg(on.map(d=>d.k))).toLocaleString()} kcal, ${r0(avg(on.map(d=>d.c)))} g carbs and ${r0(avg(on.map(d=>d.p)))} g protein a day. Only counts what you logged.`:'';
  const liked=Object.entries(S.aff).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
  $('#learn').innerHTML=liked.map(([k])=>`<li><span class="em">${DM[k]?DM[k].e:''}</span><span class="nm">${esc(DM[k]?DM[k].n:k)}</span><span class="note">You like this, so it shows up more</span></li>`).join('')+S.never.filter(k=>DM[k]).map(k=>`<li><span class="em">${DM[k].e}</span><span class="nm">${esc(DM[k].n)}</span><button type="button" class="ghost" data-a="allow" data-id="${k}">Allow again</button></li>`).join('')||'<li>Nothing yet. It learns from "I ate this" and "Not today".</li>'}
-function renderFoods(){const q=($('#fq').value||'').trim().toLowerCase();
- const list=q?LOGGABLE.filter(x=>x.n.toLowerCase().includes(q)).slice(0,18):FOODS.slice(0,12);
- $('#fgrid').innerHTML=list.length?list.map(x=>`<button type="button" class="tile" data-a="food" data-k="${x.key}"><span class="em">${x.e}</span><span class="nm">${esc(x.n)}</span><span class="d">${x.kcal} kcal<br>${x.c} g carbs</span></button>`).join(''):'<p class="note">No match. Add it below with your own estimate.</p>'}
+let eaten=[];
+const eatenName=m=>{const x=m.dish?null:LOGGABLE.find(y=>y.n===m.n);return x&&pcs(x)>1?amount(x,m.por):esc(m.n)+(m.por!==1?` <span class="note">×${+(+m.por).toFixed(2)}</span>`:'')};
+const foodTile=x=>`<button type="button" class="tile" data-a="food" data-k="${esc(x.key)}"><span class="em" aria-hidden="true">${x.dish&&DM[x.dish]?dpic(DM[x.dish]):x.e}</span><span class="nm">${esc(x.n)}</span><span class="d">${x.kcal} kcal · ${esc(x.u)}</span></button>`;
+function recentFoods(){const seen=new Set(),l=[];[...S.meals].filter(m=>!m.ex).sort((a,b)=>b.at-a.at).forEach(m=>{if(seen.has(m.n))return;seen.add(m.n);const x=LOGGABLE.find(y=>y.n===m.n)||ownFoods().find(y=>y.n===m.n);if(x)l.push(x)});return l.slice(0,6)}
+function renderFoods(){const q=($('#fq').value||'').trim(),box=$('#fadd');eaten=[];
+ if(!q){box.innerHTML='';const r=recentFoods();$('#fgrid').innerHTML=[...r,...FOODS.filter(x=>!r.includes(x))].slice(0,12).map(foodTile).join('');return}
+ const got=readEaten(q),known=got.filter(g=>g.l.length),miss=got.filter(g=>!g.l.length&&g.q.length>1);
+ if(got.length>1||(known[0]&&known[0].por!==1))eaten=known.map(g=>({it:g.l[0].x,por:g.por}));
+ box.innerHTML=(eaten.length?`<button type="button" data-a="eat-all" class="wide">Add ${eaten.map(e=>amount(e.it,e.por)).join(', ')}<br><small>${eaten.reduce((s,e)=>s+r0(e.it.kcal*e.por),0).toLocaleString()} kcal in all</small></button>`:'')
+  +miss.map(g=>`<button type="button" class="ghost wide" data-a="eat-new" data-n="${esc(g.q)}">Add "${esc(g.q)}"<br><small>Not in our list, so you pick the size</small></button>`).join('');
+ $('#fgrid').innerHTML=(got.length>1?known.flatMap(g=>g.l.slice(0,3)):known.flatMap(g=>g.l.slice(0,18))).map(y=>foodTile(y.x)).join('')+(got.length===1&&known.length&&known[0].l[0].s<99?`<button type="button" class="tile" data-a="eat-new" data-n="${esc(got[0].q)}"><span class="em" aria-hidden="true">➕</span><span class="nm">Something else</span><span class="d">Add "${esc(got[0].q)}"</span></button>`:'')}
+function logMany(l){const ms=l.map(e=>mealOf(e.it,Date.now(),e.por));ms.forEach(putMeal);$('#fq').value='';render();toast(`Added ${l.map(e=>e.it.n).join(', ')} (${ms.reduce((s,m)=>s+m.kcal,0)} kcal).`,()=>{ms.forEach(m=>dropMeal(m.id));render()})}
+// a food we don't know: pick a size instead of typing calories
+const SIZES=[[150,'Small snack'],[350,'Medium plate'],[550,'Full meal'],[800,'Heavy meal']];
+const newFood=(n,k)=>({n:n.charAt(0).toUpperCase()+n.slice(1),e:'🍽️',u:'1 serving',kcal:k,p:r0(k*.12/4),c:r0(k*.55/4),f:r0(k*.33/9)});
+function openNew(n){$('#sheet').innerHTML=`<h2 id="dt">${esc(n)}</h2><p class="note">We don't have this one, so choose the closest size. It will be in your list next time.</p><div class="opts" style="margin-top:14px">${SIZES.map(([k,l])=>`<button type="button" data-a="eat-size" data-n="${esc(n)}" data-v="${k}">${l}<br><small>about ${k} kcal</small></button>`).join('')}</div>`;$('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
 function renderPantry(){const P=[...S.pantry].sort((a,b)=>dl(a)-dl(b));
  $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'};return `<div class="tile${n<=2?' soon':''}"><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${esc(it.id)}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
  renderPGrid()}
@@ -1587,7 +1896,7 @@ function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|
  $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bmx').addEventListener('change',e=>{bw.mx=+e.target.value;drawBrowse()});$('#bso').addEventListener('change',e=>{bw.so=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
 // for sorting: soaking counts as time, and dishes to order come last
 const mins=d=>d.t==='cook'?d.min+(d.wait||0)*60:9999;
-function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
+function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||fscore(q,d.n)>=50||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
  $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}${bw.ings.length?` with ${bw.ings.map(i=>ING[i].n.toLowerCase()).join(every.length?' and ':' or ')}`:''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
  $('#bl').innerHTML=l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
 // Swiggy's iPhone app opens swiggy.com links only for some pages; its search page is not one of them, so there we open the app's home and copy the dish name.
@@ -1737,7 +2046,7 @@ const NEWPIC={'🫓':['round:#e2bd82','🥞'],'🫑':['round:#4a9a3a','🥗'],'�
 function oldPics(ok=picOk){if(!ok('🍎'))return 0;const no=Object.keys(NEWPIC).filter(k=>!ok(k)),fix=o=>{if(no.includes(o.e))o.e=NEWPIC[o.e][1]};if(!no.length)return 0;
  Object.values(ING).forEach(g=>{if(no.includes(g.e))g.e=NEWPIC[g.e][0]});D.forEach(fix);LOGGABLE.forEach(fix);S.meals.forEach(fix);return no.length}
 function start(){S=load();oldPics();watchSheet();
- $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;if(answer(v)){$('#q').value='';return}if(findDishes(v).length){$('#q').value='';openBrowse(v);return}const got=parse(v);$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
+ $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;if(answer(v)){$('#q').value='';return}if(/^(i )?(just )?(ate|log)\s+\S/i.test(v)||(/^(i )?(just )?had\s+\S/i.test(v)&&!/gym|work ?out|\brun\b|yoga|walk|exercis|\bday\b/i.test(v)&&readEaten(v).some(e=>e.l[0]&&e.l[0].s>=55))){$('#q').value='';location.hash='#log';show();$('#fq').value=v.replace(/^(i )?(just )?(ate|had|log)\s+/i,'');renderFoods();return}if(findDishes(v).length){$('#q').value='';openBrowse(v);return}const got=parse(v);if(!got.length&&v.length>3){const m=matchFoods(v).find(y=>y.x.dish&&check(DM[y.x.dish]));if(m&&m.s>=50){$('#q').value='';openBrowse(v);return}}$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
 $('#padd').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#ptext').value);if(!r.length){toast('Type what you have, separated by commas.');return}
  r.forEach(x=>x.id?addP([x.id]):addCustom(x.n));commit('pantry');toast('Added '+r.map(x=>x.id?ING[x.id].n.toLowerCase():x.n).join(', ')+'.');$('#ptext').value='';skip.clear();render()});
 $('#ptext').addEventListener('input',renderPGrid);
@@ -1749,6 +2058,7 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
  $('#cform').addEventListener('submit',e=>{e.preventDefault();const n=$('#cn').value.trim(),k=+$('#ck').value||0,p=+$('#cp').value||0;if(!n||!k){toast('Add a name and an estimate of calories.');return}
   const cv=$('#cc').value,c=cv!==''?Math.max(0,+cv):Math.max(0,r0((k*.7-p*4)/4)),f=Math.max(0,r0((k-p*4-c*4)/9));logMeal({n,e:'🍽️',kcal:k,p,c,f},1,'now');$('#cn').value=$('#cc').value=$('#ck').value=$('#cp').value=''});
  $('#fq').addEventListener('input',renderFoods);
+ $('#fq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('#fadd button')||$('#fgrid button');if($('#fq').value.trim()&&b){e.preventDefault();b.click()}});
  document.addEventListener('change',e=>{const t=e.target,C=S.ctx;
   const m={'c-when':v=>C.when=v,'c-act':v=>C.act=v,'c-min':v=>C.actMin=+v,'c-ago':v=>C.ago=+v,'c-hun':v=>C.hunger=v,'c-mood':v=>C.mood=v,'c-cui':v=>C.cui=v,'c-nv':v=>{C.nv=v;C.nvAt=Date.now()}};
   if(['pf-city','d-city','pl-city'].includes(t.id)){S.prof.city=t.value;commit('profile');if(t.id==='pl-city')openPlaces(plq);else if(t.id==='d-city'){const y=$('#sheet').scrollTop;openDetail($('#ov').cur);const f=$('#sheet .fold');if(f)f.open=true;$('#sheet').scrollTop=y}renderProfile();return}
@@ -1798,8 +2108,11 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(a==='su-skip'){S.setup=true;setupOn=false;saveLocal();$('#ov').hidden=true}
   else if(a==='su-next'){if(su.i===4)setupDone();else{su.i++;drawSetup();$('#sheet').scrollTop=0}}
   else if(a==='prm'){const prev=S.pantry.map(p=>({...p})),id=b.dataset.id;S.pantry=S.pantry.filter(p=>p.id!==id);commit('pantry');render();toast(`Removed ${nm(id)}.`,()=>{S.pantry=prev;commit('pantry');render()})}
-  else if(a==='food'){const it=LOGGABLE.find(f=>f.key===b.dataset.k);if(it)openFood(it)}
-  else if(a==='food-add'){const {it,por,when}=pending;$('#ov').hidden=true;logMeal(it,por,when)}
+  else if(a==='food'){const it=findFood(b.dataset.k);if(it)openFood(it)}
+  else if(a==='eat-all')logMany(eaten);
+  else if(a==='eat-new')openNew(b.dataset.n);
+  else if(a==='eat-size'){$('#ov').hidden=true;$('#fq').value='';logMeal(newFood(b.dataset.n,+b.dataset.v),1,'now')}
+  else if(a==='food-add'){const {it,por,when}=pending;$('#ov').hidden=true;$('#fq').value='';logMeal(it,por,when)}
   else if(a==='mdel'){const m=S.meals.find(y=>y.id===b.dataset.id);if(!m)return;dropMeal(m.id);render();toast(`Removed ${m.n}.`,()=>{putMeal(m);render()})}
   else if(a==='set'){const k=b.dataset.k,v=b.dataset.v;
    if(k==='por'||k==='when'){pending[k]=k==='por'?+v:v;drawFood();return}
