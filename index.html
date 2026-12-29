@@ -194,6 +194,8 @@ html.lock{overflow:hidden}
 .meals button,.dish{min-height:44px}.sum[hidden]{display:none}
 button.dish{width:100%;gap:12px;color:var(--ink);text-align:left;font-weight:400;padding:10px 14px 10px 10px;border-radius:18px}
 .dish .tx{flex:1}.dish .em{width:46px;height:46px;font-size:26px}.dish .nm{font-size:16px}.dish .st{flex:none;max-width:104px;text-align:right;font-size:13px;line-height:1.3}.dish .st.no{color:var(--muted)}
+.gh{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 8px}.gh h2{margin:0;font-size:22px}.grp+.grp{margin-top:34px}.gm{margin-top:14px;width:100%}.bgh{margin:22px 0 6px;font-size:18px}
+img.ph{width:1.36em;height:1.17em;object-fit:cover;border-radius:.24em;vertical-align:middle;background:var(--card2);opacity:0;transition:opacity .2s}img.ph.on{opacity:1}.dish .em{overflow:hidden}.dish .em .ph{width:100%;height:100%;border-radius:inherit;display:block}.sheet .head .pic{overflow:hidden}.sheet .head .pic .ph{width:100%;height:100%;border-radius:0;display:block}.drow .em .ph{width:60px;height:52px;border-radius:12px}.ppic .ph{width:76px;height:66px;border-radius:14px;display:block}.phc{margin:8px 0 0;font-size:13px}@media(prefers-reduced-motion:reduce){img.ph{transition:none}}
 .fold{border-top:1px solid var(--line);margin-top:18px}.fold summary{padding:14px 0;font-weight:600;color:var(--lav);cursor:pointer;min-height:48px}.fold h3{margin-top:6px}
 @media(max-width:640px){.meals button{min-height:44px;padding:0;font-size:13.5px}.dishes{gap:8px}.hero{gap:12px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -208,7 +210,7 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
 .hero h1{font-size:clamp(26px,5vw,40px)}
 @media(max-width:640px){.hero h1{font-size:min(27px,7.2vw)}.lh{margin-bottom:0}#panel .chips{flex-wrap:wrap;margin:0;padding:0}.dishes{gap:20px 12px;margin-top:14px}}
 .dish .em .ico{width:1.25em;height:1.25em}.top nav{margin-left:auto}
-.dishw{position:relative}.dishw .dish{width:100%}.dishw .heart{position:absolute;top:4px;right:4px}.dish .need{color:var(--lav)}
+.dishw{position:relative}.dishw .dish{width:100%}.dishw .heart{position:absolute;top:6px;right:6px;background:rgba(11,9,18,.62)}.dish .need{color:var(--lav)}
 .meals{max-width:none;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}.meals button{border-radius:0;font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px}.meals button[aria-pressed=true]{background:none;color:var(--lav2);border-bottom-color:var(--lav)}
 .chip.more{color:var(--lav);border-color:var(--lav)}
 @media(max-width:640px){.meals button{font-size:14.5px}.dishes{margin-top:12px}}
@@ -235,8 +237,8 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
   <div class="band" style="padding-top:12px"><div class="wrap">
    <div id="banner"></div>
    <div class="lh"><div class="way" id="way" role="group" aria-label="Cook or order"></div><button type="button" class="ghost" data-a="more">Shuffle</button></div>
-   <div class="dishes" id="cards"></div>
-   <p class="acts" style="margin-top:16px"><button type="button" class="ghost" id="moreb" data-a="moreideas">Show 10 more</button><button type="button" class="ghost" data-a="browse">See all dishes</button><button type="button" class="ghost" data-a="places">Places near me</button></p>
+   <div id="cards"></div>
+   <p class="acts" style="margin-top:16px"><button type="button" class="ghost" data-a="browse">See all dishes</button><button type="button" class="ghost" data-a="places">Places near me</button></p>
   </div></div>
  </section>
 
@@ -297,7 +299,7 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
  </div></section>
 </main>
 
-<footer class="band"><div class="wrap note">Your food log, profile and pantry are saved on this device. Nutrition numbers are rough estimates (about ±20%), not medical advice. Ordering opens a search on the delivery app; no live prices, ratings or delivery times are shown. Famous places come from food guides, so check timings before you go.</div></footer>
+<footer class="band"><div class="wrap note">Your food log, profile and pantry are saved on this device. Nutrition numbers are rough estimates (about ±20%), not medical advice. Ordering opens a search on the delivery app; no live prices, ratings or delivery times are shown. Famous places come from food guides, so check timings before you go. Food photos show the kind of dish and may differ from yours. <button type="button" class="link" data-a="credits">Photo credits</button></div></footer>
 
 <div class="overlay" id="ov" hidden><div class="ovbar"><button type="button" id="ovx" data-a="close" aria-label="Close">×</button></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" id="sheet"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
@@ -584,7 +586,580 @@ return x=>{const k=(x.key||x.id||'')+'|'+x.n;if(k in memo)return memo[k];const f
  let b='';if(side&&!/^(stuffed|appam|millet|bajra rotla|pithla|leftover|brown|phulka)/.test(full)){const base=cut[1];if(/omelet|bhurji/.test(base)&&!/paneer|soya/.test(base))b=eggs(full,q);else if(/manchurian/.test(base))b=meal(full,q,base+(/veg|gobi/.test(base)?' kofta':''),side);else b=meal(full,q,base,side)}
  else{const r=TILE.find(t=>t[0].test(full));if(r&&!r[1])return memo[k]=x.e;b=r?r[1](full,q):/rice$/.test(full)?riceD(full,q):curry(full,q,50,43,39)}
  return memo[k]=`<svg class="ico fp" viewBox="0 0 100 86" aria-hidden="true">${b}</svg>`}})();
-const dpic=d=>art(d);
+// ---- real photos ---- name -> photo; photo -> [file, pack, start, length, author, licence, page on Wikimedia Commons]
+/*PHOTOS*/const PHN={"Curd rice":0,"Besan chilla":1,"Chicken rice bowl":2,"Rajma chawal":3,"Chana salad":4,"Palak paneer with roti":5,"Veg upma":6,"Egg bhurji with roti":7,"Aloo paratha with curd":8,"Masala noodles with veg":9,"Fish curry and rice":10,"Dal tadka with roti":11,"Paneer tikka rice bowl":12,"Chicken biryani":13,"Grilled chicken salad":14,"Masala dosa":15,"Idli sambar":16,"Chole bhature":17,"Hakka noodles with chilli paneer":18,"Paneer tikka with mint curd":19,"Matar paneer with roti":20,"Grilled paneer salad":21,"Lemon rice":22,"Sambar rice":23,"Dal palak with rice":24,"Veg dalia":25,"Avocado toast":26,"Veg sandwich":27,"Masala corn":28,"Tomato pasta":29,"Masala chaas":30,"Leftover veg fried rice":31,"Vermicelli upma":32,"Tomato soup and toast":33,"Sweet potato chaat":34,"Date and nut bites":35,"Egg curry with rice":36,"Masala boiled eggs":37,"Chicken wrap":38,"Mutton curry with rice":39,"Bhindi masala with roti":40,"Masala gobhi with roti":41,"Cabbage sabzi with roti":42,"Baingan masala with roti":43,"Crispy karela with roti":44,"Jeera aloo with roti":45,"Pav bhaji":46,"Margherita pizza":47,"Dal makhani with naan":48,"Veg momos":49,"Ven pongal":50,"Fresh fruit bowl":51,"Yogurt and fruit parfait":52,"Gulab jamun":53,"Butter chicken with naan":54,"Grilled fish with veg":55,"Chia pudding":56,"Grilled chicken and broccoli":57,"Chicken veg soup":58,"Millet veg bowl":59,"Lentil soup":60,"Sarson saag with makki roti":61,"Dosa with coconut chutney":62,"Drumstick sambar with rice":63,"Khaman dhokla":64,"Misal pav":65,"Pithla bhakri":66,"Ghugni":67,"Jhal muri":68,"Pork with bamboo shoot and rice":69,"Appam with veg stew":70,"Gujarati thali":71,"Kosha mangsho with rice":72,"Veg thukpa":73,"Butter chicken with roti":74,"Kadai chicken with roti":75,"Methi chicken with roti":76,"Chicken tikka masala with naan":77,"Chicken korma with roti":78,"Mutton rogan josh with rice":79,"Keema matar with roti":80,"Laal maas with roti":81,"Mutton biryani":82,"Chicken biryani at home":83,"Chicken pulao":84,"Mutton seekh kebab":85,"Chicken tikka":86,"Chicken malai tikka":87,"Egg paratha":88,"Paneer butter masala with roti":89,"Kadai paneer with roti":90,"Shahi paneer with roti":91,"Malai kofta with roti":92,"Dal makhani with rice":93,"Aloo gobi with roti":94,"Baingan bharta with roti":95,"Kashmiri dum aloo with roti":96,"Navratan korma with rice":97,"Gobi paratha with curd":98,"Paneer paratha with curd":99,"Gajar ka halwa":100,"Chicken 65":101,"Hyderabadi chicken dum biryani":102,"Chicken ghee roast":103,"Kerala beef fry with parotta":104,"Kerala egg roast with appam":105,"Egg dosa":106,"Rava dosa":107,"Medu vada with sambar":108,"Bisi bele bath":109,"Tamarind rice":110,"Pesarattu":111,"Puttu with kadala curry":112,"Undhiyu with roti":113,"Khandvi":114,"Gatte ki sabzi with roti":115,"Fafda jalebi":116,"Kolhapuri chicken with bhakri":117,"Chicken xacuti with pav":118,"Varan bhaat":119,"Thalipeeth with curd":120,"Puran poli":121,"Bhapa ilish with rice":122,"Chingri malai curry with rice":123,"Kolkata chicken biryani":124,"Luchi with aloor dom":125,"Cholar dal with luchi":126,"Shukto with rice":127,"Begun bhaja with dal and rice":128,"Litti chokha":129,"Mishti doi":130,"Steamed chicken momos":131,"Naga smoked pork with rice":132,"Jadoh":133,"Chicken thukpa":134,"Quick egg rice":135,"Chicken sandwich":136,"Pani puri":137,"Sev puri":138,"Bhel puri":139,"Dahi puri":140,"Papdi chaat":141,"Ragda pattice":142,"Samosa":143,"Vada pav":144,"Dabeli":145,"Pav bhaji at home":146,"Bread pakora":147,"Mirchi bajji":148,"Chicken shawarma":149,"Chicken lollipop":150,"Jalebi":151,"Spaghetti aglio e olio":152,"Fettuccine Alfredo":153,"Spaghetti carbonara":154,"Spaghetti bolognese":155,"Pesto pasta":156,"White sauce pasta":157,"Mac and cheese":158,"Chicken risotto":159,"Margherita pizza at home":47,"Chicken pizza":160,"Pepperoni pizza":161,"Minestrone soup":162,"Caprese salad":163,"Gnocchi in tomato sauce":164,"Chicken cacciatore":165,"Chicken parmigiana":166,"Tiramisu":167,"Panna cotta":168,"Chicken fried rice":169,"Kung pao chicken with rice":170,"Veg dumplings":171,"Veg spring rolls":172,"Dan dan noodles":173,"Egg drop soup":174,"Chilli chicken":175,"Gobi Manchurian":176,"Chicken Manchurian with rice":177,"Honey chilli potato":178,"American chop suey":179,"Miso soup with tofu":180,"Teriyaki chicken with rice":181,"Oyakodon":182,"Prawn tempura":183,"Okonomiyaki":184,"Chicken karaage":185,"Iced matcha latte":186,"Kimchi fried rice with egg":187,"Tteokbokki":188,"Korean fried chicken":189,"Japchae":190,"Kimchi stew with pork":191,"Soft tofu stew with rice":192,"Korean corn dog":193,"Spring onion pancake":194,"Dakgalbi":195,"Chicken burger":196,"Veg burger":197,"Roast chicken with potatoes":198,"Chicken Caesar salad":199,"French toast":200,"Aloo matar with roti":201,"Aloo methi with roti":202,"Aloo palak with roti":203,"Paneer lababdar with roti":204,"Achari paneer with roti":205,"Kadai veg with roti":206,"Rajma masala with roti":207,"Dal fry with jeera rice":208,"Punjabi kadhi pakora with rice":209,"Tawa pulao":210,"Jeera rice and boondi raita":211,"Mushroom biryani":212,"Missi roti with curd":213,"Sweet lassi":214,"Moong dal halwa":215,"Rabri":216,"Phirni":217,"Onion dosa":218,"Set dosa with veg sagu":219,"Neer dosa with coconut":220,"Adai":221,"Paneer dosa":222,"Rava idli":223,"Idli upma":224,"Kuzhi paniyaram":225,"Vangi bath":226,"Kesari bath":227,"Mysore pak":228,"Gujarati kadhi with khichdi":229,"Sabudana vada":230,"Zunka with chapati":231,"Bhuna khichuri":232,"Sandesh":233,"Homemade veg momos":49,"Veg cutlets":234,"Green smoothie":235,"Aam panna":236,"Raj kachori":237,"Dahi bhalla":238,"Pasta primavera":239,"Bread pizza":240,"Bread and tomato salad":241,"Hummus and veg plate":242,"Pumpkin soup":243,"Loaded baked potato":244,"Galouti kebab":245,"Ghavan with coconut":246,"Indori poha with sev":247,"Halwa puri with chana":17,"Dal paratha with curd":248,"Matar paratha with curd":249,"Classic rava upma":250,"Vegetable upma":251,"Benne dosa":252,"Instant oats dosa":253,"Idli, vada and sambar plate":254,"Idiyappam with coconut milk":255,"Idiyappam with egg curry":256,"Khichu":257,"Bread upma":258,"Masala omelette with toast":259,"Waffles":260,"Poached egg and avocado toast":261,"Beans on toast":262,"Egg and veg breakfast wrap":263,"Masala chai":264,"Jaljeera":265,"Thandai":266,"Shahi tukda":267,"Malpua":268,"Besan ladoo":269,"Rasmalai":270,"Shrikhand":271,"Panakam":272,"Strawberry milkshake":273,"Hot chocolate":274,"Mint lemonade":275,"Fresh orange juice":276,"Pineapple juice":277,"Chocolate brownie":278,"Chocolate mousse":279,"Apple crumble":280,"Caramel custard":281,"Ice cream sundae":282,"Bubble tea":283,"Fresh lime soda":284,"Sugarcane juice":285,"Cheesecake":286,"Chocolate cake":287,"Paneer & veg rice bowl":288,"Moong dal khichdi":289,"Poha":290,"Kanda poha":291,"Batata poha":292,"Masala omelette toast":293,"Banana peanut smoothie":294,"Mango milkshake":295,"Curd and fruit bowl":296,"Leftover dal and rice":297,"Soya chunk pulao":298,"Moong sprout chaat":299,"Sprouts salad":300,"Dal khichdi with curd":301,"Veg thali":302,"Grilled paneer sandwich":303,"Veg pulao":304,"Chole chawal":305,"Kadhi chawal":306,"Lauki sabzi with roti":307,"Lau with moong dal and rice":308,"Lobia curry with roti":309,"Tofu bhurji wrap":310,"Ragi dosa":311,"Creamy chia oats":312,"Overnight oats":313,"Banana stuffed French toast":314,"Eggless French toast":315,"Sabudana khichdi":316,"Methi thepla with curd":317,"Papaya bowl with lime":318,"Fruit chaat":319,"Frozen paratha with curd":320,"Ajwain paratha with curd":321,"Moong dal chilla":322,"Chicken curry with roti":323,"French beans sabzi with roti":324,"Tori sabzi with roti":325,"Kaddu sabzi with roti":326,"Mushroom masala with roti":327,"Methi sabzi with roti":328,"Gajar sabzi with roti":329,"Tomato uttapam":330,"Pizza-style uttapam":331,"Sprout and veg salad bowl":332,"Podi idli":333,"Rajma rice bowl":334,"Chicken hot and sour soup":335,"Tandoori chicken":336,"Moong dal veg soup":337,"Rajma salad":338,"Chana palak bowl":339,"Masala veg oats":340,"Ragi porridge":341,"Millet roti with dal":342,"Matki usal with bhakri":343,"Aloo posto with rice":344,"Aloo toastie":345,"Dalia moong khichdi":346,"Phulka, dal and sabzi":347,"Brown rice, dal and greens":348,"Chana cucumber raita bowl":349,"Pomegranate curd":350,"Beetroot raita":351,"Spinach omelette":352,"Lemon fish with beans":353,"Kala chana curry with rice":354,"Kuttu cheela with curd":355,"Ragi mudde with greens dal":356,"Kappa with fish curry":357,"Gongura chicken with rice":358,"Lauki handvo":359,"Bajra rotla with gavar sabzi":360,"Bangda rava fry with rice":361,"Fish in mustard gravy with rice":362,"Sattu paratha with curd":363,"Fiddlehead fern stir-fry with rice":364,"Goan fish thali":365,"Amritsari fish":366,"Keema paratha":367,"Egg masala with roti":368,"Paneer do pyaza with roti":369,"Rice kheer":370,"Chettinad chicken with rice":371,"Pepper chicken fry":372,"Tawa fish fry":373,"Kerala prawn roast with rice":374,"Goan fish curry with rice":375,"Tomato rice":376,"Veg kurma with parotta":377,"Semiya payasam":378,"Cold filter coffee":379,"Gujarati dal with rice":380,"Sev tameta with roti":381,"Dal baati churma":382,"Prawn balchao with pav":383,"Prawn koliwada":384,"Bharli vangi with bhakri":385,"Macher jhol with rice":386,"Dimer dalna with rice":387,"Rasgulla":388,"Assamese duck with ash gourd":389,"Chicken khichdi":390,"Lemon pepper chicken":391,"Aloo tikki chaat":392,"Moong dal kachori":393,"Mixed pakora":394,"Chicken kathi roll":395,"Bun omelette":396,"Keema samosa":397,"Chicken fried momos":398,"Kulfi falooda":399,"Mushroom risotto":400,"Cheesy garlic bread":401,"Garlic prawn spaghetti":402,"Cold pasta salad":403,"Veg fried rice":404,"Tandoori aloo":405,"Pork dumplings":406,"Tuna salad":407,"Schezwan chicken noodles":408,"Chicken shoyu ramen":409,"Chicken katsu curry":410,"Gyudon beef bowl":411,"Salmon sushi":412,"Tuna onigiri":413,"Vegetable tempura":414,"Chicken yakisoba":415,"Chicken yakitori":416,"Udon noodle soup":417,"Chicken gyoza":418,"Beef bibimbap":419,"Beef bulgogi with rice":420,"Chicken bulgogi bowl":421,"Fish and chips":422,"Chicken tacos":423,"Chicken pad Thai":424,"Pancakes":425,"Mixed veg sabzi with roti":426,"Paneer biryani":427,"Dahi ke kebab":428,"Vegetable raita bowl":429,"Masala vada":430,"Bean chilli with rice":431,"Vatha kuzhambu with rice":432,"Gutti vankaya with rice":433,"Rajasthani mangodi with roti":434,"Churma ladoo":435,"Kothimbir vadi":436,"Goan veg curry with rice":437,"Bandhakopi with rice":438,"Odia dalma with rice":439,"Oats veg chilla":440,"Paneer bhurji sandwich":441,"Corn bhel":442,"Corn and peanut salad":443,"Soya keema with roti":444,"Watermelon mint cooler":445,"Basket chaat":446,"Spinach ricotta-style pasta":447,"Creamy mushroom pasta":448,"Cold sesame noodles":449,"Chilli mushroom":450,"Rajma tacos":451,"Falafel wrap":452,"Broccoli soup":453,"Mutton berry pulao":454,"Bataka poha":455,"Tikhat sanja":456,"Namkeen dalia upma":457,"Arisi upma":458,"Sweet corn upma":459,"Ragi vermicelli upma":460,"Radhaballabhi with aloor dom":461,"Besan French toast with fruit":462,"Keema omelette with toast":463,"Sausage breakfast sandwich":464,"Poori aloo":465,"Meen kuzhambu with rice":466,"Masala dosa at home":467,"Rasam rice":468,"Paneer 65":469,"Murgir jhol with rice":470,"Cold chicken and cucumber bowl":471,"Matar kulcha":472,"Chicken Alfredo pasta":473,"Namkeen lassi":474,"Lauki halwa":475,"Makhana kheer":476,"Sweet pongal":477,"Coconut ladoo":478,"Dates and almond milkshake":479,"Lemon ginger tea":480,"Strawberry banana smoothie":481,"Fruit cream":482,"Eggless brownie":483,"Dates and nut ladoo":484,"Sol kadhi":485,"Masor tenga with rice":486,"Chicken kothu parotta":487,"Masala leftover roti":488,"Garlic prawns":489,"Boiled egg chaat":490,"Nimbu shikanji":491,"Chicken lasagne":492,"Pink sauce pasta":493,"Penne arrabbiata":494,"Mapo tofu with pork":495,"Sweet and sour chicken with rice":496,"Beef and broccoli with rice":497,"Veg sweet corn soup":498,"Garlic bok choy":499,"Egg hakka noodles":500,"Teriyaki tofu bowl":501,"Fruit bingsu":502,"Paneer jalfrezi with roti":503,"Palak paratha with curd":504,"Curd vada":505,"Kerala veg stew with rice":506,"Mor kuzhambu with rice":507,"Sev khamani":508,"Methi muthiya":509,"Ringan bateta with roti":510,"Lasaniya batata with roti":511,"Batata bhaji with chapati":512,"Chicken hot dog":513,"Stuffed capsicum with roti":514,"Banana milkshake":515,"Ukdiche modak":516,"Echorer dalna with rice":517,"Dahi bara aloo dum":518,"Gundruk soup with rice":519,"Soya chunk curry with rice":520,"Roasted chana bowl":521,"Banana oat pancakes":522,"Coconut water and mint cooler":523,"Lemon garlic pasta":524,"Thai green chicken curry with rice":525,"Grilled veg plate":526,"Chocolate mug cake":527,"Mutton nihari with kulcha":528,"Mutton haleem":529,"Meetha dalia":530,"Tomato upma":531,"Rava kichadi":532,"Ghee roast dosa":533,"Dadpe poha":534,"Anda bhurji pav":535,"Masala French toast":536,"Cheese omelette":537,"Filter coffee":538,"Chocolate milkshake":539,"Cold coffee":540,"Keema pav":541,"Pindi chole with kulcha":542,"Chicken sweet corn soup":543,"Haldi doodh":544,"Soy garlic brinjal with rice":545,"Greek-style paneer salad":546,"Bedmi puri with aloo sabzi":547,"Chirer polao":548,"Egg upma":549,"Oats and nut muesli bowl":550,"Eggless pancakes":551,"Scrambled eggs on toast":552,"Almond milk banana smoothie":553,"Banana ice cream":554,"Steamed momos":49},PHF=[
+["58b7dd0e39","a1",0,27250,"Sudharshan Shanmugasundaram","CC BY-SA 4.0","Curd Rice.jpg"],
+["0c19f69213","a1",27250,31866,"Kamalsahansi","CC BY-SA 4.0","Chilla besan.JPG"],
+["2862e032ee","a1",59116,30104,"Andy Li","CC0","Butter chicken rice bowl - chaiiwala 2024-02-10.jpg"],
+["373a62da3f","a1",89220,29847,"Gaurav Nemade","CC BY-SA 2.0","Rajma Masala (32081557778).jpg"],
+["648301e20d","a1",119067,23856,"Sharon Gefen","CC BY-SA 3.0","Humus-Chickpea-Salad.jpg"],
+["55f8a3018c","a1",142923,31813,"Akash128","CC BY-SA 4.0","Rotis Around Palak Paneer.jpg"],
+["ec622c032f","a1",174736,27741,"vrk1219","CC BY-SA 4.0","Tomato Upma.jpg"],
+["0652e83868","a1",202477,32208,"Praveen from Bangalore, India","CC BY 2.0","Spicy egg bhurji @ the eggfactory.jpg"],
+["b418865044","a1",234685,33486,"DineshGowd","CC BY-SA 4.0","Aloo Paratha Curd.jpg"],
+["ed92a39555","a1",268171,35153,"Billjones94","CC BY-SA 4.0","A full plate of Indian masala noodles made at home.jpg"],
+["dab635b01b","a1",303324,30600,"Ferdous","CC BY-SA 4.0","Ilish fish curry in Bangladesh .jpg"],
+["e63f8d70a4","a1",333924,35090,"Mrudit161187","CC BY-SA 4.0","Double Tadka Dal.jpg"],
+["c757522641","a1",369014,35028,"Senjuti Dey","CC BY-SA 4.0","Paneer tikka with fried rice and hara chatni.jpg"],
+["80693d0a1e","a1",404042,24422,"blackmoon","CC BY 2.0","Chicken Biriyani.jpg"],
+["ac7f5a9e1d","a1",428464,27386,"TheCulinaryGeek","CC BY 2.0","Grilled Chicken Fattoush Salad.jpg"],
+["53d67b0e61","a1",455850,27454,"Krishnarajagopal2011","CC BY-SA 3.0","Dosai.jpg"],
+["e6f754640e","a1",483304,22134,"Ashok Kumar P S","CC BY-SA 4.0","Idly,vada. chutney,sambar.jpg"],
+["9ec242d28f","a1",505438,22271,"Dheerajk88","CC BY-SA 4.0","Chole Bhature from Nagpur.JPG"],
+["a06929e1a3","a1",527709,31644,"SGUae","CC BY 4.0","Tasty hakka noodles image.jpg"],
+["f2fdbfc29d","a1",559353,32181,"Meghana Mohanty","CC BY-SA 4.0","Paneer tikka.jpg"],
+["92e0a22536","a1",591534,23039,"CNEcija12345","CC BY-SA 4.0","Matar paneer dish.jpg"],
+["d095ca43e8","a1",614573,33174,"AjayDas","CC BY-SA 4.0","Indigo Delhi to Dibrugarh flight diabetic meal - Paneer tikka and salad.jpg"],
+["f437b5de4a","a1",647747,22262,"Radhikapavan","CC BY-SA 4.0","Chitranna and Payasa.jpg"],
+["64c6592ff9","a1",670009,21344,"Rashmiwalia85","CC BY-SA 4.0","Sambar Rice.jpg"],
+["5217615ec9","a1",691353,28948,"Monali.mishra","CC BY-SA 4.0","Rice, Palak Aloo, Stir Fried Beans & Potatoes, A Bowl Of Arhar Dal.jpg"],
+["c7bf9b6842","a1",720301,24149,"Vashisthapathak2015","CC BY-SA 4.0","India Dalia.JPG"],
+["5bea4804b0","a1",744450,34235,"Bex Walton from London, England","CC BY 2.0","Avocado toast at Voyager Espresso (33134505776).jpg"],
+["18bdfc0b1b","a1",778685,42570,"Palmetto Cheese","CC BY 2.0","Pimento cheese sandwiches.jpg"],
+["d264f497e2","a1",821255,31059,"Urvi Bhonsle13","CC BY 4.0","Homemade Cheese Corn.jpg"],
+["b09a5c899c","a1",852314,25900,"Mallikarjunasj","CC BY-SA 4.0","Tomato pasta noodles.jpg"],
+["f9cd5d4275","a1",878214,17253,"Nitin","CC BY-SA 2.0","Mint lassi.jpg"],
+["f189c8197e","a1",895467,31073,"மு. இசக்கியம்மாள்","CC BY-SA 4.0","VEG FRIED RICE.jpg"],
+["c55eed9d78","a1",926540,38032,"Vidya pmysore","CC BY-SA 4.0","Vermicelli upma.jpg"],
+["06e7575d1a","a1",964572,19092,"Thriving Vegetarian","CC BY 2.0","Cream of Tomato Soup with Brie Toast.jpg"],
+["2005a44599","a1",983664,30633,"Deeksha.shekhawat","CC BY-SA 4.0","Potato chaat and sweet yoghurt.jpg"],
+["f992b95780","a1",1014297,29168,"Ella Olsson from Stockholm, Sweden","CC BY 2.0","Dates & Nuts (31752661288).jpg"],
+["1d8f4bc5f8","a1",1043465,19805,"Gaurav Dhwaj Khadka","CC BY-SA 4.0","Egg Curry 4.jpg"],
+["44ec3a34d5","a1",1063270,37464,"Chris.urs-o","CC BY-SA 4.0","Boiled.eggs.6456.JPG"],
+["f89a56c95e","a1",1100734,23966,"Takeaway","CC BY-SA 3.0","Smoked chicken and avocado wrap.jpg"],
+["ca4a582137","a1",1124700,27396,"UserWiki","CC BY-SA 4.0","Mutton Curry with Rice.jpg"],
+["ee525c2c60","a1",1152096,34639,"Arun Sekhar","CC BY-SA 4.0","Roti with Bhindi Masala.jpg"],
+["a38d5fd20f","a1",1186735,41886,"Biswarup Ganguly","CC BY 3.0","Aloo Gobi Masala - Mohali 2016-08-07 8551.JPG"],
+["e61e81a149","a1",1228621,25679,"Booradleyp1","CC BY-SA 4.0","Cabbage curry.jpg"],
+["f1a27b6468","a1",1254300,30153,"Kanchana Bose","CC BY-SA 4.0","Brinjal Masala Fry.JPG"],
+["2283c6c888","a1",1284453,35985,"Jamstechs","CC BY-SA 4.0","Karela curry.jpg"],
+["26c349ff5c","a1",1320438,28579,"Kanikatwl","CC BY-SA 4.0","Jeera aloo served with sprouts and dal.jpg"],
+["4ace6b161b","a1",1349017,33788,"Rupali Banarase","CC BY-SA 4.0","Bambayya Pav bhaji.jpg"],
+["57ab412fd4","a1",1382805,29881,"Bex Walton from London, England","CC BY 2.0","Neapolitan pizza at Trappica (48701940197).jpg"],
+["69bafbb7d0","a1",1412686,21918,"Radhikamprabhu82","CC BY-SA 4.0","Punjabi style Dal Makhani.jpg"],
+["1e3d648f9b","a1",1434604,23897,"Ganesh Mohan T","CC BY-SA 4.0","Veg Momos.jpg"],
+["211c39d295","a1",1458501,29070,"Shafana jasmine","CC BY-SA 4.0","Ven pongal with sambar and chutney.jpg"],
+["7a654237c9","a1",1487571,27619,"Dr. Chinchu. C","CC BY-SA 4.0","Fruit Salad Kerala.jpg"],
+["b52e878231","a1",1515190,23351,"PalidaPongmekin","CC BY-SA 4.0","Diamond Grains yogurt.jpg"],
+["c1332dfcc4","a1",1538541,20975,"Sapra5379","CC BY-SA 4.0","Gulab-jamun-wallpaper-1.jpg"],
+["418cfd60d7","a1",1559516,32613,"Yuvraj Singh 97","CC BY-SA 4.0","Butter Chicken & Butter Naan - Home - Chandigarh - India - 0006.jpg"],
+["09ee7d1b3b","a1",1592129,39224,"Syced","CC0","Grilled fish in Tokyo.jpg"],
+["36a1c1de3c","a1",1631353,20482,"Gogerr","CC BY-SA 4.0","Chia Pudding.jpg"],
+["21c926d983","a1",1651835,43620,"Ferdous","CC BY-SA 4.0","Grilled chicken.jpg"],
+["a64cbc7a33","a1",1695455,26360,"Daderot","CC0","Rice, tomato, chicken, sausage, and mixed vegetable soup - Massachusetts.jpg"],
+["5e72ca0f90","a1",1721815,35280,"Photojourney stories","CC BY-SA 4.0","Millet bread.jpg"],
+["614c0a48f3","a1",1757095,26653,"Roland Unger","CC BY-SA 3.0","EgFoodLentilSoup.jpg"],
+["5fac3f8795","a1",1783748,30677,"Abhikrajput","CC BY-SA 4.0","Makke di Roti with Sarson Da Saag.jpg"],
+["19874ce9b8","a1",1814425,29533,"Sannidhishetty","CC BY-SA 4.0","Dosa with Coconut Chutney.jpg"],
+["d9868b0bbc","a1",1843958,23734,"Booradleyp1","CC BY-SA 4.0","Sambar (drumstick).jpg"],
+["6fedb3fa8a","a1",1867692,26117,"Devmanoj","CC BY-SA 4.0","SPECIAL SURATI KHAMAN.jpg"],
+["abc5a7cd8b","a1",1893809,33949,"Ishanya 1507","CC BY-SA 4.0","*Misal Pav*.jpg"],
+["028e9d26c4","a1",1927758,36870,"Dr. Raju Kasambe","CC BY-SA 4.0","Jhunka Bhakri Marathi Food by Dr. Raju Kasambe DSCN0221 (8).jpg"],
+["22922aad9b","a1",1964628,28476,"Notoutofthebox","CC BY-SA 4.0","Ghugni.jpg"],
+["a34d50db5f","a1",1993104,38186,"Johirpro","CC BY-SA 4.0","ঢাকার ফুটপাতের ঝালমুড়ি.jpg"],
+["4c08e3310d","a1",2031290,21116,"Peachyeung316","CC BY-SA 4.0","Thai style pork rice.jpg"],
+["c3f1d5894c","a1",2052406,35087,"VinPrasad","CC BY-SA 4.0","Appam - அப்பம்.jpg"],
+["583c7178a0","a1",2087493,29704,"Kamlevikram","CC BY-SA 4.0","Gujarat Thali.JPG"],
+["80f4c45af5","a1",2117197,21662,"Kajori.p","CC BY-SA 4.0","Bengali Mutton Curry.JPG"],
+["7fcd21fa3a","a1",2138859,24595,"m-louis from Osaka","CC BY-SA 2.0","Thukpa, Tibetan noodle in Osaka, Japan.jpg"],
+["97744f347f","a1",2163454,21663,"Fatimahope","CC BY-SA 4.0","Butter chicken with rumali roti.jpg"],
+["be84a325fa","a1",2185117,24324,"Miansari66","Public domain","Punjabi Chicken Karahi.JPG"],
+["dbbf83a22e","a1",2209441,25775,"Amit154","CC BY-SA 4.0","Methi chicken.jpg"],
+["001cafde06","a1",2235216,17550,"Michael Hays","CC BY 2.0","Chicken tikka masala (cropped).jpg"],
+["a8aef9f71c","a1",2252766,29169,"Miansari66","CC0","Chicken Korma.JPG"],
+["437d87ff9a","a1",2281935,25351,"Alpha from Melbourne, Australia","CC BY-SA 2.0","Biryani Rice with Goat Masala and Lamb Rogan Josh - Zam Zam (415375255).jpg"],
+["2908a3aca6","a1",2307286,40609,"Cabeza2000","CC BY-SA 4.0","Keema Matar (a dish from India).jpg"],
+["970fef2604","a1",2347895,21841,"Hamzaghanchi","CC BY-SA 3.0","Laal-Maans.jpg"],
+["42fb3cfa27","a1",2369736,28918,"Rashid Jorvee","CC BY-SA 4.0","Mutton-Biryani.jpg"],
+["67a46709a8","a1",2398654,26320,"Vis M","CC BY-SA 4.0","Kerala Chicken biryani.jpg"],
+["6d94081455","a1",2424974,25984,"Sharnab neogi","CC BY-SA 4.0","Chicken Pulav.jpg"],
+["3adc22c37f","a1",2450958,23052,"Dheerajk88","CC BY-SA 4.0","Mutton Seekh Kabab.JPG"],
+["9d8acab881","a1",2474010,24414,"Minaxibose1992","CC BY-SA 4.0","Chicken-Tikka.jpg"],
+["763dc544ad","a1",2498424,31818,"Renupradhul","CC BY-SA 4.0","Chicken Malai Tikka.JPG"],
+["145d3724d6","a1",2530242,27607,"Gaurav Dhwaj Khadka","CC BY-SA 4.0","Aanda Parautha.jpg"],
+["ad6b0d7f24","a1",2557849,27564,"Om shankar singh","CC BY-SA 4.0","Shahi panner.jpg"],
+["7df146ef2e","a1",2585413,30054,"Koynadalmia","CC BY-SA 4.0","Kadai Paneer-Delhi-12.jpg"],
+["10cb2f0443","a1",2615467,25941,"Mdsmds0","CC BY-SA 4.0","Shahi Paneer Masala.JPG"],
+["769bdaa671","a1",2641408,22019,"Fatimahope","CC BY-SA 4.0","Malai kofta.jpg"],
+["7dbdfa0b58","a1",2663427,29650,"Katugoswami21","CC BY-SA 4.0","Daal makhani with Naan and Jeera rice.jpg"],
+["cf1f3df58f","a1",2693077,21823,"Miansari66","CC0","Aaloo Gobhi.JPG"],
+["87e6507ebf","a1",2714900,25975,"Mdsmds0","CC BY-SA 4.0","Baingan Bharta.JPG"],
+["ecbdc48e63","a1",2740875,26653,"Miansari66","CC0","Kashmiri Dum Aaloo.JPG"],
+["9f3606cf32","a1",2767528,22649,"Nithyasrm","CC BY-SA 4.0","Navratan korma picture.JPG"],
+["700738bc90","a1",2790177,35550,"Ravi Talwar","CC BY-SA 4.0","Gobhi Parantha (cropped).JPG"],
+["346b526176","a1",2825727,32756,"Monali.mishra","CC BY-SA 4.0","Paneer Parantha (cropped).jpg"],
+["cbe44158c7","a1",2858483,33350,"AmanAgrahari01","CC BY-SA 4.0","Cuisine (268) 44.jpg"],
+["d78407e3ab","a1",2891833,27188,"Charles Haynes","CC BY-SA 2.0","Chicken 65.jpg"],
+["c0b8685c08","a1",2919021,24478,"Dheerajk88","CC BY-SA 4.0","Chicken Hyderabadi Biryani.JPG"],
+["15ee89c592","a1",2943499,30368,"Hasna e","CC BY-SA 4.0","Chicken ghee roast.jpg"],
+["dc34eca1b5","a1",2973867,39991,"Challiyan at Malayalam Wikipedia","CC BY-SA 2.5","ബീഫ്ഫ്രൈ.jpg"],
+["b2a5c70fcd","a1",3013858,29838,"Samphotography","CC BY-SA 4.0","Egg roast ,Kerala cuisine.jpg"],
+["7f1430e727","a1",3043696,31345,"Balaji","CC BY-SA 4.0","Egg onion dosa is ready.jpg"],
+["9f4a3e5097","a1",3075041,23504,"Vee Satayamas from Bangkok, Thailand","CC BY 2.0","Dosa at Sri Ganesha Restauran, Bangkok (44570742744).jpg"],
+["1b54bb5893","a1",3098545,28505,"Lubnakarim06","CC BY-SA 4.0","Medu Vada.JPG"],
+["04865cf99e","a1",3127050,25137,"Food and Remedy, LLC","CC BY-SA 3.0","Bisi Bele Bath (Bisibelebath).JPG"],
+["ef48fa11f7","a1",3152187,19721,"Devika","CC BY-SA 2.0","Tamarind rice,.jpg"],
+["6c203ec185","a1",3171908,24649,"Ryallabandi at en.wikipedia","CC BY-SA 3.0","Pesarattu.jpg"],
+["3584b3ac44","a1",3196557,17566,"Jackson John 10","CC BY-SA 4.0","Puttu with kadala curry.jpg"],
+["5e86f7d117","a1",3214123,31312,"Jatan1992","CC BY-SA 4.0","Undhiyu.jpg"],
+["793f381a85","a1",3245435,35496,"Saurinjoshi","CC BY-SA 4.0","KHANDVII.JPG"],
+["75e16a3a87","a1",3280931,23311,"Kanikatwl","CC BY-SA 4.0","Gatte ki sabzi served with aamras and garlic chutney.jpg"],
+["0e5fed910b","a1",3304242,24989,"Sarika 1410","CC BY-SA 4.0","Jalebi Fafda.jpg"],
+["7f3f37edbe","a1",3329231,25140,"Shuklachef","CC BY-SA 4.0","Chicken Kolhapuri.jpg"],
+["b2b233ffde","a1",3354371,21831,"Sriyarao22","CC BY-SA 4.0","Chicken Xacuti curry with Biryani rice.png"],
+["dfaeaee676","a1",3376202,21883,"Kashmira3091","CC BY-SA 4.0","Varan Bhat.jpg"],
+["30c8a2c411","a1",3398085,29956,"BhargavVora","CC BY-SA 4.0","Thalipeeth (Indian Pancake).jpg"],
+["13c649f4ee","a1",3428041,24127,"Rambhade","CC BY-SA 4.0","Puran Poli.jpg"],
+["f638c1398b","a1",3452168,33408,"Kingshukdeb6","CC BY-SA 4.0","Ilish Bhapa.jpg"],
+["d50f09529d","a1",3485576,18115,"cyclonebill from Copenhagen, Denmark","CC BY-SA 2.0","Grøntsager og tigerrejer i rød karry (4477230448).jpg"],
+["03426b0af4","a1",3503691,34926,"Biswarup Ganguly","CC BY 3.0","Chicken Biryani - Kolkata 2015-10-10 5334.JPG"],
+["f3a4dc4a70","a1",3538617,34248,"Lopanayak","CC BY-SA 4.0","Black channa and luchi Rayagada Odisha 08.jpg"],
+["8cffd3b6e9","a1",3572865,21616,"Vis M","CC BY-SA 4.0","Cholar Dal (Luchi).jpg"],
+["2baa560079","a1",3594481,39245,"শক্তিশেল","CC BY-SA 4.0","Shukto (তেতো শুক্তো).jpg"],
+["1337c77368","a1",3633726,37411,"Rajeeb Dutta","CC BY-SA 4.0","Luchi begun bhaja-MB14.jpg"],
+["ae08ff3b6d","a1",3671137,24914,"Eddie Stann","CC BY-SA 4.0","Litti Chokha 2.jpg"],
+["34de4a9b06","a1",3696051,18518,"Kirti Poddar","CC BY 2.0","Mishti Doi.jpg"],
+["d974af5f80","a1",3714569,26025,"Sumit Surai","CC BY-SA 4.0","Steamed Chicken Momo.jpg"],
+["e7ece5ad95","a1",3740594,28441,"Satdeep Gill","CC BY-SA 4.0","Naga style smoked Pork ribs with bamboo shoots and rice.jpg"],
+["45a4031163","a1",3769035,22932,"Real Sovan","CC BY-SA 4.0","Jadoh (Meghalaya.JPG"],
+["ba53e831a1","a1",3791967,26453,"Gaurav Dhwaj Khadka","CC BY-SA 4.0","Chicken Thukpa.jpg"],
+["70b3fbc888","a1",3818420,19754,"Charanstarwiki","CC BY-SA 4.0","Bhagara rice with egg pulusu.png"],
+["1f8dd9638e","a1",3838174,35867,"Lara604","CC BY-SA 2.0","Chicken salad sandwich 01.jpg"],
+["e951de7fa7","a1",3874041,26564,"Sruthi612","CC BY-SA 4.0","Pani Puri1.JPG"],
+["967eb8e9ec","a1",3900605,32626,"Dheerajk88","CC BY-SA 4.0","Sev puri with sweet curd.JPG"],
+["459f913a8c","a1",3933231,29785,"Barry Pousman from New York, NY","CC BY 2.0","Behael Puri (6105489342).jpg"],
+["28d8bdbbd7","a1",3963016,25542,"Aditya thaokar","CC BY-SA 3.0","Dahi-Puri..JPG"],
+["cda03241af","a1",3988558,36209,"Ravi Talwar","CC BY-SA 4.0","Papri Pakori Chat.JPG"],
+["41cee57822","a1",4024767,30339,"Maskaravivek","CC BY-SA 4.0","Delicious Ragda Patties .HEIC.jpg"],
+["c40d0f5dd4","a1",4055106,30399,"© Moheen Reeyad","CC BY-SA 4.0","Samosas, snack food at Wikipedia's 16th Birthday celebration in Chittagong (01).jpg"],
+["63622c6e88","a1",4085505,27604,"Deepeshmd","CC BY 3.0","Vada Pav.jpg"],
+["622f051834","a1",4113109,28252,"Kanikatwl","CC BY-SA 4.0","Daabeli.JPG"],
+["d32d3462d3","a1",4141361,24748,"Bruno28k","CC BY-SA 4.0","Pav Bhaji Homemade.jpg"],
+["b0b83df234","a1",4166109,28722,"Mdsmds0","CC BY-SA 4.0","Bread Pakora (Stuffed with Mashed-Spicy Potatoes).JPG"],
+["a9390b3860","a1",4194831,21832,"Pyaaz Kachori","CC0","Mirchi Bada from Jodhpur 1.jpg"],
+["949256f9eb","a1",4216663,24097,"Deepak Official Id","CC BY-SA 4.0","Chicken shawarma.jpg"],
+["a0ac2b8df0","a1",4240760,27183,"Peiling Tan from Singapore, Singapore","CC BY 2.0","Chicken lollipop in Goa.jpg"],
+["96eb3cdc03","a1",4267943,38283,"Gpkp","CC BY-SA 4.0","Basavanagudi Kadalekai Parishe (2025) Bangalore (86).jpg"],
+["6fe87dcde1","a1",4306226,28819,"Spaghetti_aglio_olio_e_peperoncino_by_matsuyuki_retouched.jpg derivati","CC BY-SA 2.0","Aglio e olio.jpg"],
+["913fa3f9e0","a1",4335045,16683,"Civa61","CC BY 4.0","Fettuccine Alfredo originals.jpg"],
+["33f9478b83","a1",4351728,37212,"Javier Somoza","CC BY-SA 4.0","Espaguetis carbonara.jpg"],
+["4d8da4f146","a1",4388940,24378,"Ivan Vighetto","CC BY-SA 3.0","Tagliatelle al ragù (image modified).jpg"],
+["62de4c8fb8","a1",4413318,33420,"Erika Herzog from New York, NY, United States","CC BY 2.0","Pesto pasta.jpg"],
+["9d08688cc5","a1",4446738,20627,"Sanika Dhumal","CC BY-SA 4.0","White sauce pasta.jpg"],
+["444f2d7b6a","a1",4467365,27606,"Texasfoodgawker","CC BY-SA 4.0","Original Mac n Cheese .jpg"],
+["53046d049b","a1",4494971,21558,"Infrogmation of New Orleans","CC BY-SA 4.0","Grilled chicken and risotto.jpg"],
+["0e9f21ae0e","a1",4516529,31324,"Ser Amantio di Nicolao","CC0","Butter chicken pizza at Pizza With a Twist.jpg"],
+["9187da2a44","a1",4547853,42714,"igorovsyannykov","CC0","Pizza-3007395.jpg"],
+["fe05936f01","a1",4590567,25360,"Daniel Ziegener","CC BY-SA 2.0","Minestrone soup (5).jpg"],
+["b13eff5aa8","a1",4615927,24373,"Rainer Zenz","CC BY-SA 3.0","Caprese-1 (tigher crop).jpg"],
+["86ceb14fa9","a1",4640300,20733,"Paoletta S.","CC BY 2.0","Gnocchi di ricotta burro e salvia.jpg"],
+["adbedf0c7a","a1",4661033,32485,"Evan Joshua Swigart (TheCulinaryGeek) from Chicago, Illinois, USA; hom","CC BY 2.0","Flickr preppybyday 4618397089--Chicken cacciatore.jpg"],
+["172bab72dc","a1",4693518,26121,"Oknazevad","CC BY-SA 4.0","Chicken parm at a diner.jpg"],
+["585fb06f32","a1",4719639,20723,"Raffaele Diomede from Pordenone, ITALIA","CC BY 2.0","Tiramisu - Raffaele Diomede.jpg"],
+["80ab02385d","a1",4740362,13243,"hiro","CC BY-SA 2.0","Panna Cotta with cream and garnish.jpg"],
+["22ee994fb3","a1",4753605,36566,"Varaprasad Sidam","CC BY-SA 4.0","Chicken fried rice.jpg"],
+["c22a2e9d1b","a1",4790171,25621,"Steven G. Johnson","CC BY-SA 3.0","Kung-pao-shanghai.jpg"],
+["3301a88f61","a1",4815792,16805,"Fantastic idiot","CC BY-SA 4.0","Golden Dumplings.jpg"],
+["1e0ffa8f36","a1",4832597,23305,"Donna Benjamin","CC BY-SA 2.0","Spring Rolls (3357696061).jpg"],
+["d2a8e4662f","a1",4855902,25175,"Steven G. Johnson","CC BY-SA 3.0","Dan-dan noodles, Shanghai.jpg"],
+["e794e0abb6","a1",4881077,26891,"Sharon Chen from Austin, United States","CC BY 2.0","5-Minute Egg Drop Soup-5 (32079790121).jpg"],
+["453482598f","a1",4907968,23322,"Vikramdewangan22889","CC BY-SA 4.0","Chicken Chilli.JPG"],
+["fd8f931bfe","a1",4931290,25312,"Vis M","CC BY-SA 4.0","Gobi manchurian and palak paneer.jpg"],
+["bbb67119d4","a1",4956602,24502,"Abhinaba Basu from Redmond, United States","CC BY 2.0","Chicken Manchurian (Hyderabad Style) (11960049916).jpg"],
+["6cd5cb80d1","a1",4981104,29326,"Aarushi Nandini Dhruv","CC BY-SA 4.0","Honey Chilli Potato.jpg"],
+["41f77688ae","a1",5010430,25365,"Roundhere44","CC0","American Chop Suey on White Plate.jpg"],
+["e82e6f1612","a1",5035795,23634,"Ocdp","CC0","Miso Soup 001.jpg"],
+["c0fad72f13","a1",5059429,28400,"abex from Cafe restaurant \"A974 GARDEN\" in Tokyo Midtown located in Ak","CC BY-SA 2.0","Chicken teriyaki with rice by abex in Akasaka, Tokyo.jpg"],
+["29668c4429","a1",5087829,24355,"Ocdp","CC0","Oyakodon 003.jpg"],
+["9577e5aa2b","a1",5112184,18402,"Zheng Zhou","CC BY-SA 4.0","Kurumaebi (Japanese tiger prawn) Tempura.jpg"],
+["59e7dc2f22","a1",5130586,30090,"ume-y","CC BY 2.0","Okonomiyaki 001.jpg"],
+["c8d601edac","a1",5160676,39010,"Ocdp","CC0","Chicken karaage 005.jpg"],
+["d64b67a26d","a1",5199686,12430,"John Beans","CC BY 2.0","Matcha tea art.jpg"],
+["c5d225971f","a1",5212116,36340,"Stacy Spensley","CC BY 2.0","Kimchi fried rice 2.jpg"],
+["4dff1556dc","a1",5248456,21623,"Popo le Chien","CC0","Tteokbokki.JPG"],
+["aac584ebac","a1",5270079,21510,"Startandstar","CC0","Korean fried chicken 240206.jpg"],
+["ca416a8b4a","a1",5291589,33403,"Unknown author","CC BY-SA 4.0","JapchaeM.jpg"],
+["dba5f57115","a1",5324992,34897,"한국농수산식품유통공사","KOGL Type 1","Korean stew dish - Kimchi-jjigae Kimchi Stew 2019 (01).jpg"],
+["0239fbabec","a1",5359889,22162,"행복한 초록개구리","CC BY 4.0","Sundubu-jjigae.jpg"],
+["c1da8d6391","a1",5382051,15576,"Jonathunder","GFDL 1.2","CornDog.jpg"],
+["3a5de5b77f","a1",5397627,33238,"Howard61313","GFDL","Spring onion pancake 2013.JPG"],
+["32df461da2","a1",5430865,30498,"by shizu k (shezzz) at Flickr","CC BY-SA 2.0","Korean cuisine-Dakgalbi-01.jpg"],
+["be9ae39e9d","a1",5461363,21251,"Dr. Chinchu C.","CC BY-SA 4.0","Chicken Burger Kerala.jpg"],
+["e0828aa582","a1",5482614,27985,"Roee Shpernik","CC BY-SA 4.0","המבורגר טבעוני.jpg"],
+["f04aa963c1","a1",5510599,31852,"Michael J. Bennett","CC BY-SA 3.0","Roasted Chicken, Butterflied, on Potatoes, Baking Pan 01.jpg"],
+["0bb93a1c66","a1",5542451,41658,"Prayitno / Thank you for (12 millions +) view from Los Angeles, USA","CC BY 2.0","Caesar Salad & Grilled Chicken (30548011308).jpg"],
+["ed0c3392cd","a1",5584109,29139,"Amin","CC BY-SA 4.0","French-toast.jpg"],
+["4fdd30639c","a1",5613248,24859,"Quadell","CC BY-SA 3.0","Aloo Mattar.jpg"],
+["b50c1d1b08","a1",5638107,23882,"Fatimahope","CC BY-SA 4.0","Aloo Methi Bhaji.jpg"],
+["0547a644ee","a1",5661989,36640,"CNEcija12345","CC BY-SA 4.0","Aloo Palak potato.jpg"],
+["0cbc5e664d","a1",5698629,38515,"Biswarup Ganguly","CC BY 3.0","Aloo Gobi And Paneer Lababdar - The Indismart Hotel - Salt Lake City - Kolkata 2023-09-10 5205.jpg"],
+["bbf0e17371","a1",5737144,35012,"Anwasha12","CC BY-SA 4.0","Achari paneer.JPG"],
+["a3827ecab6","a1",5772156,27284,"Thamizhpparithi Maari","CC BY-SA 4.0","Green pepper Kadai paneer.jpg"],
+["164c9f3edb","a1",5799440,26336,"Pankaj1980","CC BY-SA 4.0","Thali Dinner A - Rajma,Kundri,Roti.jpg"],
+["a8fc3b287c","a1",5825776,31335,"CIMSBSP","CC BY-SA 4.0","DAAL FRY.JPG"],
+["678ad10b3c","a1",5857111,26062,"Ams4wiki","CC BY-SA 4.0","Kadhi Pakora.jpg"],
+["c874a6b8d9","a1",5883173,24644,"DreamyFlutura11","CC BY-SA 4.0","Tawa Pulao.jpg"],
+["5eb39e5e6d","a1",5907817,23233,"Sonia Goyal","CC BY-SA 2.0","Jeera-rice.JPG"],
+["da6a8b1ccf","a1",5931050,25556,"Nithyasrm","CC BY-SA 4.0","Mushroom biryani.JPG"],
+["750415a044","a1",5956606,28053,"HARIOM.AWASTHI","CC BY-SA 4.0","Missi Roti.JPG"],
+["f1c3b793dc","a1",5984659,18475,"Raksanand","CC BY-SA 4.0","Salt lassi.jpg"],
+["c3f5c6829f","a1",6003134,41084,"Akkuu gpt","CC BY-SA 4.0","Moong dal ka halwa.jpg"],
+["bba03f1723","a1",6044218,25681,"Ravi Talwar","CC BY-SA 4.0","Homemade Rabri.jpg"],
+["7aa6bef2a1","a1",6069899,19649,"Sumit Surai","CC BY-SA 4.0","Firni Or Phirni.jpg"],
+["5c5eea428d","a1",6089548,24367,"Nithyasrm","CC BY-SA 4.0","Onion dosa.jpg"],
+["8bc86aa824","a1",6113915,20462,"Srishti Singh","CC BY-SA 4.0","Tasty Set Dosa.jpg"],
+["f3a6ead835","a1",6134377,18312,"Kannadavegrecipes","CC BY-SA 4.0","Neer-dosa.jpg"],
+["c71fb547ec","a1",6152689,29093,"Nithyasrm","CC BY-SA 4.0","Ragi adai.JPG"],
+["7c82117003","a1",6181782,40526,"Gauravv14","CC BY-SA 4.0","Paneer Masala Dosa.jpg"],
+["b4b3a2602b","a1",6222308,26255,"Upendra Kanda","CC BY 2.0","Rava Idli (6005561226).jpg"],
+["4845af15f5","a1",6248563,30273,"Nithyascorner","CC BY-SA 4.0","Idli upma.JPG"],
+["a6b057fd2e","a1",6278836,30740,"Thamizhpparithi Maari","CC BY-SA 4.0","Aesthetic Paniyaram of Salem.jpg"],
+["cd415e3138","a1",6309576,25505,"Vidya pmysore","CC BY-SA 4.0","Brinjal rice bath.jpg"],
+["9251ca2841","a1",6335081,21145,"Xamtra","CC BY-SA 4.0","KEsari baat.jpg"],
+["ff033ed1d4","a1",6356226,13851,"Charles Haynes","CC BY-SA 2.0","Mysore pak.jpg"],
+["856f2142ca","a1",6370077,30891,"Miansari66","CC0","Gujarati Kadhi.jpg"],
+["f5f0274043","a1",6400968,24887,"Archana Joshi","CC BY-SA 4.0","Sabudana vada.JPG"],
+["0d68c36d6d","a1",6425855,26208,"Satyajit Dhawale (Satyajit888)","CC BY-SA 4.0","Zunka Bhakar 1.jpg"],
+["63d59ab9d6","a1",6452063,19483,"Rpande","CC BY-SA 4.0","Dall Khichdi.jpg"],
+["8715fec67d","a1",6471546,23215,"Hrishikes","CC BY-SA 4.0","Rose sandesh.jpg"],
+["c49bfd065f","a1",6494761,29974,"Vis M","CC BY-SA 4.0","Cutlets 11.jpg"],
+["0cd8e51a50","a1",6524735,23206,"rawpixel.com","CC0","Kiwi Smoothie.jpg"],
+["01696045e3","a1",6547941,16587,"Miansari66","CC0","Keri Ka Sharbat.JPG"],
+["d05db6867f","a1",6564528,28945,"Lillottama","CC BY-SA 4.0","Raj Kachori1.jpg"],
+["2d83548cc3","a1",6593473,23980,"Akshay Sanjay Agrawal","CC BY-SA 4.0","Dahi bhalla or dahi wada or dahi bada.PNG"],
+["dde200fce3","a1",6617453,29722,"Jeremy Keith","CC BY 2.0","Pasta primavera.jpg"],
+["29b7d1b7de","a1",6647175,14526,"Frank DuRoss Jr. a.k.a. Fduross of English Wikipedia","CC BY-SA 2.5","TomatoPie.jpg"],
+["853ad34837","a1",6661701,39781,"ৰুণুমী বৰ্মন কলিতা","CC BY-SA 4.0","Bread with tomato, onions, sauce, etc.jpg"],
+["bf2f76a707","a1",6701482,24342,"Beyrouthhh at English Wikipedia","CC BY 3.0","Lebanese style hummus.jpg"],
+["cd8e29cf82","a1",6725824,18457,"Wald1siedel","CC BY-SA 4.0","Kürbissuppe mit Kernöl.JPG"],
+["931f179043","a1",6744281,24752,"Renee Comet (photographer)","Public domain","BakedPotatoWithButter.jpg"],
+["884c26fa4b","a1",6769033,34337,"Lillottama","CC BY-SA 4.0","Tunday Kebabs.jpg"],
+["c49ac47bb4","a1",6803370,36047,"Jiyajale","CC BY-SA 4.0","Ghavan - Malvani Dish.jpg"],
+["683fd1eaea","a1",6839417,31552,"Kxnyshk","CC BY-SA 4.0","Indori Poha, New Delhi.jpg"],
+["05b20fa4c5","a1",6870969,25935,"Ravi Dwivedi","CC BY-SA 4.0","Moong Dal paratha.jpg"],
+["8c365a929d","a1",6896904,43528,"Agamani Saha","CC BY-SA 4.0","Alu Paratha and Matar Ghugni.jpg"],
+["ece5e963f5","a1",6940432,31603,"Nokib Sarkar","CC BY-SA 4.0","Rava Upma.jpg"],
+["5196295309","a1",6972035,25731,"REVATHY","CC BY-SA 4.0","Topiyaco upma.jpg"],
+["6950b27221","a1",6997766,39555,"Ravi Dwivedi","CC BY-SA 4.0","Davanagere Benne Dosa.jpg"],
+["450009fae1","a1",7037321,31915,"Sauravdipu","CC BY-SA 4.0","OATS DOSA 01.JPG"],
+["a27d95cd91","a1",7069236,27660,"Photographed & marked by Pratheepps","Copyrighted free use","Idly sambar vada markedJPG.jpg"],
+["d4230c29ae","a1",7096896,23097,"Ponravikumar","CC BY-SA 4.0","Idiyappam with Coconut milk.JPG"],
+["ab63b4b885","a1",7119993,23184,"Viewfinder18","CC BY-SA 4.0","Idiyappam with Egg masala curry.jpg"],
+["ee7e63c28c","a1",7143177,22648,"Sushant savla","CC BY 3.0","Khichu.JPG"],
+["2e97d612e7","a1",7165825,30005,"LuckyRani2990","CC BY-SA 4.0","Multigrain Bread Upma.jpg"],
+["1d14bd1e2f","a1",7195830,26255,"SwingingUvula","CC BY-SA 4.0","Masala omelette.JPG"],
+["81b547d28c","a1",7222085,22197,"Misaochan","CC BY-SA 3.0","Waffles .jpg"],
+["6b2e550b3f","a1",7244282,22193,"Missvain","CC BY 4.0","Fog Eater Cafe - April 2023 - Sarah Stierch 04.jpg"],
+["57e3e959cc","a1",7266475,29718,"Phil and Pam Gradwell (to be) from Culcheth, England","CC BY 2.0","Beans on toast.jpg"],
+["d4e2ac5055","a1",7296193,31158,"Kurt Kaiser","CC0","Egg and spinach breakfast omelet.jpg"],
+["890e8eb253","a1",7327351,18352,"Dadhichbittu007","CC BY-SA 4.0","Chai In Sakora.jpg"],
+["962cde9a75","a1",7345703,15636,"Miansari66","CC0","Jal Jeera.JPG"],
+["4ee8382430","a1",7361339,28516,"Aparna Balasubramanian","CC BY-SA 4.0","Thandai (Spiced Indian Milk Drink).JPG"],
+["adda6e6b60","a1",7389855,14690,"Rockstarswapnil","CC BY-SA 4.0","Shahi Tukda.JPG"],
+["cce27bd3b9","a1",7404545,32497,"Ferdous","CC BY-SA 4.0","Malpoa pitha.jpg"],
+["c1d7f61b29","a1",7437042,21047,"Nandhinikandhasamy","CC BY-SA 4.0","Laddu Sweet.JPG"],
+["aefde1f109","a1",7458089,27575,"Shaharbano","CC BY-SA 4.0","Ras Malai 2.JPG"],
+["5c9d6b16ed","a1",7485664,27198,"Secretlondon","CC BY-SA 3.0","Shrikhand london kastoori.jpg"],
+["2c2323e887","a1",7512862,16725,"Nithyasrm","CC BY-SA 4.0","Panagam picture.JPG"],
+["6857188e6f","a1",7529587,9721,"Renee Comet (Photographer)","Public domain","Strawberry milk shake (cropped).jpg"],
+["84021596fb","a1",7539308,25168,"KR Chrutti","CC BY-SA 4.0","Hot Chocolate.jpg"],
+["b75006b4e7","a1",7564476,33551,"Mervat","CC BY-SA 4.0","Lemon & Mint.jpg"],
+["5b4fa7d704","a1",7598027,22904,"FBenjr123","CC BY-SA 4.0","Orange juices 3.jpg"],
+["3b80035f29","a1",7620931,17309,"El Mono Español","CC BY-SA 4.0","Batido de piña.jpg"],
+["68e36ddd6d","a1",7638240,20262,"Ɱ","CC BY-SA 3.0","Chocolatebrownie.JPG"],
+["cb4bcd9648","a1",7658502,13446,"Lu from Seattle, USA","CC BY 2.0","Chocolate coffee mousse.jpg"],
+["0a6f5d2a15","a1",7671948,28330,"Acabashi","CC BY-SA 4.0","Blackberry and apple crumble at Black Horse Inn, Nuthurst West Sussex England 1.jpg"],
+["58891c7f15","a1",7700278,21778,"Popo le Chien","CC BY-SA 3.0","Cremecaramel.jpg"],
+["aeafbabf0d","a1",7722056,13907,"USDA photo by: Ken Hammond","Public domain","StrawberrySundae.jpg"],
+["a2568d7863","a1",7735963,15572,"Howief","CC BY-SA 3.0","Bubble Tea.png"],
+["2bd6b1811b","a1",7751535,17750,"Michael Fludkov","CC BY 2.0","Limeade.jpg"],
+["63f0c371dd","a1",7769285,13073,"Food Trails","CC BY-SA 2.0","Sugarcanejuice.jpg"],
+["ea47ea8913","a1",7782358,25525,"zingyyellow","CC BY 2.0","Baked cheesecake with raspberries and blueberries.jpg"],
+["5585591005","a1",7807883,24030,"Tracy Hunter from Kabul,, Afghanistan","CC BY 2.0","Chocolate fudge cake.jpg"],
+["88ea19502a","a1",7831913,38629,"Divya Kudua","CC BY 2.0","Paneer Curry Rice Raita Thali.jpg"],
+["9c39405204","a1",7870542,25069,"Mrudit161187","CC BY-SA 4.0","MoongDal Khichdi.jpg"],
+["e5c4d822cf","a1",7895611,26663,"Ajay Suresh from New York, NY, USA","CC BY 2.0","Poha (49790895152).jpg"],
+["e6088312df","a1",7922274,36468,"Shubham235753","CC BY-SA 4.0","Vegetable Poha.jpg"],
+["fdb26dac52","a1",7958742,25245,"Maskaravivek","CC BY-SA 4.0","Tea and poha.jpg"],
+["9d7889f554","a1",7983987,36676,"Gannu03","CC BY-SA 4.0","Bread omelette 2.jpg"],
+["9071a79dfa","a1",8020663,40338,"Maryjeanne.li","CC BY-SA 3.0","Banana smoothie with weetbix.jpeg"],
+["c38fc9aff0","a1",8061001,11603,"Irma Sakul","CC BY-SA 4.0","Mango Banana Smoothie.jpg"],
+["7941cc9310","a1",8072604,27505,"Personal Creations","CC BY 2.0","Yogurt layers with fruit in tall personalized glasses raspberries blueberries strawberries in bowls on table and spoons (15759719804).jpg"],
+["3515a4ab8e","a1",8100109,23749,"Alone mask","CC BY-SA 4.0","The Dal Chawal.jpg"],
+["85ed123e25","a1",8123858,27123,"Barthateslisa","CC BY-SA 4.0","SoyaBiryani.jpg"],
+["4f1c59034a","a1",8150981,38758,"Abhijit Patil","CC BY-SA 4.0","Sprouted Moong Salad.JPG"],
+["08fc5437df","a1",8189739,21134,"Sraddhs","CC BY-SA 4.0","Sprout chaat.jpg"],
+["5b9c271b1a","a1",8210873,35421,"Devika","CC BY-SA 2.0","Mixed khichdi (9604224503).jpg"],
+["851d4e8b8b","a1",8246294,31987,"Vis M","CC BY-SA 4.0","Gujarat Veg Thali.jpg"],
+["b2a81f69fa","a1",8278281,27553,"Homemade-Flavours","CC BY-SA 4.0","Grilled Aubergine and Pesto Sandwich03.jpg"],
+["fd2dff6a6b","a1",8305834,34599,"Paruchuri.ramya.sree","CC BY-SA 4.0","Veg pulao with raitha.jpg"],
+["8c8db4ce61","a1",8340433,24688,"Charlie4404","CC BY-SA 4.0","Chole Chawal (Indian delicacy).jpg"],
+["29f3a0919d","a1",8365121,20840,"Darshana Wadhwa","CC BY-SA 4.0","Sindhi's Kadhi Chawal.jpg"],
+["46de698bc7","a1",8385961,26640,"Raseswari","CC BY-SA 4.0","Lau matar sabji.jpg"],
+["e808861dd0","a1",8412601,32491,"Raseswari","CC BY-SA 4.0","Lauki dal sabji.jpg"],
+["133ef34aff","a1",8445092,21255,"Namitakhaire","CC BY-SA 4.0","Black eyed Peas Curry and Pulav.JPG"],
+["5bb40347cb","a1",8466347,29467,"Bart Everson","CC BY 2.0","Tofu Scramble in New Orleans.jpg"],
+["c4e427ca62","a1",8495814,38362,"Pradeep717","CC BY-SA 4.0","Ragi Dosa Mumbai.jpg"],
+["c1c4faba91","a1",8534176,21347,"Ewelina Podrez-Siama","CC BY 2.0","Chia pudding with coconut milk and berries (KETO, LCHF, Low Carb, Gluten free, FIT) - 52774529156.jpg"],
+["b2d2cd66d3","a1",8555523,24488,"Sentimentalna","CC BY-SA 4.0","Чија пудинг.jpg"],
+["a5b3b6f965","a1",8580011,26969,"Kurinjikathambam","CC BY-SA 4.0","Banana French Toast.JPG"],
+["49f8337b4a","a1",8606980,30647,"Ruth Hartnup from Vancouver, Canada","CC BY 2.0","Banana caramel pecan French toast (3293000171).jpg"],
+["b5e6a9994e","a1",8637627,38356,"M N Swarna","CC BY-SA 4.0","Sabudana Khichidi-Home-AndhraPradesh-006.jpg"],
+["270f3bcfd6","a1",8675983,26698,"Kanikatwl","CC BY-SA 4.0","Thepla served with raita, fried brinjal chips, radish chutney and tomato chutney.JPG"],
+["1c4b0dc0d3","a1",8702681,21044,"Forest & Kim Starr","CC BY 3.0 us","Starr-170114-6475-Carica papaya-fruit bowl with white pineapple watermelon Ice Cream and Apple banana yacon Cara Cara and Washington Navel Orange-Hawea Pl Olinda-Maui (31622636944).jpg"],
+["a412bd9b0e","a1",8723725,21231,"Forest & Kim Starr","CC BY 3.0 us","Starr-170721-0255-Ananas comosus-homegrown fruit bowl also with Anna and Dorsett Golden apples Olinda Gold blueberries papaya Navel and Cara Cara oranges and grapefruit-Hawea Pl Olinda-Maui (36457566405).jpg"],
+["3fbb1cf70e","a1",8744956,22434,"rovingl","CC BY 2.0","Awadhi palak paneer paratha dahi.jpg"],
+["46ccaccb6f","a1",8767390,29515,"AjayDas","CC BY-SA 4.0","Aloo paratha served with daal, curd and achar.jpg"],
+["5a19951945","a1",8796905,31331,"Jyothsna Kola","CC BY-SA 4.0","Sooji Dosa with vegies.jpg"],
+["2ce651da68","a1",8828236,29933,"NIS2","CC BY-SA 4.0","Idli chicken curry.jpg"],
+["a77d1bfabc","a1",8858169,36782,"Ashilkrishnan","CC BY-SA 4.0","Puttu with Cherupayar(Mung bean) curry HDR.jpg"],
+["39be71eb1f","a1",8894951,26243,"Hrishikes","CC BY-SA 4.0","Aloo jhinga posto.jpg"],
+["e453b55839","a1",8921194,25712,"Raseswari","CC BY-SA 4.0","Pumpkin bitter gourd stir fry.jpg"],
+["d18ecefa6d","a1",8946906,34525,"Dr. Raju Kasambe","CC BY-SA 4.0","Mushroom Masala by Dr. Raju Kasambe IMG 20190701 (9).jpg"],
+["8aabc5ce92","a1",8981431,28579,"Meena Kharatmal","CC BY-SA 4.0","Methi bhaji in moog dal chapati salad.jpg"],
+["f9e5b108e7","a1",9010010,33745,"V Bhavya","CC BY-SA 4.0","Aloo carrot curry, home made,hyderabad, telangana- DSC 0013.jpg"],
+["2c8b137757","a1",9043755,35624,"Advaitj11","CC BY-SA 4.0","Onion Chilli Tomato Uthappam.jpg"],
+["32f4d9c0bf","a1",9079379,31635,"Nish1892","CC BY-SA 4.0","Onion Tomato Uttapam.jpg"],
+["cd6fd77596","a1",9111014,26749,"Kumawat10","CC BY-SA 4.0","Sprouts Salad with Corn.JPG"],
+["44a2c77774","a1",9137763,28350,"Advaitj11","CC BY-SA 4.0","Podi Mini Idli.jpg"],
+["0f128443bb","a1",9166113,20625,"Barthateslisa","CC BY-SA 4.0","Rajma Chawal from India(1).jpg"],
+["46553651dd","a1",9186738,28435,"總統府","CC BY 2.0","Xiaolongbao and Hot and Sour Soup (52222915137).jpg"],
+["aa3ac35a6c","a1",9215173,26314,"Sumit Surai","CC BY-SA 3.0","Food-Tandoori-Chicken-3.jpg"],
+["794fb99680","a1",9241487,21166,"Pelican","CC BY-SA 2.0","Dal soup (Indian lentil dish).jpg"],
+["30fe60f334","a1",9262653,37210,"PPD","CC0","Bean salad.jpg"],
+["4fb7dd4072","a2",0,25135,"Kari Sullivan from Austin, TX","CC BY 2.0","Spinach-Chickpea Curry (3117324894).jpg"],
+["290db68360","a2",25135,23699,"Dr. Raju Kasambe","CC BY-SA 4.0","Masala Oats by Dr. Raju Kasambe DSCN7840 (4).jpg"],
+["c0e5fab81d","a2",48834,14849,"manojkumar chidambaram","CC BY-SA 4.0","Kammang koozh.JPG"],
+["c667b22f9a","a2",63683,23715,"Ashishbablu","CC BY-SA 4.0","Bajre ki roti.jpg"],
+["dd2ab8c08c","a2",87398,27870,"Darekarpmanali","CC BY-SA 4.0","Moong usal misal pav.jpg"],
+["00da3c1f8d","a2",115268,18230,"Atudu","CC BY-SA 4.0","Jhinge alu posto DSCN2812.jpg"],
+["fbb58e130c","a2",133498,38631,"YKanchan07","CC BY-SA 4.0","Veg sandwich.jpg"],
+["58ec154674","a2",172129,35869,"Medhi jyoti","CC BY-SA 4.0","Kodo millet khichdi.jpg"],
+["eef051a775","a2",207998,27798,"FoodPlate","CC BY-SA 4.0","Litti, dal, baigan choka and saag.jpg"],
+["08bbb7a480","a2",235796,30289,"Chaitaliijagtap","CC BY-SA 4.0","Jowar Roti.jpg"],
+["906c0682a2","a2",266085,17584,"Miansari66","CC0","Aloo Ka Raita.JPG"],
+["632c242c6c","a2",283669,21504,"Raksanand","CC BY-SA 4.0","Pomegranate raita (cropped).jpg"],
+["12f0088583","a2",305173,22382,"Nithyasrm","CC BY-SA 4.0","Beetroot carrot raita picture.JPG"],
+["a287def2a5","a2",327555,32231,"Wolf Gang","CC BY-SA 2.0","Brennnesselomelett, 2015.jpg"],
+["d48fa04b2f","a2",359786,25496,"Luca.favorido","CC BY-SA 4.0","Grilled fish with vegetables and lemon.jpg"],
+["167ce30ca6","a2",385282,22695,"SamunderSinghBohriya","CC BY-SA 4.0","Kala chana chat(Black pea Chat).jpg"],
+["7811cb3839","a2",407977,33942,"Shisma","CC BY-SA 4.0","Stack of buckwheat pancakes.jpg"],
+["f1fe55aed3","a2",441919,27573,"PJeganathan","CC BY-SA 4.0","Ragi Kali from Tamil Nadu with Keerai sambar.jpg"],
+["db89ef31b0","a2",469492,47093,"Manukrishnan80","CC BY-SA 4.0","Tapioca and River fish.jpg"],
+["d77c15a3b6","a2",516585,21939,"Arul Raj C","CC BY-SA 4.0","Steamed Rice with Gongura chicken.jpg"],
+["ce57b511b5","a2",538524,21968,"Srujan.naik","CC BY-SA 4.0","HandvoAndTea.jpg"],
+["fcb16334b8","a2",560492,19767,"Zeel Patel","CC BY-SA 4.0","Bajri na Rotla.JPG"],
+["354a425b7d","a2",580259,47510,"Prajna Prabhu","CC BY-SA 4.0","Bangude Rava Fry.jpg"],
+["ecc71144b3","a2",627769,19334,"Vipulavyas11","CC BY-SA 4.0","Mustard curd fish.jpg"],
+["758174d325","a2",647103,22030,"Neha Sonal","CC BY-SA 4.0","Sattu Ke Parathe.JPG"],
+["975fcc37ee","a2",669133,39903,"Meghmala Choudhury","CC BY-SA 4.0","Dhekia.Bhaji.jpg"],
+["def38560cf","a2",709036,26706,"goanfishcurryrice3","CC BY-SA 2.0","Fish Curry Rice Thali (19044595366).jpg"],
+["6684c7ecbf","a2",735742,28775,"Kalesh","CC BY-SA 4.0","Mangalore Style Fish Tawa Fry.jpg"],
+["6be4e5b082","a2",764517,54550,"Kyu3a","CC BY-SA 4.0","Keema Curry and Paratha in Aichi Halal Bazaar.jpg"],
+["44968b7d6b","a2",819067,24292,"Satish palaka","CC BY-SA 4.0","Chilly Egg Curry.jpg"],
+["ae3fb1ea99","a2",843359,25624,"Vidyant","CC BY-SA 4.0","Matar Paneer Masala.jpg"],
+["231111cebb","a2",868983,25355,"Dilip2292","CC BY-SA 4.0","Pumpkin kheer.jpg"],
+["6a7e98a595","a2",894338,26672,"Yashima","CC BY-SA 2.0","Chettinad Cuisine.jpg"],
+["73c91384db","a2",921010,57400,"Deepak Official Id","CC BY-SA 4.0","Pepper chicken.jpg"],
+["2aed836a3b","a2",978410,31786,"Gannu03","CC BY-SA 4.0","Fish fry (72986).jpg"],
+["5a86bfe658","a2",1010196,22536,"Reshmi R S","CC BY-SA 4.0","Prawn Roast and Appam.jpg"],
+["d5b2cd4985","a2",1032732,21782,"rovingI","CC BY 2.0","Goan Catholic prawn curry.jpg"],
+["05795b3d8b","a2",1054514,27696,"Deboli Dutta","CC BY-SA 4.0","Tomato Rice (South Indian).JPG"],
+["3bec473677","a2",1082210,30266,"PJeganathan","CC BY-SA 4.0","Parotta from Cochin, Kerala.jpg"],
+["1484d4dac1","a2",1112476,20835,"SijiR","CC BY-SA 3.0","Payasam made from wheat.jpg"],
+["bc48b71678","a2",1133311,21772,"Preethi 10","CC0","Cold coffee in Dollar cafe.jpg"],
+["9860afe260","a2",1155083,13858,"Dhaval S. Vyas","Public domain","Gujarati daal.jpg"],
+["9b99404b4d","a2",1168941,21727,"UserWiki","CC BY-SA 4.0","Sev Tameta Nu Shaak.jpg"],
+["930aa80e4d","a2",1190668,33219,"Mannjain92","CC BY-SA 4.0","Typical Marwari Dish - Daal Baati.jpg"],
+["e09cff1c3a","a2",1223887,16204,"notpresleybutelvis","CC BY-SA 4.0","Prawns Balchao.jpg"],
+["a424d8d453","a2",1240091,41743,"Biswarup Ganguly","CC BY 3.0","Prawn Pakora - Kolkata 2013-10-11 3290.JPG"],
+["d18148249a","a2",1281834,35238,"Mayurshinde5656","CC BY-SA 4.0","Bharlel vang with masala rice and chapatis.jpg"],
+["694bde45f1","a2",1317072,16702,"Sabita saanvi","CC BY-SA 3.0","Ilishi macha jhola.jpg"],
+["cfa7b8e027","a2",1333774,31436,"Agamani Saha","CC BY-SA 4.0","Pulao and Egg Curry.jpg"],
+["f71a8dfff5","a2",1365210,13989,"Anwesha394","CC BY-SA 4.0","Rasgulla at Delhi-6.jpg"],
+["81147d0538","a2",1379199,24762,"Aswinmohan walker","CC BY-SA 4.0","DUck curry.jpg"],
+["d59cfedfde","a2",1403961,28947,"Xkalponik","CC BY 4.0","Bangladeshi Chicken khichuri.jpg"],
+["2ad1154fac","a2",1432908,22461,"Shirs96","CC BY-SA 4.0","Lemon rice and Chicken 65.jpg"],
+["415e50a2ec","a2",1455369,19273,"Ritzyyy","CC BY-SA 4.0","Aloo Tikkis.jpg"],
+["d29b6a18e5","a2",1474642,27530,"Miansari66","CC0","Aaloo Ki Kachori.JPG"],
+["867efa0e3e","a2",1502172,28145,"Kabirsabri","CC BY-SA 4.0","Assorted Pakoras.jpg"],
+["cd4cff0f16","a2",1530317,24661,"Soumyasmita Mallick","CC BY-SA 4.0","Chicken rolls.jpg"],
+["5ba596e1fb","a2",1554978,24094,"Deepak Official Id","CC BY-SA 4.0","Bread omelet.jpg"],
+["6bf351660a","a2",1579072,15116,"Priyam1307","CC BY-SA 4.0","Samosa with chutney.jpg"],
+["ef4309d238","a2",1594188,34044,"Yakshitha","CC BY-SA 4.0","Fried momos 5.jpg"],
+["5e2b653667","a2",1628232,19750,"Foodie Clicks","CC BY-SA 4.0","Falooda-The Original Juice Factory,Chennai-Tamilnadu-DSC0005.jpg"],
+["9babc23dd9","a2",1647982,24386,"Katrin Gilger","CC BY-SA 2.0","Mushroom Risotto (4790048714).jpg"],
+["df163da17f","a2",1672368,29933,"Infrogmation of New Orleans","CC BY-SA 2.0","Garlic bread - in pan, cooked.jpg"],
+["50b7e7c7b7","a2",1702301,29145,"FranHogan","CC BY-SA 4.0","Shrimp pasta.jpg"],
+["3df6e09987","a2",1731446,39751,"Whitney from Chicago, IL","CC BY 2.0","Pesto Pasta Salad.jpg"],
+["7bb4866412","a2",1771197,38174,"Ganesh Mohan T","CC BY-SA 4.0","Vegetable fried rice from Kerala.jpg"],
+["d2f01cb164","a2",1809371,21980,"Dixitkedar","CC BY-SA 4.0","Sweet and Sour baby potatoes.png"],
+["4912cc0d55","a2",1831351,15392,"Guilhem Vellut from Annecy, France","CC BY 2.0","Pork dumplings @ Yi Pin Ramen @ Milan (49477359597).jpg"],
+["e9df9886be","a2",1846743,41150,"Daderot","CC0","Corn, chicken, tuna, and bell peppers on mixed greens, with garlic olive oil, vinegar, and black pepper - Massachusetts.jpg"],
+["3f6a3c3fba","a2",1887893,34705,"Karen and Brad Emerson","CC BY 2.0","Szechuan noodles (5451231680).jpg"],
+["1733820948","a2",1922598,27119,"Miscellaneous contributor","CC0","Shoyu Ramen with Sushi and Tempura.jpg"],
+["adec4641b4","a2",1949717,34269,"Arnold Gatilao from Oakland, CA, USA","CC BY 2.0","Chicken Katsu Rice Bowl - curry sauce, veggies, poached egg (15490557177).jpg"],
+["973e0edbec","a2",1983986,28022,"Nesnad","CC BY-SA 3.0","Gyudon-withegg-top.jpg"],
+["d9fea9a308","a2",2012008,33286,"Sourabh.biswas003","CC BY-SA 4.0","PXL 20241001 101931710 salmon sushi.jpg"],
+["229d92939a","a2",2045294,16404,"tednmiki","CC BY-SA 3.0","Japanese rice balls (onigiri).jpg"],
+["e95e7d4b3c","a2",2061698,21397,"Vegan Feast Catering","CC BY 2.0","Vegetable Tempura (3643195004).jpg"],
+["8940c83d9e","a2",2083095,27066,"basokiya","CC BY-SA 4.0","Basokiya-yakisoba.jpg"],
+["a4f4ef2bf2","a2",2110161,33147,"Hykw-a4","CC BY-SA 3.0","Yakitori1.jpg"],
+["d18dd2beb3","a2",2143308,31042,"ノボホショコロトソ","CC BY 4.0","Udon in Asa Service Area.jpg"],
+["e57871db08","a2",2174350,23899,"Charles Haynes","CC BY-SA 2.0","Gyoza (8664264357).jpg"],
+["a694bd3738","a2",2198249,28747,"by superturtle","CC BY 2.0","Korean.cuisine-Bibimbap-06.jpg"],
+["a795f9095a","a2",2226996,30075,"Charles Haynes","CC BY-SA 2.0","Korean barbeque-Bulgogi-17.jpg"],
+["9d18fbb10f","a2",2257071,46985,"Debbie Tingzon","CC BY 2.0","Dak-bulgogi.jpg"],
+["0a84971474","a2",2304056,36589,"গীতাশ্ৰী গগৈ আপ্তে","CC0","Fish and Chips (39718).jpg"],
+["b3165ce964","a2",2340645,26144,"T.Tseng","CC BY 2.0","Black eyed peas falafel, cilantro yogurt chicken, smoked lamb tacos (25650591392).jpg"],
+["836a4fe66d","a2",2366789,22149,"Luca Nebuloni","CC BY 2.0","Pad Thai (7822721154).jpg"],
+["72dc8fe1a1","a2",2388938,14858,"Herson Rodriguez hero","CC0","Pancakes with Berries (Unsplash).jpg"],
+["9281fe371f","a2",2403796,49141,"Biswarup Ganguly","CC BY 3.0","Mixed Vegetable Curry - Kolkata 2014-02-13 2644.JPG"],
+["cc1fec4c67","a2",2452937,21261,"Vis M","CC BY-SA 4.0","Paneer Biriyani 02.jpg"],
+["5f75cd588f","a2",2474198,22053,"Mayurbhandari","CC BY-SA 4.0","Dahi ke Kebabs.JPG"],
+["f94f9094b2","a2",2496251,19967,"Chozha","CC BY-SA 4.0","Tomato Raita.jpg"],
+["c25a538d61","a2",2516218,33223,"Jamstechs","CC BY-SA 4.0","Masala Vadai.jpg"],
+["6a55ead624","a2",2549441,20865,"Jennifer from Vancouver, Canada","CC BY 2.0","Moroccan Chickpea and Vegetable Stew (6750034613).jpg"],
+["29e797592d","a2",2570306,23834,"Abinandhankumar2045","CC BY-SA 4.0","Manathakkalikkai vathakuzhambu.jpg"],
+["422ddb4497","a2",2594140,28321,"Rupak76","CC BY-SA 4.0","Gutti Vankaya Kura.jpg"],
+["0b2ac8edc3","a2",2622461,39253,"Biswarup Ganguly","CC BY 3.0","Dahi Mangodi - Mohali 2016-08-07 8559.JPG"],
+["af0c745644","a2",2661714,43468,"Mahi Tatavarty","CC BY-SA 4.0","\"Delectable Dal Baati Churma\".jpg"],
+["67b4121c36","a2",2705182,38141,"Hrishikesh","CC BY-SA 4.0","Kothimbir Wadi 1.jpg"],
+["a34734cce7","a2",2743323,33297,"Portugal Editor Exploration","CC BY-SA 4.0","Khatkhate.jpg"],
+["47c32ce09b","a2",2776620,42826,"Biswarup Ganguly","CC BY 3.0","Cabbage with Potatoes Curry - Kolkata 2011-03-05 1911.JPG"],
+["3017fbf827","a2",2819446,27303,"Raseswari","CC BY-SA 3.0","Dalma of gourd.jpg"],
+["cf28a44f5b","a2",2846749,28074,"Kajori.p","CC BY-SA 4.0","Oats Dosai.jpg"],
+["bf73f46e4e","a2",2874823,29348,"DEEPTI BALAJI6570","CC BY-SA 4.0","Paneer Makhani Sandwich.jpg"],
+["2e4dd2dc1b","a2",2904171,18487,"Kanikatwl","CC BY-SA 4.0","Corn papdi chaat.jpg"],
+["e74d60df41","a2",2922658,23306,"Daniel Sone (Photographer)","Public domain","Corn and black bean salad.jpg"],
+["3c32c1bee3","a2",2945964,26902,"Mdsmds0","CC BY-SA 4.0","Plain Rice with Soya Chunks.JPG"],
+["bbe412947a","a2",2972866,18193,"Gitika Gayan","CC BY-SA 4.0","Watermelon Juice - Homemade - Assam - DSC 004.jpg"],
+["9a18610437","a2",2991059,38851,"Mojkardibete","CC BY-SA 4.0","Katori Chat.jpg"],
+["a0aedb5183","a2",3029910,24185,"Michael Rivera","CC BY-SA 3.0","Spinach Artichoke Ravioli.jpg"],
+["23556021f8","a2",3054095,35053,"Peachyeung316","CC BY-SA 4.0","Mix mushroom with pasta.jpg"],
+["f839c567e3","a2",3089148,25719,"Katawump","CC BY-SA 4.0","Sesamenoodle.jpg"],
+["b6e8ebed50","a2",3114867,35756,"Katrin Gilger","CC BY-SA 2.0","Mushroom Risotto (4789415965).jpg"],
+["f482cce800","a2",3150623,27749,"Siddhantsahni28","CC BY-SA 4.0","Veggie Tacos.jpg"],
+["71215ec5a4","a2",3178372,26233,"Janine from Mililani, Hawaii, United States","CC BY 2.0","Yummy falafel sandwich.jpg"],
+["858ecc9cd4","a2",3204605,12843,"ParentingPatch","CC BY-SA 3.0","Broccoli Soup.JPG"],
+["ead46fc5f7","a2",3217448,27429,"Sharbani Sengupta","CC BY-SA 4.0","Yakhni Rice.jpg"],
+["a1d815efe2","a2",3244877,22141,"Raunaq Afroz","CC BY-SA 4.0","Poha, at home, Uttar Pradesh.jpg"],
+["f44d6a0d6b","a2",3267018,30814,"Ashok Kumar P S","CC BY-SA 4.0","Veg upma.jpg"],
+["eccbe4040c","a2",3297832,28558,"Kitchentrystswithki","CC BY-SA 4.0","Fada ni Khichadi.jpg"],
+["65443fcf4a","a2",3326390,29718,"Raamsanjay","CC BY-SA 4.0","Broken rice upma & coconut chutney.jpg"],
+["e51772c2b0","a2",3356108,42282,"spurekar","CC BY 2.0","Sanza upma (49712703693).jpg"],
+["639045cf24","a2",3398390,31069,"Ravi Dwivedi","CC BY-SA 4.0","Vermicelli Upma in North India.jpg"],
+["5f2d43b36d","a2",3429459,29016,"Arkapriya Das","CC BY-SA 4.0","Koraishuti r kochuri with alur dom.jpg"],
+["89c4e4fa39","a2",3458475,27827,"Ruth Hartnup from Vancouver, Canada","CC BY 2.0","Banana bread French toast with blueberries (35504201734).jpg"],
+["546d8dc7ad","a2",3486302,26239,"Evan-Amos","Public domain","NYC-Diner-ToGo-Western-Omelette.jpg"],
+["853bcb86ac","a2",3512541,24047,"John Verive","CC BY-SA 2.0","Egg and cheese breakfast sandwich.jpg"],
+["88cea761dd","a2",3536588,37901,"Harpreet 712","CC BY-SA 4.0","Puri sabji.jpg"],
+["b454b2cdd4","a2",3574489,29447,"goanfishcurryrice3","CC BY-SA 2.0","Fish Curry rice plate (25311634191).jpg"],
+["343850c07f","a2",3603936,39535,"Manukrishnan80","CC BY-SA 4.0","Masala dosa and chutney Vada.jpg"],
+["e037d1b6b3","a2",3643471,23303,"Jamstechs","CC BY-SA 4.0","Jeera Rasam.jpg"],
+["2386f2f073","a2",3666774,21266,"Rockparge","CC BY-SA 4.0","Paneer-potato fry (2).jpg"],
+["b6e3182e76","a2",3688040,25714,"Trisha chakraborty","CC BY-SA 4.0","Aloo diye murgir jhol (chicken-potato curry).jpg"],
+["8b5fdaaaf6","a2",3713754,26842,"Jjanhone","CC BY-SA 4.0","Arnolds chicken ceasar salad.jpg"],
+["8b6d042624","a2",3740596,31919,"Ravi Dwivedi","CC BY-SA 4.0","Chhole kulche.jpg"],
+["aab311481a","a2",3772515,25793,"BrokenSphere","CC BY 3.0","Lori's Diner chicken fettucine alfredo.JPG"],
+["989658ca17","a2",3798308,18640,"Barry Pousman from New York, NY","CC BY 2.0","Salt Lassie in terracotta (6104770787).jpg"],
+["09fdf82c5e","a2",3816948,36331,"Zeel Patel","CC BY-SA 4.0","Dudhi Halwa.JPG"],
+["d54ef733ed","a2",3853279,36713,"Miansari66","CC0","Pomegranate Kheer .JPG"],
+["6177ec0834","a2",3889992,31524,"VSharmilee","CC BY-SA 4.0","Sweetpongal.jpg"],
+["ee8e77c381","a2",3921516,24052,"DADalal","CC BY-SA 4.0","Coconut Laddu.jpg"],
+["cba6be886b","a2",3945568,10720,"Lilian Wagdy","CC BY 2.0","Date Milkshake.jpg"],
+["3f1ffe52b4","a2",3956288,13974,"Twit Rajat","CC BY-SA 4.0","Ginger Tea (Adrak wali Chai).jpg"],
+["bbfc29e255","a2",3970262,27365,"www.Pixel.la Free Stock Photos","CC0","Red berry smoothie in a jar (23698836144).jpg"],
+["c58cf9d0ac","a2",3997627,17396,"Preethi 10","CC0","Fruit Salad with ice cream.jpg"],
+["dffe4ae9ee","a2",4015023,18694,"Ella Olsson from Stockholm, Sweden","CC BY 2.0","Brownie dessert (43110731564).jpg"],
+["1bcb8cbfec","a2",4033717,29141,"Vis M","CC BY-SA 4.0","Nuts and date laddu.jpg"],
+["090af19d97","a2",4062858,18759,"Siddhesh Salelkar","CC BY-SA 4.0","Solkadi-Konkani-Home.jpg"],
+["541bfb659d","a2",4081617,25657,"Rupak76","CC BY-SA 4.0","Masor Tenga.jpg"],
+["000bbe05f3","a2",4107274,32805,"Nittu22","CC BY-SA 4.0","Kothu Parotta.jpg"],
+["cbbeb2845a","a2",4140079,28331,"KARTY JazZ","CC BY-SA 4.0","Veg Kothu Parotta served in Tamil Nadu.JPG"],
+["65c2ff28d5","a2",4168410,31823,"Javier Lastras from España/Spain","CC BY 2.0","Gambas al ajillo.jpg"],
+["d2fd7755b3","a2",4200233,27600,"Darafsh","CC BY-SA 4.0","Boiled eggs with black pepper.jpg"],
+["0c08f3fb6e","a2",4227833,21410,"Grandmaster Huon","CC0","Lemonade pitcher and glass.jpg"],
+["80b21fbd7e","a2",4249243,28991,"Roundhere44","CC0","Close up of slice of lasagna.jpg"],
+["820982de60","a2",4278234,25839,"Joseph O'Connell - https://www.flickr.com/photos/joconnell/","CC BY-SA 2.0","PenneAllaVodka.jpg"],
+["44d8ec8d34","a2",4304073,34282,"Joy","CC BY 2.0","Penne alla Vodka.jpg"],
+["00322e56a6","a2",4338355,34753,"Andy Li","CC0","Hot & Spicy Ma Po Bean Curd (Mixed Vegetables) - Ho Chiak.jpg"],
+["db1a8aacb2","a2",4373108,44963,"jeffreyw","CC BY 2.0","Orange chicken with sweet and sour bok choy (5055727920).jpg"],
+["1741e7abe1","a2",4418071,25667,"John Phelan","CC BY 4.0","Beef w Broccoli at Mr Eggroll, Atco GA.jpg"],
+["65c971c0fa","a2",4443738,31157,"Laurier","CC BY-SA 3.0","Corn soup cropped.jpg"],
+["6085478419","a2",4474895,32304,"Daderot","CC0","Bok choy, sauteed - Massachusetts.jpg"],
+["556a20edcf","a2",4507199,28125,"Meghana Mohanty","CC BY-SA 4.0","Hakka Noodles.png"],
+["af6a9a56ee","a2",4535324,32994,"Susan Slater","CC BY-SA 4.0","Deep-fried tofu.jpg"],
+["03bd526a1d","a2",4568318,19983,"CYAN","CC BY-SA 4.0","Yogurt bingsu 0a.jpg"],
+["60ff778b2a","a2",4588301,22768,"Seika","CC BY 2.0","Navratan Jalfrezi @ Queen's Tandoor.jpg"],
+["6d7dd711b6","a2",4611069,40496,"Ravi Talwar","CC BY-SA 4.0","Palak parantha.JPG"],
+["0e182e7a73","a2",4651565,21653,"Varadvaidya1719","CC BY-SA 4.0","Homemade Dahi Wada Pune Maharashtra 1232123.jpg"],
+["29bdb935b0","a2",4673218,30363,"Biswarup Ganguly","CC BY 3.0","Vegetables Stew - Kolkata 2011-09-19 5232.JPG"],
+["dbde02ec3f","a2",4703581,22867,"Ks.mini","CC BY-SA 3.0","Pulissery.jpg"],
+["21e546b940","a2",4726448,32844,"Nilesh0355","CC BY-SA 4.0","Sev khamani.jpg"],
+["37f8f7aeed","a2",4759292,36762,"Sushant savla","CC BY-SA 4.0","Methi Muthiya ( fried ).jpg"],
+["a0f7db2603","a2",4796054,33940,"Celestial Pari","CC BY-SA 4.0","Aloo aur Baingan ki sabzi.jpg"],
+["cf0ccead6a","a2",4829994,26167,"Foody1989","CC BY-SA 4.0","Red aloo dry.jpg"],
+["9bdabd2dde","a2",4856161,21843,"TabassumJawed","CC BY-SA 4.0","Aloo Gobi Sabzi.jpg"],
+["6a79b88d72","a2",4878004,27269,"jeffreyw","CC BY 2.0","Mmm... slaw stuffed pickled peppers (7433868672).jpg"],
+["b6a8f4d71e","a2",4905273,29435,"Tetiana Stepanets","CC BY-SA 4.0","Stuffed peppers in tomato sauce - December 2026.jpg"],
+["0f6ff9e82a","a2",4934708,22110,"MyLifeStory from Bangsar, Malaysia","CC BY 2.0","Banana Milkshake with hundreds and thousands.jpg"],
+["b65ff186a4","a2",4956818,18837,"Ved Sutra","CC BY-SA 4.0","Army of Modaks with 5 different fillings.jpg"],
+["b97d6a71c1","a2",4975655,51233,"सुबोध कुलकर्णी","CC BY-SA 4.0","Jackfruit sabji2-Satara-Maharashtra.jpg"],
+["546c304763","a2",5026888,20197,"Sabita saanvi","CC BY-SA 3.0","Dahibara.jpg"],
+["69cc8f9ace","a2",5047085,26639,"Gaurav Dhwaj Khadka","CC BY-SA 4.0","Gundruk.jpg"],
+["0eb37dc8dd","a2",5073724,24599,"Aindrilachanda","CC BY-SA 4.0","Chilli Soyabean Chunks.JPG"],
+["ee5af0805e","a2",5098323,11189,"Gausanchennai","CC BY-SA 4.0","Fried gram.jpg"],
+["81e19d1646","a2",5109512,29711,"HaJunkiyada","CC BY-SA 4.0","Liat Portal for Foodie Disorder - Banana and Strawberry Pancakes.jpg"],
+["521be64c62","a2",5139223,21464,"Phu Thinh Co","CC BY-SA 2.0","Fresh coconut water.jpg"],
+["69fb06e443","a2",5160687,24168,"Luca Nebuloni from Milan, Italy","CC BY 2.0","Lemon Spaghetti (14179778117).jpg"],
+["dacf2536f1","a2",5184855,28779,"Andy Li","CC0","Yellow curry and green curry - Nok Nok Kitchen at The Cow 2025-09-30.jpg"],
+["7ae936d101","a2",5213634,32225,"Tiia Monto","CC BY-SA 3.0","Grilled vegetables Slovenia.jpg"],
+["5411674e09","a2",5245859,26515,"Dr. Raju Kasambe","CC BY-SA 4.0","Choco Lava Cake Food by Ms Pranjali Kasambe DSCN9802 (4).jpg"],
+["a66bc38b26","a2",5272374,39204,"Syedandy","CC BY-SA 4.0","Nihari, kabab and tandoori roti.jpg"],
+["1bb458b60a","a2",5311578,33121,"QueerEcofeminist","CC0","Mutton haleem.jpg"],
+["d581c5c3a9","a2",5344699,15172,"Amit1112","CC BY-SA 4.0","Daliya Kheer.jpg"],
+["8603985417","a2",5359871,21243,"Thamizhpparithi Maari","CC BY-SA 4.0","A photo of Upma.jpg"],
+["42dff1ba1f","a2",5381114,21994,"Upendra Kanda","CC BY 2.0","Bowl of delicious upma (6005013773).jpg"],
+["9ec14378d9","a2",5403108,26100,"SwatiGupta1986","CC BY-SA 4.0","Paper Dosa (South Indian cuisine).jpg"],
+["fea4fe70be","a2",5429208,32828,"amaresh chandra das","CC BY-SA 3.0","Chuda paga.jpg"],
+["fe03367fe2","a2",5462036,31425,"Surya3944","CC BY-SA 4.0","Home made Egg Bhurji.jpg"],
+["174b0873b0","a2",5493461,29469,"Ruth Hartnup from Vancouver, Canada","CC BY 2.0","French toast for breakfast (10294904906).jpg"],
+["e03e672abc","a2",5522930,23017,"1Bongfoodie","CC BY-SA 4.0","Cheese Omelette.jpg"],
+["7b7cb17053","a2",5545947,15082,"Alpha from Melbourne, Australia","CC BY-SA 2.0","Masala Tea and South Indian Filter Coffee.jpg"],
+["afc7bd76e7","a2",5561029,24886,"Sadiikul","CC BY-SA 4.0","Chocolate Milk Shake.jpg"],
+["bacacb2976","a2",5585915,13461,"Karen and Brad Emerson","CC BY 2.0","Iced coffee (7695869458).jpg"],
+["a0b4e2b306","a2",5599376,22041,"Oliver5783","CC BY-SA 4.0","Keema Pav from Pune.png"],
+["0698533f0d","a2",5621417,27251,"Priyanshi pb","CC BY-SA 4.0","Aloo Kulcha.jpg"],
+["327ebe539d","a2",5648668,16822,"Fumikas Sagisavas","CC0","Corn cream soup.jpg"],
+["6ddf08f1fe","a2",5665490,24185,"Andy Li","CC0","Golden turmeric latte - Hello My Moon 2024-04-07.jpg"],
+["979e2ce4ea","a2",5689675,32617,"pelican from Tokyo, Japan","CC BY-SA 2.0","Nasu dengaku (15284831066).jpg"],
+["1beaac50b7","a2",5722292,36391,"Paasikivi","CC BY-SA 4.0","Greek salad and Tzatziki.jpg"],
+["6758e864d8","a2",5758683,28105,"Nikitamusaddi","CC BY-SA 4.0","Jeera Puri sabji.jpg"],
+["80cbcf9221","a2",5786788,40933,"Subhashish Panigrahi","CC BY-SA 4.0","Chudasontula with Dalama.jpg"],
+["4795257ff1","a2",5827721,28296,"Essh2981","CC BY-SA 4.0","Egg-bhurji.jpg"],
+["f7df81a67d","a2",5856017,30529,"Bajinra","CC0","Granola Blueberry Top.jpg"],
+["0848ba6628","a2",5886546,29476,"Mack Male from Edmonton, AB, Canada","CC BY-SA 2.0","Birthday Eggnog Pancakes (3146059995).jpg"],
+["0af2d0bfae","a2",5916022,28392,"HaJunkiyada","CC BY-SA 4.0","Liat Portal for Foodie Disorder - Scrambled Eggs on Whole Grain Toast with Yellow Tomatoes.jpg"],
+["32b3fbff63","a2",5944414,12598,"Ajaybhandariphotography","CC BY-SA 4.0","ABP 3800.jpg"],
+["b19e442c1c","a2",5957012,19063,"Andy L","CC BY-SA 2.0","Bananasplit4.jpg"]];/*END*/
+const PHDIR=false; // true: photos sit on sheets of 12 (pack = sheet, start = place on it); false: they are read out of a few larger pack files
+const phOf=x=>{if(PHN[x.n]!==undefined)return PHN[x.n];const n=x.n.replace(/ at home$/,'');return PHN[n]!==undefined?PHN[n]:x.dish&&typeof DM!=='undefined'&&DM[x.dish]&&PHN[DM[x.dish].n]!==undefined?PHN[DM[x.dish].n]:undefined};
+const phImg=(i,n)=>`<img class="ph" alt="" decoding="async" data-ph="${i}" data-n="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`;
+const dpic=d=>{const i=phOf(d);return i===undefined?art(d):phImg(i,d.n)};
+const phUrl={},phSheet={};
+function photo(i){return phUrl[i]=phUrl[i]||(async()=>{const [file,pack,at,len]=PHF[i];if(PHDIR){const b=await(phSheet[pack]=phSheet[pack]||fetch('photos/s'+pack+'.jpg').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{delete phSheet[pack];throw e})),m=await createImageBitmap(b,at%4*400,(at>>2)*344,400,344),c=document.createElement('canvas');c.width=400;c.height=344;c.getContext('2d').drawImage(m,0,0);return URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
+ const key='photos/'+file+'.jpg',c='caches' in window?await caches.open('akk-photos').catch(()=>null):null,hit=c&&await c.match(key).catch(()=>null);let b=hit&&await hit.blob();
+ if(!b){const res=await fetch('photos-'+pack+'.pack',{headers:{Range:`bytes=${at}-${at+len-1}`}});if(!res.ok)throw 0;b=await res.blob();if(res.status===200)b=b.slice(at,at+len);const sig=new Uint8Array(await b.slice(0,2).arrayBuffer());if(b.size!==len||sig[0]!==255||sig[1]!==216)throw 0;b=new Blob([b],{type:'image/jpeg'});if(c)c.put(key,new Response(b)).catch(()=>{})}
+ return URL.createObjectURL(b)})().catch(e=>{delete phUrl[i];throw e})}
+// a photo loads only when it is about to be seen; if it cannot load (offline), the drawing is shown instead
+function watchPhotos(){const drawn=im=>{const t=document.createElement('template'),n=im.dataset.n;t.innerHTML=art(D.find(d=>d.n===n)||{n});if(im.isConnected)im.replaceWith(t.content)};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);im.onload=()=>im.classList.add('on');im.onerror=()=>drawn(im);photo(+im.dataset.ph).then(u=>{im.src=u}).catch(()=>drawn(im))}),{rootMargin:'300px'});
+ const add=n=>{if(n.nodeType!==1)return;(n.matches('img[data-ph]')?[n]:n.querySelectorAll('img[data-ph]')).forEach(im=>{if(!im.src)io.observe(im)})};
+ add(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(add))).observe(document.body,{childList:true,subtree:true})}
+const phPage=t=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(t);
+const phCredit=d=>{const i=phOf(d);if(i===undefined)return '';const p=PHF[i];return `<p class="note phc">Photo: ${esc(p[4])}, <a href="${esc(phPage(p[6]))}" target="_blank" rel="noopener">${esc(p[5])}</a></p>`};
+function openCredits(){$('#sheet').innerHTML=`<h2 id="dt">Photo credits</h2><p class="note">Photos come from Wikimedia Commons and are free to use with credit. They were cropped and made smaller. A photo shows the kind of dish, so yours may look different.</p>${PHF.map(p=>`<p class="note"><a href="${esc(phPage(p[6]))}" target="_blank" rel="noopener">${esc(p[6].replace(/\.\w+$/,''))}</a><br>${esc(p[4])} · ${esc(p[5])}</p>`).join('')}`;$('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
 const ico=g=>{if(!g)return '🥫';if(g.e==='🍄')return MUSH;const m=/^(\w+):(#\w+)$/.exec(g.e||''),b=g.svg?SVGI[g.svg]:m&&SHAPE[m[1]]?SHAPE[m[1]](m[2]):'';return b?`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`:g.e};
 const ALIAS={};
 Object.entries(ING).forEach(([id,g])=>{ALIAS[id]=id;g.n.toLowerCase().split('/').forEach(x=>{x=x.trim();if(x)ALIAS[x]=id})});
@@ -1326,7 +1901,64 @@ congee|🥣|Ginger rice porridge|40|rice ginger|springonion soysauce mushroom pe
 #Japanese
 tamagotoast|🍳|Egg mayo sandwich|15|egg bread mayo|cucumber blackpepper|18,420,30,2,0|bs||2|Boil the eggs for 10 minutes and peel.~Mash with mayo and pepper.~Fill soft bread.
 #Korean
-gilgeori|🥪|Korean street toast|15|egg cabbage carrot bread|butter cheese ketchup sugar|18,400,40,2,0|bs|c|2|Mix the eggs with shredded cabbage and carrot.~Cook as a square omelette.~Sandwich in buttered or dry-toasted bread.`.trim().split('\n').forEach(l=>{if(l[0]==='#'){grp=l.slice(1);return}
+gilgeori|🥪|Korean street toast|15|egg cabbage carrot bread|butter cheese ketchup sugar|18,400,40,2,0|bs|c|2|Mix the eggs with shredded cabbage and carrot.~Cook as a square omelette.~Sandwich in buttered or dry-toasted bread.
+#North Indian
+masalachai|☕|Masala chai|10|tea milk sugar|ginger cardamom|3,110,15,1,0|bs|c|1|Boil water with crushed ginger and cardamom.~Add tea and sugar and simmer for 2 minutes.~Add milk, bring to a boil and strain.
+saltlassi|🥛|Namkeen lassi|5|curd|cumin mint|5,110,9,1,0|ls|f|1|Whisk chilled curd with cold water and salt.~Stir in roasted cumin and mint.~Serve cold.
+jaljeera|🥤|Jaljeera|5|mint lemon cumin|tamarind|0,30,7,1,1|s|f|1|Blend the mint with roasted cumin and black salt.~Stir into cold water with lemon juice.~Serve over ice.
+thandai|🥛|Thandai|15|milk nuts sugar|saffron cardamom saunf blackpepper|8,280,30,1,0|s|i|2|Grind the nuts and spices to a smooth paste with a little milk.~Stir into cold milk with sugar.~Strain if you like and serve chilled.
+kahwa|🍵|Kashmiri kahwa|10|tea cardamom sugar|saffron nuts|1,60,12,1,0|sn|f|2|Simmer cardamom and saffron in water.~Add green tea, rest 2 minutes and strain.~Sweeten and top with slivered nuts.
+attahalwa|🍮|Atta halwa|15|atta ghee sugar|nuts cardamom|5,420,52,2,0|sn|ci|0|Roast the atta in ghee on low heat until brown and fragrant.~Carefully add hot water with the sugar.~Stir until it leaves the pan.
+laukihalwa|🍮|Lauki halwa|30|lauki milk sugar ghee|nuts cardamom|6,310,40,1,0|sn|c|0|Grate the lauki and squeeze out the water.~Cook in ghee, then simmer in milk until thick.~Add sugar and cardamom.
+makhanakheer|🍮|Makhana kheer|20|makhana milk sugar|nuts cardamom saffron|9,280,38,1,0|sn|c|0|Roast the makhana and crush half of it.~Simmer in milk until thick.~Add sugar and cardamom.
+shahitukda|🍞|Shahi tukda|25|bread milk sugar ghee|nuts saffron cardamom|9,440,54,2,0|n|i|2|Toast the bread in ghee until crisp.~Simmer the milk with sugar until thick.~Pour over the bread and top with nuts.
+malpua|🥞|Malpua|25|maida milk sugar ghee|saunf cardamom nuts|7,430,58,2,0|n|i|2|Mix a smooth, pourable batter of maida and milk.~Fry small pancakes in ghee until golden.~Dip in warm sugar syrup.
+besanladoo|🟡|Besan ladoo|25|besan ghee sugar|cardamom nuts|6,350,36,2,0|s|i|1|Roast the besan in ghee on low heat for 15 minutes, stirring.~Cool until just warm and mix in powdered sugar.~Shape into balls.
+rasmalai|🍮|Rasmalai|0|chhena milk sugar|saffron nuts cardamom|10,300,34,1,0|n|i|2|
+badamhalwa|🍮|Badam halwa|0|nuts ghee sugar|saffron|8,440,38,2,0|n|i|2|
+#Gujarati & Rajasthani
+shrikhandh|🍮|Shrikhand|10|greekyogurt sugar|saffron cardamom pistachio|9,280,42,1,0|ln|i|1|Whisk thick, drained curd with powdered sugar until smooth.~Stir in saffron soaked in warm milk.~Chill and top with pistachios.
+#South Indian
+filtercoffeehot|☕|Filter coffee|10|coffee milk sugar||4,110,14,1,0|bs|c|1|Brew a strong decoction in the filter.~Heat the milk with sugar.~Mix and pour between two cups to froth.
+panakam|🥤|Panakam|5|jaggery lemon|cardamom ginger blackpepper|0,90,23,1,0|s|f|0|Dissolve the jaggery in cold water and strain.~Add lemon juice, cardamom and dry ginger.~Serve cool.
+sweetpongal|🍚|Sweet pongal|30|rice moong jaggery ghee|nuts raisins cardamom|8,430,72,2,0|bs|ci|1|Cook rice and moong dal until very soft.~Stir in melted, strained jaggery.~Finish with ghee and fried cashews.
+coconutladoo|⚪|Coconut ladoo|15|drycoconut condensedmilk|cardamom|4,260,28,1,0|s|i|1|Warm the coconut with condensed milk, stirring until it comes together.~Cool a little.~Roll into balls and coat with coconut.
+coconutkheer|🍮|Coconut milk kheer|30|coconutmilk rice jaggery|cardamom nuts|4,330,46,1,0|sn|f|0|Cook the rice until very soft.~Stir in strained jaggery and take off the heat.~Add thick coconut milk and warm gently.
+#Maharashtrian & Goan
+kokumsharbat|🥤|Kokum sharbat|5|kokum sugar|cumin|0,80,20,1,0|s|f|1|Soak the kokum in warm water and squeeze out the juice.~Add sugar and roasted cumin.~Top up with cold water.
+#Continental
+bananashake|🥤|Banana milkshake|5|banana milk|honey nuts|9,260,40,1,0|bs||1|Blend a ripe banana with cold milk until frothy.~Sweeten only if needed.
+mangoshake|🥤|Mango milkshake|5|mango milk|sugar|8,270,44,1,0|bs|i|1|Blend ripe mango with cold milk.~Taste before adding sugar.~Serve cold.
+strawshake|🥤|Strawberry milkshake|5|strawberry milk sugar|icecream|8,240,36,1,0|s|i|2|Blend the strawberries with sugar first.~Add cold milk and blend again.
+chikooshake|🥤|Chikoo milkshake|5|chikoo milk||8,260,42,1,0|s||1|Peel and seed ripe chikoo.~Blend with cold milk until smooth.
+dateshake|🥤|Dates and almond milkshake|10|dates nuts milk||11,320,48,1,0|bs||2|Soften the dates in a little warm milk.~Blend with the almonds and cold milk until smooth.
+chocoshake|🥤|Chocolate milkshake|5|chocolate milk|icecream|10,340,42,2,0|s|i|2|Melt the chocolate in a little hot milk.~Blend with cold milk and ice.
+coldcoffee|🥤|Cold coffee|5|coffee milk sugar|icecream|8,200,28,1,0|s|i|2|Dissolve the coffee and sugar in a spoon of hot water.~Blend with cold milk and ice until frothy.
+hotchoc|☕|Hot chocolate|8|milk chocolate|sugar|10,290,32,1,0|sn|ci|2|Warm the milk without boiling it.~Whisk in chopped chocolate until smooth.
+gingertea|🍵|Lemon ginger tea|8|ginger lemon|honey mint|0,25,6,1,0|bsn|f|1|Simmer sliced ginger in water for 5 minutes.~Strain and add lemon juice.
+mintlemonade|🍹|Mint lemonade|5|lemon mint sugar||0,90,23,1,0|s|f|1|Crush the mint with sugar.~Add lemon juice and cold water.~Serve over ice.
+orangejuice|🍊|Fresh orange juice|5|orange||2,110,26,1,0|bs|f|1|Squeeze the oranges.~Drink straight away.
+pinejuice|🍍|Pineapple juice|5|pineapple|mint ginger|1,130,32,1,0|bs|f|1|Blend the pineapple with a little cold water.~Strain if you like and serve cold.
+abcjuice|🥤|Apple, beetroot and carrot juice|10|apple beetroot carrot|ginger lemon|2,140,33,1,0|bs|f|2|Chop everything small.~Blend with a cup of water.~Strain and add lemon.
+berrysmoothie|🥤|Strawberry banana smoothie|5|strawberry banana curd||8,220,40,1,0|bs|f|2|Blend everything until thick and smooth.~Thin with cold water if needed.
+almondsmoothie|🥤|Almond milk banana smoothie|5|banana almondmilk|chia dates|5,220,40,1,0|bs|f|2|Blend the banana with cold almond milk.~Stir in chia and rest 5 minutes if you like it thick.
+papayasmoothie|🥤|Papaya smoothie|5|papaya curd|honey lemon|6,170,30,1,0|bs|f|2|Blend ripe papaya with chilled curd.~Add a squeeze of lemon.
+coconutcooler|🥥|Coconut water and mint cooler|5|tendercoconut mint lemon||1,60,13,1,0|s|f|1|Stir lemon juice and torn mint into chilled coconut water.~Serve at once.
+fruitcustard|🍮|Fruit custard|15|milk cornflour sugar banana apple|pomegranate grapes|8,280,50,1,0|sn|ci|1|Mix cornflour or custard powder with a little cold milk.~Stir into hot, sweet milk until it thickens.~Cool, then fold in the fruit.
+fruitcream|🍨|Fruit cream|8|cream banana apple sugar|grapes pomegranate nuts|3,350,38,1,0|sn|i|2|Whip chilled cream with sugar until just thick.~Fold in chopped fruit.~Serve cold.
+brownie|🍫|Chocolate brownie|35|chocolate maida butter egg sugar|walnuts|6,390,46,2,0|sn|i|2|Melt the chocolate with butter.~Beat in sugar and eggs, then fold in maida.~Bake at 180°C for about 20 minutes.
+egglessbrownie|🍫|Eggless brownie|35|chocolate maida butter curd sugar|walnuts|6,380,48,2,0|sn|i|2|Melt the chocolate with butter and cool a little.~Mix in curd and sugar, then maida and a pinch of baking soda.~Bake at 180°C for about 22 minutes.
+chocomoussec|🍫|Chocolate mousse|15|chocolate cream||5,380,30,2,0|n|i|2|Melt the chocolate and cool until just warm.~Fold into softly whipped cream.~Eat now, or chill to set it firmer.
+applecrumble|🍎|Apple crumble|40|apple oats butter sugar|walnuts maida|4,360,52,2,0|n|ci|0|Toss sliced apple with a little sugar and cinnamon.~Rub oats, butter and sugar into crumbs and scatter over.~Bake at 180°C for 30 minutes.
+caramelcustard|🍮|Caramel custard|45|egg milk sugar||10,270,36,1,0|n|i|2|Melt sugar until amber and pour into a bowl.~Whisk eggs, milk and sugar, strain and pour on top.~Steam gently for 30 minutes and cool.
+sundae|🍨|Ice cream sundae|5|icecream chocolate|banana nuts strawberry|7,420,50,2,0|sn|i|2|Scoop the ice cream into a bowl.~Pour over melted chocolate.~Top with fruit and nuts.
+dateladoo|🟤|Dates and nut ladoo|15|dates nuts|sesame drycoconut|5,220,30,1,0|sn|f|1|Roast and roughly chop the nuts.~Mash soft dates in a warm pan.~Mix, cool a little and roll into balls.
+nicecream|🍨|Banana ice cream|5|banana|peanutbutter dates|3,200,40,1,0|sn|f|0|Use bananas that were sliced and frozen earlier.~Blend, scraping down, until creamy like soft ice cream.~Eat at once.
+bubbletea|🧋|Bubble tea|0|tea milk sugar sabudana||3,280,55,1,0|s|i|2|
+limesoda|🥤|Fresh lime soda|0|lemon sugar|mint|0,90,22,1,0|ls|f|1|
+sugarcanej|🥤|Sugarcane juice|0|sugar lemon|ginger mint|0,180,45,1,0|s|f|1|
+cheesecake|🍰|Cheesecake|0|cheesespread biscuits egg sugar|strawberry|7,430,38,2,0|n|i|3|
+chocolatecake|🍰|Chocolate cake|0|cake chocolate||6,410,52,2,0|sn|i|2|`.trim().split('\n').forEach(l=>{if(l[0]==='#'){grp=l.slice(1);return}
  const [id,e,n,min,req,opt,nu,sl,tg,tier,st]=l.split('|'),[p,kcal,c,h,sp]=nu.split(',').map(Number),w=x=>x?x.split(' '):[];
  const b={e,n,cu:grp,p,kcal,c,h,sp,sl:[...sl].map(x=>x==='n'?'late':x),tg:[...tg].map(x=>({c:'comfort',f:'fresh',i:'indulgent'})[x]).filter(Boolean)};
  if(+min)D.push({...b,id,t:'cook',min:+min,req:w(req),opt:w(opt),st:st.split('~')});
@@ -1349,6 +1981,12 @@ D.forEach(d=>{if(d.t!=='cook')return;for(const h in WAIT)if(WAIT[h].split(' ').i
 const waitW=d=>CHILL.includes(d.id)?'chilling':'soaking',tm=d=>d.t==='cook'?d.min+' min'+(d.wait?' + '+waitW(d):''):'To order';
 const inTime=(d,l)=>!l||d.min<=l&&!d.wait;
 const DM=Object.fromEntries(D.map(d=>[d.id,d]));
+// the four groups shown on screen: full meal, light bites, something to drink, something sweet
+const DRINK=/lassi$|smoothie|chaas|sharbat|shikanji|coffee|latte|aam panna|cooler|doodh|sol kadhi|\bchai$|\btea$|milkshake|juice|lemonade|thandai|jaljeera|panakam|kahwa|hot chocolate|lime soda/,SWEET=/halwa$|kheer$|jamun|rasgulla|rasmalai|sandesh|mishti doi|payasam|^jalebi|kulfi|rabri|phirni|kesari|mysore pak|^churma|ladoo|modak|tiramisu|panna cotta|bingsu|cake$|shikran|date and nut|shahi tukda|malpua|shrikhand|sweet pongal|custard|fruit cream|brownie|mousse|crumble|sundae|ice cream|parfait|chia pudding/,
+ LIGHT=/soup|salad|tikka|tandoori|\b65$|kebab|momos|dumpling|spring roll|tempura|karaage|gyoza|lollipop|pakora|koliwada|raita|chaat|cutlet|crispy corn|bok choy|chilli (chicken|paneer|mushroom)$|manchurian$|yakitori|garlic prawns|grilled veg|mushroom stir|sprout stir|fish fry|rava fry|pepper chicken fry|liver fry|amritsari|toast$/,FULL=/ with (\w+ )?(roti|rice|naan|bhakri|chapati|kulcha|paratha)|rice bowl|noodle soup|burger|roll$|french toast|paneer dosa|biryani|masala with|^hakka/;
+const groupOf=d=>{const n=d.n.toLowerCase();return DRINK.test(n)?'drink':SWEET.test(n)&&!/pancake/.test(n)?'sweet':FULL.test(n)?'meal':LIGHT.test(n)&&!(d.sl.includes('b')&&/toast/.test(n))||!d.sl.some(x=>'bld'.includes(x))?'light':'meal'};
+D.forEach(d=>d.g=groupOf(d));
+const GN={meal:'Full meal',light:'Light bites',drink:'Something to drink',sweet:'Something sweet'},GO={b:['meal','drink','light','sweet'],l:['meal','light','drink','sweet'],d:['meal','light','drink','sweet'],s:['light','drink','sweet','meal'],late:['light','drink','sweet','meal']};
 // a non-veg dish is one built on meat, fish or egg (a dash of fish sauce doesn't count)
 const isNV=d=>d.req.some(i=>ING[i].cat==='Meat & fish'||['egg','duckegg','quailegg','leftchicken','nuggets'].includes(i));
 const sameDish=(a,b)=>a===b||a==='o-'+b||b==='o-'+a||(DM[a]&&DM[b]&&DM[a].n===DM[b].n);
@@ -1878,15 +2516,20 @@ function recommend(){const c=ctx();
  // still short of three: anything else that fits, then anything at all
  for(const l of [ok,wide,all])for(let i=out.length;i<3;i++)take(l.filter(x=>c.ch.has('nocook')?x.d.t==='order':x.d.t==='cook'&&inTime(x.d,c.lim)),'Another idea');
  // safety validator: re-check every ingredient that will be shown
- return {c,rest:ok,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
+ return {c,rest:ok,all,out:out.filter(x=>x.ck.used.every(i=>!bad(i)))}}
 // a different reason on each card where possible
 function pickReasons(out,c){const seen=new Set(),key=r=>r.replace(/\d+/g,'').slice(0,9);return out.map(x=>{const r=reasons(x,c),w=r.find(t=>!seen.has(key(t)))||r[0]||'';seen.add(key(w));return w})}
 
-function renderNow(){const r=recommend(),{c}=r,first=r.out,l=first.length?moreIdeas(r,Math.max(0,moreN-first.length)+1):[],out=[...first,...l].slice(0,moreN);last=out;S.cur=out.slice(0,10).map(x=>x.d.id);saveLocal();
+// each group is filled on its own: food follows the meal and filters, drinks and sweets are offered at any time
+function groups(){const r=recommend(),{c}=r,order=GO[c.slot],taken=[];
+ return order.map((g,i)=>{const n=(i?2:4)+(moreG[g]||0),any=g==='drink'||g==='sweet',first=any?[]:r.out.filter(x=>x.d.g===g);let rest=(any?r.all:r.rest).filter(x=>x.d.g===g&&!(c.slot==='late'&&/coffee|chai|kahwa|\btea$/i.test(x.d.n)&&!/ginger/i.test(x.d.n)));
+  if(any&&S.ctx.cui){const y=rest.filter(x=>x.d.cu===S.ctx.cui);if(y.length>1)rest=y}
+  const l=[...first,...moreIdeas({c,out:first,rest,any},Math.max(0,n-first.length)+1)];return {g,l:l.slice(0,n),more:l.length>n}}).filter(x=>x.l.length)}
+function renderNow(){const c=ctx(),gs=groups(),out=gs.flatMap(x=>x.l);last=out;S.cur=out.map(x=>x.d.id);saveLocal();
  $('#banner').innerHTML=(S.ex?`<div class="banner try"><span>These ideas use an example kitchen, not yours.</span><button type="button" data-a="setup">Set up yours</button></div>`:'')+(c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'');
- $('#moreb').hidden=first.length+l.length<=moreN;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
- $('#cards').innerHTML=out.map((x,i)=>{const d=x.d,n=x.miss.length;return `<article class="dishw"><button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d):'₹'.repeat(d.tier)} · ${d.kcal} kcal</span>${n?`<span class="d need">Need ${n} item${n>1?'s':''}</span>`:''}</button>${heart(d.id,d.n)}</article>`}).join('')}
+ let i=-1;const card=x=>{i++;const d=x.d,n=x.miss.length;return `<article class="dishw"><button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d):'₹'.repeat(d.tier)} · ${d.kcal} kcal</span>${n?`<span class="d need">Need ${n} item${n>1?'s':''}</span>`:''}</button>${heart(d.id,d.n)}</article>`};
+ $('#cards').innerHTML=gs.map(x=>`<section class="grp"><div class="gh"><h2>${GN[x.g]}</h2><button type="button" class="link" data-a="seeall" data-v="${x.g}">See all</button></div><div class="dishes">${x.l.map(card).join('')}</div>${x.more?`<button type="button" class="ghost gm" data-a="moreg" data-v="${x.g}">Show more</button>`:''}</section>`).join('')}
 let shownSlot='';
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();shownSlot=c.slot;$('#h1').textContent=ASK[c.slot];$('#meals').innerHTML=MEALS.map(([k,,l])=>`<button type="button" data-a="meal" data-v="${k}" aria-pressed="${c.slot===k}">${l}</button>`).join('');
  const chipOn=k=>+(k==='post'?c.post:ch.has(k)); // the chosen one moves to the front so it is always in view
@@ -2083,7 +2726,7 @@ function setupDone(){Object.assign(S.prof,{diet:su.diet,all:su.all.filter(a=>alg
 
 function toast(msg,fn){undoFn=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)}
 // ---- the full list of dishes, only ever showing what this person can eat ----
-const bw={q:'',cu:'',k:'',ings:[],me:'',mx:0,so:'az'};
+const bw={q:'',cu:'',k:'',ings:[],me:'',mx:0,so:'az',g:''};
 // closing a dish opened from the full list goes back to that list, at the same place
 let ret=null,ovPushed=false,ovClosing=false;
 const syncHearts=()=>document.querySelectorAll('.heart').forEach(b=>{const s=isSaved(b.dataset.k);b.setAttribute('aria-pressed',s);b.textContent=s?'♥':'♡'});
@@ -2097,16 +2740,18 @@ function watchSheet(){const ov=$('#ov');
  addEventListener('popstate',()=>{ovPushed=false;if(ovClosing)ovClosing=false;else if(ov.hidden)return;else if(setupOn&&su.i>0){su.i--;drawSetup()}else closeSheet();if(!ov.hidden)ovPush()})}
 const canEat=()=>{const seen=new Set();return [...D.filter(d=>d.t==='cook'),...D.filter(d=>d.t!=='cook')].filter(d=>!S.never.includes(d.id)&&check(d)&&!seen.has(d.n)&&seen.add(d.n))};
 function findDishes(q){const t=q.toLowerCase().replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/,'').replace(/\s+(recipe|please)$/,'').trim();return t.length<4||/^(spicy|quick|fresh|light|healthy|cold|simple|mixed|cheesy|warm|creamy|clear|crispy|leftover|high-protein)\b/.test(t)&&t.split(' ').length<3||CUIRE.some(([,r])=>r.test(t))||t.split(/\s+/).length>5?[]:D.filter(d=>(' '+d.n.toLowerCase()).includes(' '+t))}
-function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/i,'').replace(/\s+(recipe|please)$/i,''),cu:'',k:'',ings:[],me:'',mx:0,so:'az'});
+function openBrowse(q,g=''){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|i feel like|order|show me|how to make|recipe for|make)\s+/i,'').replace(/\s+(recipe|please)$/i,''),cu:'',k:'',ings:[],me:'',mx:0,so:'az',g});
  const o=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
- $('#sheet').innerHTML=`<h2 id="dt">All dishes</h2><p class="note">Only dishes that fit your diet and allergies.</p><form class="ask" id="bform" style="margin:12px 0"><input id="bq" type="search" placeholder="Search, e.g. biryani" aria-label="Search dishes" value="${esc(bw.q)}"></form><div class="ctx" style="margin-bottom:12px"><label>Cuisine<select id="bcu">${o([['','All cuisines'],...CUIS.map(k=>[k,k])],'')}</select></label><label>Meal<select id="bme">${o([['','Any meal'],...Object.entries(SLOTN)],'')}</select></label><label>Cooking time<select id="bmx">${o([['0','Any time'],['10','Up to 10 min'],['15','Up to 15 min'],['30','Up to 30 min'],['45','Up to 45 min']],'0')}</select></label><label>Sort by<select id="bso">${o([['az','Name'],['min','Quickest first'],['kcal','Fewest calories'],['p','Most protein']],'az')}</select></label>${['nonveg','egg'].includes(S.prof.diet)?`<label>Show<select id="bk">${o([['','Veg and non-veg'],['nv','Non-veg'],['v','Veg']],S.prof.diet==='nonveg'&&!bw.q&&nvMode()==='nonveg'?(bw.k='nv'):'')}</select></label>`:''}</div><p class="note" id="bn" role="status"></p><div id="bl"></div><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
+ $('#sheet').innerHTML=`<h2 id="dt">All dishes</h2><p class="note">Only dishes that fit your diet and allergies.</p><form class="ask" id="bform" style="margin:12px 0"><input id="bq" type="search" placeholder="Search, e.g. biryani" aria-label="Search dishes" value="${esc(bw.q)}"></form><div class="ctx" style="margin-bottom:12px"><label>Type<select id="bg">${o([['','Everything'],...Object.entries(GN)],g)}</select></label><label>Cuisine<select id="bcu">${o([['','All cuisines'],...CUIS.map(k=>[k,k])],'')}</select></label><label>Meal<select id="bme">${o([['','Any meal'],...Object.entries(SLOTN)],'')}</select></label><label>Cooking time<select id="bmx">${o([['0','Any time'],['10','Up to 10 min'],['15','Up to 15 min'],['30','Up to 30 min'],['45','Up to 45 min']],'0')}</select></label><label>Sort by<select id="bso">${o([['az','Name'],['min','Quickest first'],['kcal','Fewest calories'],['p','Most protein']],'az')}</select></label>${['nonveg','egg'].includes(S.prof.diet)?`<label>Show<select id="bk">${o([['','Veg and non-veg'],['nv','Non-veg'],['v','Veg']],S.prof.diet==='nonveg'&&!bw.q&&nvMode()==='nonveg'?(bw.k='nv'):'')}</select></label>`:''}</div><p class="note" id="bn" role="status"></p><div id="bl"></div><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
  $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0;drawBrowse();
- $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bmx').addEventListener('change',e=>{bw.mx=+e.target.value;drawBrowse()});$('#bso').addEventListener('change',e=>{bw.so=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
+ $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bg').addEventListener('change',e=>{bw.g=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bmx').addEventListener('change',e=>{bw.mx=+e.target.value;drawBrowse()});$('#bso').addEventListener('change',e=>{bw.so=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
 // for sorting: soaking counts as time, and dishes to order come last
 const mins=d=>d.t==='cook'?d.min+(d.wait||0)*60:9999;
-function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||fscore(q,d.n)>=50||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
+function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||fscore(q,d.n)>=50||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.g||d.g===bw.g)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
  $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}${bw.ings.length?` with ${bw.ings.map(i=>ING[i].n.toLowerCase()).join(every.length?' and ':' or ')}`:''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
- $('#bl').innerHTML=l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
+ l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n));const brow=d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`;
+ // with everything shown, the list is split into the same four groups
+ $('#bl').innerHTML=bw.g?l.map(brow).join(''):Object.keys(GN).map(g=>{const y=l.filter(d=>d.g===g);return y.length?`<h3 class="bgh">${GN[g]} <span class="note">${y.length}</span></h3>${y.map(brow).join('')}`:''}).join('')}
 // Swiggy's iPhone app opens swiggy.com links only for some pages; its search page is not one of them, so there we open the app's home and copy the dish name.
 function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=window.top!==window){const q=encodeURIComponent(n),web='https://www.swiggy.com/search?query='+q,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1),and=/Android/.test(ua);
  const app=ios?'https://www.swiggy.com/':and&&!framed?`intent://www.swiggy.com/search?query=${q}#Intent;scheme=https;package=in.swiggy.android;S.browser_fallback_url=${encodeURIComponent(web)};end`:web;
@@ -2335,7 +2980,7 @@ const placeOk=p=>!p.ing.some(i=>{const b=bad(i);return b&&b!=='dislike'});
 const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const mlink=(q,t)=>`<a class="ext" href="${esc(maps(q))}" target="_blank" rel="noopener">${t}</a>`;
 const shortN=n=>n.replace(/ (with|at home|and) .*$| at home$/,'');
-const placePic=p=>{const w=p.w[0];return art({n:w,key:'place'})};
+const placePic=p=>{const w=p.w[0],k=p.k.toLowerCase(),c=Object.keys(PHN).filter(n=>(' '+n.toLowerCase()).includes(' '+w)&&(/chick|mutt|lamb|fish|prawn|crab|meat|keema|beef|pork|egg|kebab|murg|gosht|nihari|haleem|duck/.test(k+w)||!D.some(d=>d.n===n&&isNV(d)))).map(n=>[n,n.toLowerCase().split(' ').filter(x=>k.includes(x)).length*10-n.length/10]).sort((a,b)=>b[1]-a[1])[0];return c?phImg(PHN[c[0]],w):art({n:w,key:'place'})};
 // on phones the Swiggy app opens; the name is copied because its search cannot always be opened directly
 function orderLink(n){const m=/href="([^"]+)"/.exec(swiggy(n));return `<a class="ext" href="${m[1]}" data-copy="${esc(n)}"${m[1].startsWith('intent')?'':' target="_blank" rel="noopener"'}>Order on Swiggy</a>`}
 const placeRow=(p,k)=>`<div class="place"><span class="ppic" aria-hidden="true">${placePic(p)}</span><div><b>${esc(p.n)}</b><br><span class="note">${esc([p.k,[p.area,k==='f'||k==='o'?'':p.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${p.note&&!(k==='f'&&/Swiggy/.test(p.note))?`<br><span class="pnote">${esc(p.note)}</span>`:''}<br>${p.t&&k!=='f'?orderLink(p.n.replace(/ \(.*/,'')):''}${p.t==='o'||p.t==='c'||k==='o'?'':`<a class="ext" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(p.n+' '+p.area+' '+p.city)}" target="_blank" rel="noopener">Directions</a>`}</div>${heart('p:'+p.id,p.n)}</div>`;
@@ -2379,17 +3024,17 @@ function answer(v){const t=v.toLowerCase().replace(/[?!.]|\b\d+\b/g,' ').replace
   const w=ci?q.replace(ci[0],'').trim():q;if(city||/\b(restaurants?|near me|where|eat out|famous|(top|most) order)/.test(t)||Object.values(PLACE).some(p=>p.w.some(x=>w.length>3&&(w.includes(x)||x.includes(w))))){if(city&&S.prof.city!==city){S.prof.city=city;commit('profile')}openPlaces(w,ord?'o':'f');return true}}
  return false}
 // the rest of the list after the first three picks: same filters, best first, and not all alike
-let moreN=10,lastPick='';
-function moreIdeas({c,out,rest},n){const got=[],shown=out.map(x=>x.d),noc=c.ch.has('nocook'),pool=rest.filter(x=>x.d.sl.includes(c.slot)&&(noc?x.d.t==='order':x.d.t==='cook'&&inTime(x.d,c.lim))&&x.ck.used.every(i=>!bad(i))).map(x=>({x,m:shown.reduce((a,d)=>Math.max(a,alike(x.d,d)),0)}));
+let moreG={},lastPick='';
+function moreIdeas({c,out,rest,any},n){const got=[],shown=out.map(x=>x.d),noc=c.ch.has('nocook'),pool=rest.filter(x=>(any||x.d.sl.includes(c.slot))&&(noc?x.d.t==='order':x.d.t==='cook'&&inTime(x.d,c.lim))&&x.ck.used.every(i=>!bad(i))).map(x=>({x,m:shown.reduce((a,d)=>Math.max(a,alike(x.d,d)),0)}));
  while(got.length<n){let b=null,bs=-9;pool.forEach(y=>{const v=y.x.s-y.m*.25;if(!y.off&&v>bs){bs=v;b=y}});if(!b)break;b.off=1;if([...shown,...got.map(g=>g.d)].some(d=>sameDish(d.id,b.x.d.id)))continue;got.push(b.x);pool.forEach(y=>{if(!y.off)y.m=Math.max(y.m,alike(y.x.d,b.x.d)*.8)})}
  return got}
 function openDetail(x){const d=x.d,c=ctx(),need=d.t==='cook'?d.req.filter(i=>!inP(i)):[];
- let h=`<div class="head"><div class="pic">${dpic(d)}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
+ let h=`<div class="head"><div class="pic">${dpic(d)}</div><div><div class="kind">${esc(x.label||GN[d.g]||"")}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
  <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make${d.wait?`, plus ${d.wait===8?waitW(d)+' overnight':d.wait+' hours of '+waitW(d)} first${d.req.some(i=>BEANS.includes(i))&&d.id!=='falafelwrap'?'. Skip the soaking if you use canned or already cooked beans':''}`:''}.`:''}</p>`;
  if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip ${x.ck.drop.length>1?'them':'it'} in the steps.</p>`:''}${need.length?`<h3>Buy what's missing</h3>${need.map(i=>buyRow({id:i})).join('')}<p><button type="button" class="ghost" data-a="shopadd" data-ids="${need.join(' ')}">Add to shopping list</button></p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><details class="fold"><summary>Order it or eat out instead</summary>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
  else{h+=`<h3>How to order</h3><p>Search for this dish and pick a well-rated place with a delivery time that suits you.</p>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}${swiggy(d.n)}<p class="note">Typical price: ${'₹'.repeat(d.tier)}. Live prices and delivery times show in the delivery app.</p>`}
- h+=eatOut(d)+(d.t==='cook'?'</details>':'');
+ h+=phCredit(d)+eatOut(d)+(d.t==='cook'?'</details>':'');
  h+=`<div class="acts stick"><button type="button" data-a="ate-d">I ate this</button><button type="button" class="ghost" data-a="skip-d">Not today</button></div><p style="margin:10px 0 0"><button type="button" class="link" data-a="never-d">Never suggest this again</button></p>`;
  $('#sheet').innerHTML=h;$('#ov').hidden=false;$('#ov').cur=x;$('#sheet').scrollTop=0;$('#ovx').focus({preventScroll:true})}
 function openFood(it){pending={it,por:1,when:'now'};drawFood()}
@@ -2416,7 +3061,7 @@ function picOk(ch){try{const c=picOk.c||(picOk.c=document.createElement('canvas'
 const NEWPIC={'🫓':['round:#e2bd82','🥞'],'🫑':['round:#4a9a3a','🥗'],'🫐':['bowl:#4a5ac8','🍇'],'🫒':['bowl:#7a8a3a','🥗'],'🫘':['bowl:#9a5a34','🍲'],'🫙':['jar:#c98a4a','🥣'],'🫧':['bowl:#d9a24a','🥙'],'🫚':['root:#d9b06a','🥣'],'🫛':['pod:#5aa83c','🥗']};
 function oldPics(ok=picOk){if(!ok('🍎'))return 0;const no=Object.keys(NEWPIC).filter(k=>!ok(k)),fix=o=>{if(no.includes(o.e))o.e=NEWPIC[o.e][1]};if(!no.length)return 0;
  Object.values(ING).forEach(g=>{if(no.includes(g.e))g.e=NEWPIC[g.e][0]});D.forEach(fix);LOGGABLE.forEach(fix);S.meals.forEach(fix);return no.length}
-function start(){S=load();oldPics();watchSheet();
+function start(){watchPhotos();S=load();oldPics();watchSheet();
  $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;if(answer(v)){$('#q').value='';return}if(/^(i )?(just )?(ate|log)\s+\S/i.test(v)||(/^(i )?(just )?had\s+\S/i.test(v)&&!/gym|work ?out|\brun\b|yoga|walk|exercis|\bday\b/i.test(v)&&readEaten(v).some(e=>e.l[0]&&e.l[0].s>=55))){$('#q').value='';location.hash='#log';show();$('#fq').value=v.replace(/^(i )?(just )?(ate|had|log)\s+/i,'');renderFoods();return}if(findDishes(v).length){$('#q').value='';openBrowse(v);return}const got=parse(v);if(!got.length&&v.length>3){const m=matchFoods(v).find(y=>y.x.dish&&check(DM[y.x.dish]));if(m&&m.s>=50){$('#q').value='';openBrowse(v);return}}$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
 $('#padd').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#ptext').value);if(!r.length){toast('Type what you have, separated by commas.');return}
  r.forEach(x=>x.id?addP([x.id]):addCustom(x.n));commit('pantry');toast('Added '+r.map(x=>x.id?ING[x.id].n.toLowerCase():x.n).join(', ')+'.');$('#ptext').value='';skip.clear();render()});
@@ -2438,20 +3083,22 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(m[t.id]){m[t.id](t.value);C.at=Date.now();if(t.id==='c-act'||t.id==='c-ago')C.actAt=Date.now();turnOver();saveLocal()}else return;skip.clear();render()});
  document.addEventListener('click',e=>{if((e.target===$('#ov')||e.target.className==='ovbar')&&setupOn)return;if(e.target===$('#ov')||e.target.className==='ovbar'){closeSheet();return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k);ctxOpen=false;$('#chips').scrollLeft=0; // one at a time; tap again to clear
-   C.chips=[...C.chips.filter(y=>y==='nocook'),...(on?(k==='post'?['nopost']:[]):[k])];C.tmax=0;moreN=10;C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
+   C.chips=[...C.chips.filter(y=>y==='nocook'),...(on?(k==='post'?['nopost']:[]):[k])];C.tmax=0;moreG={};C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
   const a=b.dataset.a,x=last[+b.dataset.i],P=S.prof;
   if(a==='open')openDetail(x);
-  else if(a==='way'){$('#heard').textContent='';const C=S.ctx,o=b.dataset.v==='order';C.chips=C.chips.filter(k=>k!=='nocook'&&!(o&&k==='quick'));if(o)C.chips.push('nocook');C.at=Date.now();moreN=10;skip.clear();saveLocal();render()}
+  else if(a==='way'){$('#heard').textContent='';const C=S.ctx,o=b.dataset.v==='order';C.chips=C.chips.filter(k=>k!=='nocook'&&!(o&&k==='quick'));if(o)C.chips.push('nocook');C.at=Date.now();moreG={};skip.clear();saveLocal();render()}
   else if(a==='ctx-clear'){Object.assign(S.ctx,{act:'rest',hunger:'hungry',mood:'',cui:'',nv:'',tmax:0,at:Date.now(),chips:S.ctx.chips.filter(k=>k==='nocook')});ctxOpen=false;skip.clear();saveLocal();render()}
   else if(a==='browse')openBrowse();
-  else if(a==='meal'){const v=b.dataset.v,C=S.ctx;ctxOpen=false;C.when=v===slotAt(new Date().getHours())?'auto':v;C.at=Date.now();moreN=10;turnOver();skip.clear();saveLocal();render()}
+  else if(a==='meal'){const v=b.dataset.v,C=S.ctx;ctxOpen=false;C.when=v===slotAt(new Date().getHours())?'auto':v;C.at=Date.now();moreG={};turnOver();skip.clear();saveLocal();render()}
   else if(a==='save')toggleSave(b.dataset.k);
   else if(a==='pick'){const l=savedDishes().filter(d=>check(d)),fit=l.filter(d=>d.sl.includes(ctx().slot)),p=(fit.length?fit:l).filter((d,i,y)=>y.length<2||d.id!==lastPick),d=p[Math.floor(Math.random()*p.length)];lastPick=d.id;openDetail({d,ck:check(d),label:'From your saved',miss:[],s:0});$('#sheet').scrollTop=0}
   else if(a==='places')openPlaces();
   else if(a==='pltab')openPlaces(plq,b.dataset.v);
   else if(a==='plcity'){setCity(b.dataset.v);openPlaces(plq)}
   else if(a==='locate')locate();
-  else if(a==='moreideas'){moreN+=10;renderNow()}
+  else if(a==='moreg'){moreG[b.dataset.v]=(moreG[b.dataset.v]||0)+4;const y=scrollY;renderNow();scrollTo(0,y)}
+  else if(a==='credits')openCredits();
+  else if(a==='seeall')openBrowse('',b.dataset.v);
   else if(a==='shopadd'){const n=addShop(b.dataset.ids.split(' ').map(id=>({id})));toast(n?`Added ${n} item${n>1?'s':''} to your shopping list, under Kitchen.`:'Already on your shopping list.')}
   else if(a==='got')gotIt([S.shop[+b.dataset.i]]);
   else if(a==='gotall')gotIt([...S.shop]);
@@ -2467,7 +3114,7 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(a==='skip-d'){const d=$('#ov').cur.d;$('#ov').hidden=true;skip.add(d.id);S.aff[d.id]=(S.aff[d.id]||0)-.25;commit('learn');renderNow();toast(`Okay, not ${d.n} right now.`,()=>{skip.delete(d.id);S.aff[d.id]=(S.aff[d.id]||0)+.25;commit('learn');renderNow()})}
   else if(a==='never-d'){const d=$('#ov').cur.d;S.never.push(d.id);commit('learn');$('#ov').hidden=true;render();toast(`Won't suggest ${d.n} again.`,()=>{S.never=S.never.filter(i=>i!==d.id);commit('learn');render()})}
   else if(a==='reset'){skip.clear();renderNow()}
-  else if(a==='more'){last.forEach(x=>skip.add(x.d.id));moreN=10;if(moreIdeas(recommend(),7).length<7){skip.clear();turnOver()}renderNow();scrollTo({top:0})}
+  else if(a==='more'){last.forEach(x=>skip.add(x.d.id));moreG={};if(groups().reduce((a,x)=>a+x.l.length,0)<last.length){skip.clear();turnOver()}renderNow();scrollTo({top:0})}
   else if(a==='allow'){S.never=S.never.filter(i=>i!==b.dataset.id);commit('learn');render()}
   else if(a==='padd'){const id=b.dataset.id;addP([id]);commit('pantry');$('#ptext').value='';skip.clear();render();toast(`Added ${ING[id].n}.`,()=>{S.pantry=S.pantry.filter(p=>p.id!==id);commit('pantry');render()})}
   else if(a==='scan')$('#scanfile').click();
