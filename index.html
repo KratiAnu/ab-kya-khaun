@@ -196,26 +196,37 @@ button.dish{width:100%;gap:12px;color:var(--ink);text-align:left;font-weight:400
 .dish .tx{flex:1}.dish .em{width:46px;height:46px;font-size:26px}.dish .nm{font-size:16px}.dish .st{flex:none;max-width:104px;text-align:right;font-size:13px;line-height:1.3}.dish .st.no{color:var(--muted)}
 .fold{border-top:1px solid var(--line);margin-top:18px}.fold summary{padding:14px 0;font-weight:600;color:var(--lav);cursor:pointer;min-height:48px}.fold h3{margin-top:6px}
 @media(max-width:640px){.meals button{min-height:44px;padding:0;font-size:13.5px}.dishes{gap:8px}.hero{gap:12px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#panel{display:grid;gap:14px;background:var(--card);border-radius:20px;padding:14px}#panel[hidden]{display:none}#panel .ctx{padding:0;background:none}#panel .meals{background:var(--card2)}#panel .chip{background:var(--card2)}#panel .chip[aria-pressed=true]{background:var(--lav)}
+.dishes{grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr));gap:22px 14px;align-items:start}
+button.dish{display:grid;justify-items:start;align-content:start;gap:2px;background:none;border:0;border-radius:24px;padding:0}
+.dish .em{width:100%;height:auto;aspect-ratio:1/.86;border-radius:24px;background:var(--card);font-size:92px;margin-bottom:8px}
+.dish .nm{line-height:1.3;padding:0 4px}.dish .d{padding:0 4px}
+@media(hover:hover){.dish:hover .em{background:var(--card2)}}
+.sheet .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 10px}.sheet .head .pic{grid-column:1/-1;width:100%;height:176px;border-radius:22px;background:var(--card2);font-size:120px}
+.tiles.big .em{font-size:76px}.tile .em{font-size:48px}.itiles .em{font-size:40px;line-height:1.25}button.drow .em{font-size:42px;line-height:1.15}.list .em{font-size:36px}
+.hero h1{font-size:clamp(26px,5vw,40px)}
+@media(max-width:640px){.hero h1{font-size:min(27px,7.2vw)}.lh{margin-bottom:0}#panel .chips{flex-wrap:wrap;margin:0;padding:0}.dishes{gap:20px 12px;margin-top:14px}}
+.dish .em .ico{width:1.25em;height:1.25em}.top nav{margin-left:auto}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
  <nav aria-label="Sections"><a href="#now"><i aria-hidden="true">🍽️</i>Eat</a><a href="#saved"><i aria-hidden="true">💜</i>Saved</a><a href="#pantry"><i aria-hidden="true">🥕</i>Kitchen</a><a href="#log"><i aria-hidden="true">📒</i>Food log</a><a href="#profile"><i aria-hidden="true">👤</i>Me</a></nav>
- <div class="acct"><button type="button" class="ghost" id="installBtn" hidden>Install app</button><button type="button" id="acctBtn" data-a="acct" hidden>Sign in</button></div>
+ <div class="acct"><button type="button" id="acctBtn" data-a="acct" hidden>Sign in</button></div>
 </div></header>
 
 <main>
  <section id="s-now">
   <div class="band" style="padding-bottom:12px"><div class="wrap hero">
-   <h1 id="h1">What should I eat right now?</h1>
-   <div class="meals" id="meals" role="group" aria-label="Which meal"></div>
-   <form class="ask" id="ask">
-    <input id="q" autocomplete="off" placeholder="Search a dish or ask" aria-label="Tell the app what's going on">
-    <button type="submit">Go</button>
-   </form>
-   <div class="heard" id="heard" aria-live="polite"></div>
-   <div class="chips" id="chips" aria-label="Cravings and constraints"></div>
+   <div class="lh"><h1 id="h1"></h1><button type="button" class="ghost" id="ctxb" data-a="ctx" aria-expanded="false" aria-controls="panel">Change</button></div>
+   <div id="panel" hidden>
+    <div class="meals" id="meals" role="group" aria-label="Which meal"></div>
+    <div class="chips" id="chips" role="group" aria-label="What you feel like"></div>
+    <div class="ctx" id="ctx"></div>
+   </div>
    <div class="sum" id="sum"></div>
-   <div class="ctx" id="ctx" hidden></div>
+   <form class="ask" id="ask"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search a dish or ask" aria-label="Search a dish or ask a question"></form>
+   <div class="heard" id="heard" aria-live="polite"></div>
   </div></div>
   <div class="band" style="padding-top:12px"><div class="wrap">
    <div id="banner"></div>
@@ -266,17 +277,17 @@ button.dish{width:100%;gap:12px;color:var(--ink);text-align:left;font-weight:400
   <form class="ask" id="sform" style="margin-bottom:10px"><input id="stext" placeholder="milk, bread, tomato" aria-label="Add items to buy"><button type="submit">Add</button></form>
   <div id="shoplist" style="margin-bottom:28px"></div>
   <h2>Your kitchen</h2>
-  <p class="note" style="margin-top:-6px">Type what you bought. Use commas for more than one.</p>
+  
   <form class="ask" id="padd" style="margin-bottom:14px"><input id="ptext" placeholder="paneer, palak, dahi" aria-label="Add pantry items"><button type="submit">Add</button></form>
   <div id="pres" aria-live="polite" style="margin-bottom:16px"></div>
   <div id="scanbox"><button type="button" class="scan" data-a="scan"><span class="em" aria-hidden="true">🧾</span><span><b>Scan a bill or order</b><br>Blinkit, Zepto, Instamart, BigBasket screenshot or a printed bill</span></button><input type="file" id="scanfile" accept="image/*" multiple hidden><p class="note">Read on your phone. The photo is never uploaded, and nothing is added until you confirm.</p><div id="fridgebox" hidden><button type="button" class="scan" data-a="fridge"><span class="em" aria-hidden="true">📷</span><span><b>Scan your fridge</b><br>Take a photo of a shelf or your groceries</span></button><input type="file" id="fridgefile" accept="image/*" hidden><p class="note">This photo is sent to Claude, an AI service, to spot the food. Avoid people or papers in the picture.</p></div></div>
-  <h3 style="margin:22px 0 4px">What you have</h3><p class="note" style="margin:0 0 12px">Outlined items go off soon, so they get suggested first.</p>
+  <h3 style="margin:22px 0 4px">What you have</h3><p class="note" style="margin:0 0 12px">Outlined items go off soon.</p>
   <div class="tiles" id="plist"></div>
   <h2 style="margin-top:36px">Pick from a list</h2>
   <div id="pgrid"></div>
  </div></section>
 
- <section id="s-profile" class="band" hidden><div class="wrap grid2">
+ <section id="s-profile" class="band" hidden><div class="wrap"><button type="button" id="installBtn" style="margin-bottom:22px" hidden>Install app</button></div><div class="wrap grid2">
   <div id="prof1"></div><div id="prof2"></div>
  </div></section>
 </main>
@@ -354,7 +365,16 @@ pod:c=>`<g fill="none" stroke-linecap="round"><path d="M5 25C14 24 22 16 24 5" s
 round:c=>`<circle cx="16" cy="18" r="11" fill="${c}" stroke="#0003"/><path d="M10 14c1-3 3-4 5-4" stroke="#fff8" stroke-width="2" fill="none"/><path d="M16 8c0-3 2-5 5-5" stroke="#6fae4a" stroke-width="2.500" fill="none"/>`,
 flat:c=>`<ellipse cx="16" cy="21" rx="13" ry="6" fill="#0003"/><ellipse cx="16" cy="18" rx="13" ry="7" fill="${c}" stroke="#0003"/><g fill="#7a4a1a66"><circle cx="11" cy="17" r="1.500"/><circle cx="18" cy="15" r="1.200"/><circle cx="20" cy="20" r="1.600"/></g>`,
 fish:c=>`<path d="M22 16l8-7v14z" fill="${c}"/><ellipse cx="14" cy="16" rx="12" ry="7" fill="${c}" stroke="#0003"/><circle cx="7.500" cy="14.500" r="1.400" fill="#1a1724"/><path d="M12 11c2 3 2 7 0 10" stroke="#0004" fill="none"/>`};
-const ico=g=>{if(!g)return '🥫';const m=/^(\w+):(#\w+)$/.exec(g.e||''),b=g.svg?SVGI[g.svg]:m&&SHAPE[m[1]]?SHAPE[m[1]](m[2]):'';return b?`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`:g.e};
+// paneer and tofu dishes: a bowl of gravy with white cubes, instead of a wedge of cheese or an ice cube
+const svg32=b=>`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`;
+const dots=(l,c,r)=>l.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const bowlOf=(c,top)=>svg32(`<path d="M2 15h28c0 8-6 13-14 13S2 23 2 15z" fill="#d9ccff"/><path d="M9 26.6c2 .9 4.4 1.4 7 1.4s5-.5 7-1.4l-1 2.4H10z" fill="#b7a3ef"/><ellipse cx="16" cy="15" rx="14" ry="6" fill="#efe8ff"/><ellipse cx="16" cy="15.3" rx="12" ry="4.7" fill="${c}"/>${top}`);
+const cubes=c=>bowlOf(c,[[8,11],[15,9.5],[21,11.5],[12,14],[18,14.5]].map(([x,y])=>`<path d="M${x} ${y}l2.5-1.3 2.5 1.3v2.6l-2.5 1.3-2.5-1.3z" fill="#fffaf0"/><path d="M${x} ${y}l2.5 1.3v2.6l-2.5-1.3z" fill="#e6d9c0"/><path d="M${x+5} ${y}l-2.5 1.3v2.6l2.5-1.3z" fill="#f3e8d2"/>`).join('')+dots([[7.5,15.5],[24.5,15.8],[16.8,18.6]],'#5aa83c',.8));
+const MUSH=svg32('<path d="M13 17h7l1 9c0 2-9 2-9 0z" fill="#f1e4d0"/><path d="M4 17C4 9 10 5 16.500 5S29 9 29 17c0 2-25 2-25 0z" fill="#c99f74"/><path d="M8 13c1-4 4-5.500 7-6" stroke="#e6c8a3" stroke-width="1.500" fill="none" stroke-linecap="round"/><path d="M6 18c6 1.500 15 1.500 21 0-1 2-5 3-10.500 3S7 20 6 18z" fill="#8d6847"/>');
+function bowlPic(d){const n=d.n.toLowerCase(),r=k=>[...d.req,...d.opt].includes(k),green=dots([[9,14.500],[14,17],[20,13.200],[23.500,16]],'#5aa83c',1),red=dots([[11.500,16.500],[17,13.500],[21.500,17]],'#d8483a',1.1),nut=dots([[10,14],[15,16.800],[21,14],[18,17.500]],'#b9813f',1.1);
+ return /ragi|choco|coffee/.test(n)?bowlOf('#7a5240',nut):/oat|porridge|dalia|muesli|granola|chia/.test(n)?bowlOf('#ecd9b0',/veg|masala|savoury/.test(n)?green+red:nut+red):/raita|curd|dahi|yogurt|kadhi/.test(n)?bowlOf('#fffaf0',green+(/pomegranate|fruit|beet|tomato|veg/.test(n)?red:'')):/palak|spinach|green/.test(n)?bowlOf('#5d9440',''):/tomato|rasam|hot|kimchi|spicy/.test(n)?bowlOf('#d9552f',green):bowlOf('#e2a24a',green+red)}
+const dpic=d=>(d.e==='🧀'||d.e==='🥬')&&d.req.includes('paneer')||d.e==='🧊'?cubes(/palak/i.test(d.n)?'#4f8a3a':/pepper|teriyaki|manchurian/i.test(d.n)?'#7a4528':/shahi|lababdar/i.test(d.n)?'#e8a860':'#d9652f'):d.e==='🥣'?bowlPic(d):d.e==='🍄'?MUSH:d.e;
+const ico=g=>{if(!g)return '🥫';if(g.e==='🍄')return MUSH;const m=/^(\w+):(#\w+)$/.exec(g.e||''),b=g.svg?SVGI[g.svg]:m&&SHAPE[m[1]]?SHAPE[m[1]](m[2]):'';return b?`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`:g.e};
 const ALIAS={};
 Object.entries(ING).forEach(([id,g])=>{ALIAS[id]=id;g.n.toLowerCase().split('/').forEach(x=>{x=x.trim();if(x)ALIAS[x]=id})});
 Object.assign(ALIAS,{dahi:'curd',yogurt:'curd',yoghurt:'curd',chaas:'buttermilk',malai:'cream',makhan:'butter',aloo:'potato',pyaz:'onion',pyaaz:'onion',lehsun:'garlic',lahsun:'garlic',lassan:'garlic',adrak:'ginger',gajar:'carrot',chukandar:'beetroot',mooli:'radish',shakarkandi:'sweetpotato',palak:'spinach',matar:'peas',pea:'peas',shimla:'capsicum','shimla mirch':'capsicum','bell pepper':'capsicum',gobhi:'cauliflower',gobi:'cauliflower','phool gobhi':'cauliflower','patta gobhi':'cabbage',baingan:'brinjal',eggplant:'brinjal',bhindi:'okra',ladyfinger:'okra',bhutta:'corn',makka:'corn',kheera:'cucumber',ghiya:'lauki','bottle gourd':'lauki',kaddu:'pumpkin',mushrooms:'mushroom',mirchi:'greenchilli',chilli:'greenchilli',chillies:'greenchilli',dhaniya:'coriander',pudina:'mint','kadi patta':'curryleaves',nimbu:'lemon',lime:'lemon',tamatar:'tomato',kela:'banana',seb:'apple',santra:'orange',aam:'mango',angoor:'grapes',anaar:'pomegranate',tarbooz:'watermelon',amrood:'guava',nariyal:'coconut',khajur:'dates',kishmish:'raisins',roti:'atta',chapati:'atta',flour:'atta','wheat flour':'atta',chawal:'rice',suji:'sooji',rava:'sooji',rawa:'sooji',bajra:'millet',jowar:'millet',seviyan:'vermicelli',maggi:'noodles',noodle:'noodles',wrap:'tortilla',dal:'toor',daal:'toor',arhar:'toor',lentil:'toor',chickpea:'chana',chole:'chana',chhole:'chana','kidney bean':'rajma',egg:'egg',anda:'egg',ande:'egg',almond:'nuts',badam:'nuts',cashew:'nuts',kaju:'nuts',akhrot:'walnuts',moongphali:'peanut',groundnut:'peanut',til:'sesame',imli:'tamarind',gud:'jaggery',gur:'jaggery',shahad:'honey',achaar:'pickle',gosht:'mutton',lamb:'mutton',jhinga:'prawns',shrimp:'prawns',mince:'keema','leftover dal':'leftdal','leftover rice':'leftrice','leftover sabzi':'leftsabzi','leftover roti':'leftroti'});
@@ -1361,18 +1381,16 @@ function renderNow(){const r=recommend(),{c}=r,first=r.out,l=first.length?moreId
  $('#banner').innerHTML=(S.ex?`<div class="banner try"><span>These ideas use an example kitchen, not yours.</span><button type="button" data-a="setup">Set up yours</button></div>`:'')+(c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'');
  $('#moreb').hidden=first.length+l.length<=moreN;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
- $('#cards').innerHTML=out.map((x,i)=>{const d=x.d,n=x.miss.length,use=reasons(x,c).find(t=>t.startsWith('Uses up'));
- const st=d.t==='order'?'':n?`Need ${n} item${n>1?'s':''}`:use?use.replace(/( and .*)? before it goes off$/,'').replace(/,.*/,''):'You have everything';
- return `<button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${d.e}</span><span class="tx"><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d):'₹'.repeat(d.tier)} · ${d.kcal} kcal</span></span>${st?`<span class="st${n?' no':''}">${esc(st)}</span>`:''}</button>`}).join('')}
+ $('#cards').innerHTML=out.map((x,i)=>{const d=x.d,n=x.miss.length;return `<button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d)+(n?` · need ${n} item${n>1?'s':''}`:''):'₹'.repeat(d.tier)}</span></button>`}).join('')}
 let shownSlot='';
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();shownSlot=c.slot;$('#h1').textContent=ASK[c.slot];$('#meals').innerHTML=MEALS.map(([k,,l])=>`<button type="button" data-a="meal" data-v="${k}" aria-pressed="${c.slot===k}">${l}</button>`).join('');
- $('#chips').innerHTML=`<button type="button" class="chip" data-a="ctx" aria-expanded="${ctxOpen}" aria-pressed="${ctxOpen}">Filters</button>`+CHIPS.filter(([k])=>!(k==='quick'&&ch.has('nocook'))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k==='post'?c.post:ch.has(k)}">${l}</button>`).join('');
+ $('#chips').innerHTML=CHIPS.filter(([k])=>!(k==='quick'&&ch.has('nocook'))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k==='post'?c.post:ch.has(k)}">${l}</button>`).join('');
  const act=['rest','walk'].includes(C.act)?ACT[C.act]:`${ACT[C.act]} ${C.actMin} min${agoNow()<=2.5?', '+(r0(agoNow())?r0(agoNow())+' h ago':'just now'):''}`;
  $('#way').innerHTML=[['cook','Cook'],['order','Order']].map(([k,l])=>`<button type="button" data-a="way" data-v="${k}" aria-pressed="${ch.has('nocook')===(k==='order')}">${l}</button>`).join('');
- const set=[S.prof.diet==='nonveg'&&C.nv==='veg'?'Veg today':'',C.act==='rest'?'':act,C.cui,C.tmax?`Up to ${C.tmax} min`:'',C.hunger==='hungry'?'':HUN[C.hunger],C.mood].filter(Boolean);
+ const set=[...CHIPS.filter(([k])=>k==='post'?c.post:ch.has(k)).map(([,l])=>l),S.prof.diet==='nonveg'&&C.nv==='veg'?'Veg today':'',C.act==='rest'?'':act,C.cui,C.tmax?`Up to ${C.tmax} min`:'',C.hunger==='hungry'?'':HUN[C.hunger],C.mood].filter(Boolean);
  $('#sum').hidden=!set.length;$('#sum').innerHTML=`<b>${esc(set.join(' · '))}</b><button type="button" class="link" data-a="ctx-clear">Clear</button>`;
  const sel=(id,lab,opts,val)=>`<label>${lab}<select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}"${String(val)===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
- $('#ctx').hidden=!ctxOpen;
+ $('#panel').hidden=!ctxOpen;$('#ctxb').textContent=ctxOpen?'Done':'Change';$('#ctxb').setAttribute('aria-expanded',ctxOpen);
  $('#ctx').innerHTML=sel('c-act','Activity today',ACT,C.act)+(['rest','walk'].includes(C.act)?'':sel('c-min','How long',{20:'20 min',30:'30 min',45:'45 min',60:'60 min',90:'90 min'},C.actMin)+sel('c-ago','Finished',{0:'Just now',1:'1 h ago',2:'2 h ago',4:'4 h ago',8:'This morning'},C.ago))
  +sel('c-hun','Hunger',HUN,C.hunger)+sel('c-mood','Mood',{'':'Not saying',energetic:'Energetic',tired:'Tired',stressed:'Stressed',happy:'Happy'},C.mood)+sel('c-cui','Cuisine',{'':'Any',...Object.fromEntries(CUIS.map(k=>[k,k]))},C.cui||'')+(S.prof.diet==='nonveg'?sel('c-nv','Today I want',{'':'Non-veg',veg:'Veg only',any:'Either'},C.nv||''):'')+'<a class="ext" href="#profile" style="align-self:center">Change diet or allergies</a>'}
 function renderLog(){const tt=todayTot(),tg=targets();
@@ -1568,7 +1586,7 @@ function openBrowse(q){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i want|
 const mins=d=>d.t==='cook'?d.min+(d.wait||0)*60:9999;
 function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
  $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}${bw.ings.length?` with ${bw.ings.map(i=>ING[i].n.toLowerCase()).join(every.length?' and ':' or ')}`:''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
- $('#bl').innerHTML=l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
+ $('#bl').innerHTML=l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n)).map(d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`).join('')}
 // Swiggy's iPhone app opens swiggy.com links only for some pages; its search page is not one of them, so there we open the app's home and copy the dish name.
 function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=window.top!==window){const q=encodeURIComponent(n),web='https://www.swiggy.com/search?query='+q,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1),and=/Android/.test(ua);
  const app=ios?'https://www.swiggy.com/':and&&!framed?`intent://www.swiggy.com/search?query=${q}#Intent;scheme=https;package=in.swiggy.android;S.browser_fallback_url=${encodeURIComponent(web)};end`:web;
@@ -1585,7 +1603,7 @@ function toggleSave(k){const prev=[...S.saved],on=!isSaved(k),n=k.startsWith('p:
  done();toast(on?`Saved ${n}. Find it under Saved.`:`Removed ${n} from Saved.`,()=>{S.saved=prev;done()})}
 const savedDishes=()=>S.saved.map(k=>DM[k]).filter(Boolean);
 function renderSaved(){const l=savedDishes(),pl=S.saved.filter(k=>k.startsWith('p:')).map(k=>PLACE[k.slice(2)]).filter(Boolean),fit=l.filter(d=>check(d));
- $('#svbox').innerHTML=(l.length?`${fit.length>1?'<p><button type="button" data-a="pick">Pick one for me</button></p>':''}<div class="tiles big">${l.map(d=>{const ok=check(d);return `<div class="tile sv${ok?'':' off'}"><button type="button" class="svb" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${d.e}</span><span class="nm">${esc(d.n)}</span><span class="d">${ok?`${tm(d)} · ${d.kcal} kcal`:"Doesn't fit your diet now"}</span></button><button type="button" class="x" data-a="save" data-k="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></div>`}).join('')}</div>`:'<div class="empty"><h3>No saved dishes yet</h3><p class="note">Tap ♡ on any dish and it will wait for you here.</p><button type="button" data-a="browse">See all dishes</button></div>')
+ $('#svbox').innerHTML=(l.length?`${fit.length>1?'<p><button type="button" data-a="pick">Pick one for me</button></p>':''}<div class="tiles big">${l.map(d=>{const ok=check(d);return `<div class="tile sv${ok?'':' off'}"><button type="button" class="svb" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${ok?`${tm(d)} · ${d.kcal} kcal`:"Doesn't fit your diet now"}</span></button><button type="button" class="x" data-a="save" data-k="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></div>`}).join('')}</div>`:'<div class="empty"><h3>No saved dishes yet</h3><p class="note">Tap ♡ on any dish and it will wait for you here.</p><button type="button" data-a="browse">See all dishes</button></div>')
  +`<h2 style="margin-top:28px">Saved places</h2>`+(pl.length?pl.map(placeRow).join(''):'<p class="note">Tap ♡ on a famous place to keep it here.</p>')+'<p style="margin-top:14px"><button type="button" class="ghost" data-a="places">See famous places</button></p>'}
 // links that open the shopping apps on a search for one item
 function shopLink(app,n,ua=navigator.userAgent,framed=window.top!==window){const q=encodeURIComponent(n),[u,pkg]=app==='Blinkit'?['blinkit.com/s/?q='+q,'com.grofers.customerapp']:['www.swiggy.com/instamart/search?query='+q,'in.swiggy.android'];
@@ -1683,7 +1701,7 @@ function moreIdeas({c,out,rest},n){const got=[],shown=out.map(x=>x.d),noc=c.ch.h
  while(got.length<n){let b=null,bs=-9;pool.forEach(y=>{const v=y.x.s-y.m*.25;if(!y.off&&v>bs){bs=v;b=y}});if(!b)break;b.off=1;if([...shown,...got.map(g=>g.d)].some(d=>sameDish(d.id,b.x.d.id)))continue;got.push(b.x);pool.forEach(y=>{if(!y.off)y.m=Math.max(y.m,alike(y.x.d,b.x.d)*.8)})}
  return got}
 function openDetail(x){const d=x.d,c=ctx(),need=d.t==='cook'?d.req.filter(i=>!inP(i)):[];
- let h=`<div class="head"><div class="pic">${d.e}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
+ let h=`<div class="head"><div class="pic">${dpic(d)}</div><div><div class="kind">${esc(x.label)}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
  <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make${d.wait?`, plus ${d.wait===8?waitW(d)+' overnight':d.wait+' hours of '+waitW(d)} first${d.req.some(i=>BEANS.includes(i))&&d.id!=='falafelwrap'?'. Skip the soaking if you use canned or already cooked beans':''}`:''}.`:''}</p>`;
  if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip ${x.ck.drop.length>1?'them':'it'} in the steps.</p>`:''}${need.length?`<h3>Buy what's missing</h3>${need.map(i=>buyRow({id:i})).join('')}<p><button type="button" class="ghost" data-a="shopadd" data-ids="${need.join(' ')}">Add to shopping list</button></p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><details class="fold"><summary>Order it or eat out instead</summary>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
@@ -1735,14 +1753,14 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(t.id==='pf-wt'){const w=+t.value;if(w>=25&&w<=250){S.prof.wt=w;commit('profile')}}
   else if(m[t.id]){m[t.id](t.value);C.at=Date.now();if(t.id==='c-act'||t.id==='c-ago')C.actAt=Date.now();turnOver();saveLocal()}else return;skip.clear();render()});
  document.addEventListener('click',e=>{if((e.target===$('#ov')||e.target.className==='ovbar')&&setupOn)return;if(e.target===$('#ov')||e.target.className==='ovbar'){closeSheet();return}const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k); // one at a time; tap again to clear
+  if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k);ctxOpen=false; // one at a time; tap again to clear
    C.chips=[...C.chips.filter(y=>y==='nocook'),...(on?(k==='post'?['nopost']:[]):[k])];C.tmax=0;moreN=10;C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
   const a=b.dataset.a,x=last[+b.dataset.i],P=S.prof;
   if(a==='open')openDetail(x);
   else if(a==='way'){$('#heard').textContent='';const C=S.ctx,o=b.dataset.v==='order';C.chips=C.chips.filter(k=>k!=='nocook'&&!(o&&k==='quick'));if(o)C.chips.push('nocook');C.at=Date.now();moreN=10;skip.clear();saveLocal();render()}
-  else if(a==='ctx-clear'){Object.assign(S.ctx,{act:'rest',hunger:'hungry',mood:'',cui:'',nv:'',tmax:0,at:Date.now()});ctxOpen=false;skip.clear();saveLocal();render()}
+  else if(a==='ctx-clear'){Object.assign(S.ctx,{act:'rest',hunger:'hungry',mood:'',cui:'',nv:'',tmax:0,at:Date.now(),chips:S.ctx.chips.filter(k=>k==='nocook')});ctxOpen=false;skip.clear();saveLocal();render()}
   else if(a==='browse')openBrowse();
-  else if(a==='meal'){const v=b.dataset.v,C=S.ctx;C.when=v===slotAt(new Date().getHours())?'auto':v;C.at=Date.now();moreN=10;turnOver();skip.clear();saveLocal();render()}
+  else if(a==='meal'){const v=b.dataset.v,C=S.ctx;ctxOpen=false;C.when=v===slotAt(new Date().getHours())?'auto':v;C.at=Date.now();moreN=10;turnOver();skip.clear();saveLocal();render()}
   else if(a==='save')toggleSave(b.dataset.k);
   else if(a==='pick'){const l=savedDishes().filter(d=>check(d)),fit=l.filter(d=>d.sl.includes(ctx().slot)),p=(fit.length?fit:l).filter((d,i,y)=>y.length<2||d.id!==lastPick),d=p[Math.floor(Math.random()*p.length)];lastPick=d.id;openDetail({d,ck:check(d),label:'From your saved',miss:[],s:0});$('#sheet').scrollTop=0}
   else if(a==='places')openPlaces();
