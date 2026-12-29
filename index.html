@@ -166,7 +166,7 @@ button.heart{background:none;color:var(--lav);font-size:26px;line-height:1;paddi
 .tile.sv{padding:0}.svb{background:none;color:var(--ink);width:100%;height:100%;padding:16px 10px 12px;display:grid;gap:4px;justify-items:center;align-content:start;font-weight:500;border-radius:18px}.tile.off .svb{opacity:.5}
 .buy{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.buy .em{font-size:26px}.buy .nm{flex:1 1 90px;font-weight:600}.buy .lk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.buy button{min-height:44px;padding:8px 12px;font-size:14px}.buy .x{width:44px;padding:0;background:none;color:var(--muted);font-size:20px}
 a.shop{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--lav);color:var(--lav);text-decoration:none;font-weight:600;font-size:14px}
-.place{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.place .ext{display:inline-block;padding:6px 0}.citysel{display:grid;gap:6px;max-width:260px;margin:8px 0 12px;font-weight:600}
+.place{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.place .ext{display:inline-block;padding:10px 16px 6px 0}.place>div{flex:1;min-width:0}.ppic{flex:0 0 76px;font-size:44px;text-align:center}.ppic svg{width:76px;height:auto;display:block}.plc{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.plc{gap:8px;flex-wrap:nowrap}.plc .citysel{margin:0;flex:1;min-width:0}.plc .citysel select{width:100%}.plc button{padding:10px 12px;font-size:15px;white-space:nowrap}#plmsg:empty{display:none}.pltab{max-width:none;margin:14px 0 8px}.pltab button{padding:10px 4px;font-size:15px}.nearby{margin:0}.pnote{color:var(--lav);font-size:14px}.citysel{display:grid;gap:6px;max-width:260px;margin:8px 0 12px;font-weight:600}
 .meals{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px;max-width:560px}.meals button{background:none;color:var(--muted);padding:6px 0;min-height:54px;font-size:13px;font-weight:600;border-radius:14px;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0}.meals i{font-style:normal;font-size:20px;line-height:1.1}.meals button[aria-pressed=true]{background:var(--lav);color:#16102a}
 #sheet .ctx{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;border:0}#sheet .ctx label,#sheet .ctx select{min-width:0;width:100%}
 .lh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.lh h2{margin:0}
@@ -236,7 +236,7 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
    <div id="banner"></div>
    <div class="lh"><div class="way" id="way" role="group" aria-label="Cook or order"></div><button type="button" class="ghost" data-a="more">Shuffle</button></div>
    <div class="dishes" id="cards"></div>
-   <p class="acts" style="margin-top:16px"><button type="button" class="ghost" id="moreb" data-a="moreideas">Show 10 more</button><button type="button" class="ghost" data-a="browse">See all dishes</button><button type="button" class="ghost" data-a="places">Famous places</button></p>
+   <p class="acts" style="margin-top:16px"><button type="button" class="ghost" id="moreb" data-a="moreideas">Show 10 more</button><button type="button" class="ghost" data-a="browse">See all dishes</button><button type="button" class="ghost" data-a="places">Places near me</button></p>
   </div></div>
  </section>
 
@@ -2124,7 +2124,7 @@ function toggleSave(k){const prev=[...S.saved],on=!isSaved(k),n=k.startsWith('p:
 const savedDishes=()=>S.saved.map(k=>DM[k]).filter(Boolean);
 function renderSaved(){const l=savedDishes(),pl=S.saved.filter(k=>k.startsWith('p:')).map(k=>PLACE[k.slice(2)]).filter(Boolean),fit=l.filter(d=>check(d));
  $('#svbox').innerHTML=(l.length?`${fit.length>1?'<p><button type="button" data-a="pick">Pick one for me</button></p>':''}<div class="tiles big">${l.map(d=>{const ok=check(d);return `<div class="tile sv${ok?'':' off'}"><button type="button" class="svb" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${ok?`${tm(d)} · ${d.kcal} kcal`:"Doesn't fit your diet now"}</span></button><button type="button" class="x" data-a="save" data-k="${d.id}" aria-label="Remove ${esc(d.n)}">×</button></div>`}).join('')}</div>`:'<div class="empty"><h3>No saved dishes yet</h3><p class="note">Tap ♡ on any dish and it will wait for you here.</p><button type="button" data-a="browse">See all dishes</button></div>')
- +`<h2 style="margin-top:28px">Saved places</h2>`+(pl.length?pl.map(placeRow).join(''):'<p class="note">Tap ♡ on a famous place to keep it here.</p>')+'<p style="margin-top:14px"><button type="button" class="ghost" data-a="places">See famous places</button></p>'}
+ +`<h2 style="margin-top:28px">Saved places</h2>`+(pl.length?pl.map(p=>placeRow(p)).join(''):'<p class="note">Tap ♡ on a place to keep it here.</p>')+'<p style="margin-top:14px"><button type="button" class="ghost" data-a="places">See places near me</button></p>'}
 // links that open the shopping apps on a search for one item
 function shopLink(app,n,ua=navigator.userAgent,framed=window.top!==window){const q=encodeURIComponent(n),[u,pkg]=app==='Blinkit'?['blinkit.com/s/?q='+q,'com.grofers.customerapp']:['www.swiggy.com/instamart/search?query='+q,'in.swiggy.android'];
  const href=/Android/.test(ua)&&!framed?`intent://${u}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent('https://'+u)};end`:'https://'+u;
@@ -2135,12 +2135,12 @@ function addShop(items){let n=0;items.forEach(i=>{if(!S.shop.some(x=>x.id===i.id
 function gotIt(l){const prev=[S.shop,S.pantry.map(p=>({...p}))];S.shop=S.shop.filter(x=>!l.includes(x));l.forEach(x=>ING[x.id]?addP([x.id]):addCustom(x.n));commit('pantry');skip.clear();render();
  toast(`Added ${l.length===1?nm(l[0].id):l.length+' things'} to your kitchen.`,()=>{[S.shop,S.pantry]=prev;commit('pantry');render()})}
 function renderShop(){$('#shoplist').innerHTML=S.shop.length?S.shop.map((it,i)=>buyRow(it,`<button type="button" class="ghost" data-a="got" data-i="${i}">Got it</button><button type="button" class="x" data-a="unshop" data-i="${i}" aria-label="Remove ${esc(ING[it.id]?ING[it.id].n:it.n)}">×</button>`)).join('')+(S.shop.length>1?'<p><button type="button" class="ghost" data-a="gotall">Got everything</button></p>':'')+'<p class="note">Blinkit and Instamart open on a search for that item. You add it to the cart and pay there.</p>':'<p class="note">Nothing to buy. Open a recipe and tap "Add to shopping list", or type items here.</p>'}
-// Well-known places named in food guides. No ratings are kept here because they change; the map link shows live ones.
-// id|city|name|area|known for|main ingredients (to hide places that do not suit the diet)|words in dish names|note
+// Well-known places named in food guides, and places popular to order from (Swiggy's 2025 and 2026 awards, its 2026 city guides, and Vumonic's order data for early 2026). No ratings are kept here because they change; the map link shows live ones.
+// id|city|name|area|known for|main ingredients (to hide places that do not suit the diet)|words in dish names|note|type
 const PLACE={};`
 moti|Delhi|Moti Mahal|Daryaganj|Butter chicken|chicken butter cream|butter chicken,tandoori chicken
 karim|Delhi|Karim's|Near Jama Masjid|Nihari, mutton korma and kebabs|mutton|nihari,korma,mutton curry,seekh
-sitaram|Delhi|Sita Ram Diwan Chand|Paharganj|Chole bhature|chana maida curd|chole,bhature
+sitaram|Delhi|Sita Ram Diwan Chand|Paharganj|Chole bhature|chana maida curd onion|chole,bhature
 ashok|Mumbai|Ashok Vada Pav (Kirti College)|Dadar|Vada pav|potato pav|vada pav
 sardar|Mumbai|Sardar|Tardeo|Pav bhaji with plenty of butter|potato pav butter|pav bhaji
 mamledar|Mumbai|Mamledar Misal||Spicy misal pav|moth pav onion|misal
@@ -2163,7 +2163,7 @@ nizam|Kolkata|Nizam's|New Market|The original kathi roll|maida mutton|kathi roll
 arsalan|Kolkata|Arsalan||Kolkata biryani|mutton rice curd potato|biryani
 petercat|Kolkata|Peter Cat|Park Street|Chelo kebab|mutton rice butter|kebab
 kcdas|Kolkata|K.C. Das||Rosogolla and sandesh|chhena sugar|rasgulla,rosogolla,sandesh,mishti doi
-beijing|Kolkata|Beijing|Tangra|Indo-Chinese food|chicken soysauce|chilli chicken,manchurian,hakka,chow mein,wonton
+beijing|Kolkata|Beijing|Tangra|Indo-Chinese food|chicken soysauce onion garlic|chilli chicken,manchurian,hakka,chow mein,wonton
 bedekar|Pune|Bedekar Misal||Misal since 1948|moth pav onion|misal
 garden|Pune|Garden Vada Pav|Camp|Vada pav|potato pav|vada pav
 vaishali|Pune|Vaishali|FC Road|Mysore masala dosa and sabudana vada|dosabatter potato|masala dosa,sabudana vada,plain dosa
@@ -2188,21 +2188,184 @@ putiram|Kolkata|Putiram|College Street|Kachori and Bengali sweets|maida potato|k
 netram|Lucknow|Netram|Aminabad|Kachori thali cooked in ghee|atta potato ghee|kachori,bedmi puri
 prakash|Lucknow|Prakash Kulfi|Aminabad|Kulfi falooda|milk sugar|kulfi,falooda
 agashiye|Ahmedabad|Agashiye (House of MG)|Lal Darwaja|Rooftop Gujarati thali|atta toor curd ghee|gujarati thali,undhiyu,gujarati kadhi
-chandra|Ahmedabad|Chandravilas|Gandhi Road|Fafda jalebi, open since 1900|besan maida sugar|fafda,jalebi,gujarati thali`.trim().split('\n').forEach(l=>{const [id,city,n,area,k,ing,w,note]=l.split('|');PLACE[id]={id,city,n,area,k,ing:ing.split(' '),w:w.split(','),note}});
-const CITIES=[...new Set(Object.values(PLACE).map(p=>p.city))].sort();
+chandra|Ahmedabad|Chandravilas|Gandhi Road|Fafda jalebi, open since 1900|besan maida sugar|fafda,jalebi,gujarati thali
+sardarj|Gurugram|Sardar Jalebi Wala|Sadar Bazar|Hot jalebi|maida sugar ghee|jalebi
+bombaypb|Gurugram|Bombay Best Pao Bhaji|Sector 4|Pav bhaji|potato pav butter|pav bhaji
+burma|Noida|Burma Burma||Vegetarian Burmese food, such as khow suey|noodles coconutmilk onion|khow suey,burmese
+theos|Noida|Theos||Cakes, pastries and cafe food|cake|cake,pastry,brownie
+joshi|Indore|Joshi Dahi Bada House|Sarafa Bazaar|Dahi bada and bhutte ka kees|urad curd corn|dahi bhalla,dahi vada,bhutte
+vijaychaat|Indore|Vijay Chaat House|Chappan Dukan and Sarafa|Khopra patties|potato coconut|aloo tikki,patties,chaat
+johny|Indore|Johny Hot Dog|Chappan Dukan|Hot dogs, Indore style|bread egg potato|hot dog,egg sandwich
+kesar|Amritsar|Kesar Da Dhaba|Old city|Dal makhani and thali, since 1916|blackurad butter ghee atta|dal makhani,punjabi thali,lachha paratha
+kulchaland|Amritsar|Kulcha Land||Amritsari kulcha|maida potato butter|amritsari kulcha,kulcha
+bharawan|Amritsar|Bharawan Da Dhaba|Near Town Hall|Chole bhature and thali, since 1912|chana maida ghee onion|chole,bhature,punjabi thali
+paldhaba|Chandigarh|Pal Dhaba|Sector 28|Butter chicken|chicken butter cream|butter chicken
+gopals|Chandigarh|Gopal's||Lassi and vegetarian snacks|curd sugar|lassi
+kayees|Kochi|Kayees Rahmathulla Hotel|Mattancherry|Mutton biryani, since 1948|mutton rice|biryani
+kochiparagon|Kochi|Paragon||Malabar chicken biryani and karimeen pollichathu|chicken rice|biryani,malabar,meen,fish curry
+puttu|Kochi|Dhe Puttu|Edappally|Many kinds of puttu|riceflour coconut|puttu
+ritz|Goa|Ritz Classic|Panjim|Fish thali|fish rice coconut|fish thali,fish curry,goan fish
+kokni|Goa|Kokni Kanteen|Panjim|Fish thali, since 1972|fish rice coconut|fish thali,fish curry,goan fish
+bhonsle|Goa|Cafe Bhonsle|Panjim|Goan breakfast of bhaji and pav|potato pav|pav bhaji,puri bhaji,bhaji pav
+florentine|Goa|Florentine|Saligao|Chicken cafreal|chicken|cafreal
+kashichaat|Varanasi|Kashi Chat Bhandar|Godowlia|Tamatar chaat|tomato potato ghee|tamatar chaat,chaat
+rambhandar|Varanasi|Ram Bhandar|Thatheri Bazar|Kachori sabzi and jalebi|maida potato ghee|kachori,jalebi|Best early in the morning.
+bluelassi|Varanasi|Blue Lassi|Near Manikarnika Ghat|Lassi topped with fruit|curd sugar|lassi
+deena|Varanasi|Deena Chaat Bhandar||Tamatar chaat|tomato potato ghee|tamatar chaat,chaat
+ramji|Nagpur|Ramji Shyamji Pohewale||Tarri poha|poha kalachana onion|poha
+ghodpade|Nagpur|Ghodpade Saoji Bhojnalaya||Very spicy saoji mutton|mutton|mutton curry,saoji
+manohar|Bhopal|Manohar Dairy|Hamidia Road|Vegetarian snacks and sweets|maida ghee sugar|kachori,samosa,gulab jamun
+hakeem|Bhopal|Hakeem Hotel||Keema and mutton dishes|mutton|keema
+kalyan|Bhopal|Kalyan Singh Swaad Bhandaar||Poha jalebi|poha maida sugar|poha,jalebi
+jani|Surat|Jani Locho|Adajan Patiya|Surti locho|chanadal butter|locho,khaman
+gopallocho|Surat|Gopal Locho|Adajan|Locho and sev khamani|chanadal bhujia|locho,khamani,khaman
+mahakali|Vadodara|Jai Mahakali Sev Usal|Kirti Stambh|Sev usal|whitepeas pav bhujia onion|sev usal,usal
+annapoorna|Coimbatore|Sree Annapoorna|RS Puram|Ghee roast, idli and sambar|dosabatter ghee toor|dosa,idli,sambar
+haribhavanam|Coimbatore|Haribhavanam||Pallipalayam chicken|chicken|pallipalayam,chicken fry
+mylari|Mysuru|Hotel Original Vinayaka Mylari|Nazarbad|Soft butter dosa|dosabatter butter|masala dosa,plain dosa,benne dosa,dosa
+rklitti|Patna|RK Litti Shop|Maurya Lok|Litti chokha|atta sattu potato|litti
+chourasiya|Patna|Chourasiya Ji Ki Purani Litti Dukan|Near the railway station|Litti chokha|atta sattu potato|litti
+paradiseg|Guwahati|Paradise Restaurant||Assamese thali, since 1984|rice fish|assamese thali,masor tenga
+sairam|Visakhapatnam|Sri Sairam Parlour|Dwaraka Nagar|Vegetarian tiffin and thali|dosabatter toor rice|dosa,idli,south indian
+rajugari|Visakhapatnam|Raju Gari Dhaba||Prawn fry|prawns|prawn fry,prawn
+babai|Vijayawada|Babai Hotel||Idli with butter and ghee, since 1942|rice urad butter ghee|idli
+sweetmagic|Vijayawada|Sweet Magic||Ulavacharu biryani|chicken rice kulthi|biryani,ulavacharu
+mishrilal|Jodhpur|Shri Mishrilal Hotel|Clock Tower|Makhaniya lassi|curd sugar butter|lassi
+janta|Jodhpur|Janta Sweet Home||Pyaaz kachori, mirchi bada and mawa kachori|maida onion potato|kachori,mirchi
+natrajudr|Udaipur|Natraj Dining Hall||Rajasthani thali|atta ghee toor|rajasthani thali,dal baati
+panchhi|Agra|Panchhi Petha||Petha in many flavours|sugar|petha
+deviram|Agra|Deviram Sweets||Bedhai with aloo, and jalebi|atta urad potato|bedmi puri,bedhai,jalebi
+mamachicken|Agra|Mama Chicken|Sadar Bazaar|Chicken kebab rolls|chicken maida|kebab roll,kathi roll,seekh,frankie
+thaggu|Kanpur|Thaggu Ke Laddu|Parade|Semolina and khoya laddus, and kulfi|sooji khoya sugar|laddu,kulfi
+paragon|Kozhikode|Paragon|Kannur Road|Malabar biryani and seafood, since 1939|chicken rice|biryani,malabar,fish curry
+azad|Thiruvananthapuram|Azad Hotel|Chalai|Biryani, since 1940|chicken rice|biryani
+muruganm|Madurai|Murugan Idli Shop||Soft idli and podi idli|rice urad coconut|idli
+kumarmess|Madurai|Kumar Mess||Mutton chukka and egg parotta|mutton|mutton fry,chukka,sukka,parotta
+jigar|Madurai|Famous Jigarthanda|East Marrat Street|Jigarthanda, a cold milk drink|milk icecream sugar|jigarthanda,falooda
+mughald|Srinagar|Mughal Darbar|Residency Road|Wazwan, with rista and goshtaba|mutton curd|rogan josh,goshtaba,rista,yakhni
+ahdoos|Srinagar|Ahdoos|Residency Road|Kashmiri wazwan|mutton curd|rogan josh,goshtaba,rista,yakhni
+krishnav|Srinagar|Krishna Vaishno Dhaba||Vegetarian meals|rajma rice ghee|rajma,punjabi thali
+dalmar|Bhubaneswar|Dalma||Dalma and Odia meals|toor rice potato|dalma,odia
+pahala|Bhubaneswar|Pahala Rasagola|On the Cuttack road|Rasagola and chhena poda|chhena sugar|rasgulla,rosogolla,chhena poda
+raghu|Cuttack|Raghu Dahibara Aloodum|Bidanasi|Dahibara aloodum|urad curd potato|dahi bhalla,dahibara,dahi vada
+chetan|Dehradun|Chetan Puri Wala||Puri with aloo sabzi|atta potato|puri
+omjee|Dehradun|Omjee Kachori Wale|Paltan Bazaar|Kachori|maida potato|kachori
+meghana|Bengaluru|Meghana Foods||Andhra boneless chicken biryani|chicken rice curd|biryani|No. 1 on both Swiggy and Zomato here, early 2026.|b
+nagarjuna|Bengaluru|Nagarjuna|Koramangala|Nellore-style biryani and Andhra meals|mutton rice|biryani,andhra||o
+truffles|Bengaluru|Truffles||Burgers|bread cheese butter|burger|Voted best for burgers here, Swiggy awards 2025.|o
+nandhana|Bengaluru|Nandhana Palace||Andhra meals and biryani|chicken rice|biryani,andhra|Voted best for Andhra food here, Swiggy awards 2025.|o
+shivaji|Bengaluru|Shivaji Military Hotel|Jayanagar|Donne biryani, since 1935|mutton rice|biryani||b
+taaza|Bengaluru|Taaza Thindi|Jayanagar|Dosa and idli|dosabatter|masala dosa,dosa,idli||o
+mcdmum|Mumbai|McDonald's||McAloo Tikki and other burgers|bread potato butter|burger|No. 1 on both Swiggy and Zomato here, early 2026.|o
+jaffer|Mumbai|Jaffer Bhai's Delhi Darbar|Mohammad Ali Road, Mahim|Mughlai chicken biryani|chicken rice curd|biryani||o
+persian|Mumbai|Persian Darbar|Bandra, BKC, Sakinaka|Mughlai chicken biryani|chicken rice curd|biryani||o
+cafemadras|Mumbai|Cafe Madras|Matunga|Idli, dosa and filter coffee|dosabatter coconut|dosa,idli||b
+chetak|Mumbai|Chetak Sweet Point||Vada pav|potato pav|vada pav|Voted best for vada pav here, Swiggy awards 2025.|o
+amar|Mumbai|Amar Juice Center|Juhu|Pav bhaji, with a Jain version|pav butter|pav bhaji|Jain? Ask for the Jain pav bhaji.|o
+jumbo|Mumbai|Jumboking|Many areas|Vada pav and Indian burgers|bread potato butter|burger,vada pav||o
+kyani|Mumbai|Kyani & Co|Marine Lines|Bun maska and kheema pav|pav butter|bun maska,keema pav||b
+sangeetha|Chennai|Sangeetha Veg Restaurant||South Indian tiffin and meals|dosabatter toor|dosa,idli,south indian,uttapam|In the top two on Swiggy here, early 2026.|o
+a2bch|Chennai|A2B (Adyar Ananda Bhavan)|Mylapore and other areas|Tiffin, meals and sweets|dosabatter toor|dosa,idli,uttapam,south indian|In the top two on Swiggy here, early 2026.|o
+kfcch|Chennai|KFC||Fried chicken|chicken maida|fried chicken|No. 1 on Zomato here, early 2026.|o
+thalap|Chennai|Dindigul Thalappakatti||Dindigul-style biryani|chicken rice|biryani||o
+sshyd|Chennai|SS Hyderabad Biryani||Hyderabadi chicken biryani|chicken rice curd|biryani||o
+amburch|Chennai|Ambur Star Briyani|T. Nagar, Velachery|Ambur mutton biryani|mutton rice|biryani||o
+bahar|Hyderabad|Cafe Bahar|Basheerbagh|Hyderabadi chicken biryani|chicken rice curd|biryani||o
+meridian|Hyderabad|Meridian Restaurant|Panjagutta|Hyderabadi mutton biryani|mutton rice curd|biryani||o
+niloufer|Hyderabad|Cafe Niloufer|Lakdikapul|Irani chai and Osmania biscuits|milk biscuits|chai|Voted best for chai here, Swiggy awards 2025.|b
+aminia|Kolkata|Aminia||Biryani with aloo, since 1929|mutton rice potato|biryani,rezala||b
+shiraz|Kolkata|Shiraz Golden Restaurant||Dum biryani, since 1941|mutton rice|biryani||o
+oudh|Kolkata|Oudh 1590||Awadhi handi biryani|mutton rice|biryani||o
+srihari|Kolkata|Sree Hari Mistanna Bhandar|Bhowanipore|Kochuri and Bengali sweets|maida chhena sugar|kachori,radhaballabhi,sandesh||o
+fire|Kolkata|Fire and Ice Pizzeria|Park Street|Thin-crust pizza|maida cheese tomato garlic|pizza||o
+churppi|Kolkata|Churppi|Lake Town|Jhol momos|momos onion garlic|momo||o
+sandoz|Delhi|Sandoz||Butter chicken|chicken butter cream|butter chicken|Voted best for butter chicken here, Swiggy awards 2025.|o
+gulati|Delhi|Gulati|Pandara Road|Butter chicken|chicken butter cream|butter chicken||o
+bikkdel|Delhi|Bikkgane Biryani|Many areas|Hyderabadi boneless chicken biryani|chicken rice curd|biryani|A national biryani winner, Swiggy awards 2025 and 2026.|o
+bikilo|Delhi|Biryani By Kilo|Many areas|Dum biryani cooked in a handi|chicken rice curd|biryani|A national biryani winner, Swiggy awards 2026.|o
+chache|Delhi|Chache Di Hatti|Kamla Nagar|Chole bhature|chana maida curd onion|chole,bhature||b
+gopalji|Delhi|Gopal Ji Chole Bhature|Rohini|Stuffed bhature with chole|chana maida curd onion|chole,bhature||o
+civil|Gurugram|Civil Lines Wale Chole Bhature|Sector 14|Chole bhature|chana maida curd onion|chole,bhature||o
+omsweets|Gurugram|Om Sweets|Many areas|Chole bhature and sweets|chana maida curd onion|chole,bhature||o
+gopaljig|Gurugram|Gopal Ji Chole Bhature|Sector 31|Stuffed bhature with chole|chana maida curd onion|chole,bhature||o
+mh12|Pune|MH 12 Pav Bhaji|Aundh|Kolhapuri pav bhaji, with a Jain version|pav butter|pav bhaji|Jain? Ask for the Jain pav bhaji.|o
+relax|Pune|Relax Pure Veg|Sahakar Nagar|Pav bhaji, with a Jain version|pav butter|pav bhaji|Jain? Ask for the Jain pav bhaji.|o
+pindp|Pune|Pind Punjab|Baner|Dal makhani|blackurad butter cream onion|dal makhani||o
+yeti|Pune|Yeti - The Himalayan Kitchen|Viman Nagar|Jhol momos|momos onion garlic|momo||o
+sps|Pune|SP's Biryani House|Sadashiv Peth|Mutton dum biryani cooked in ghee|mutton rice ghee|biryani||b
+kayani|Pune|Kayani Bakery|Camp|Shrewsbury biscuits, since 1955|biscuits|biscuit,cookie
+shabree|Pune|Shabree|FC Road|Maharashtrian thali, pithla and puran poli|besan atta onion|puran poli,pithla,maharashtrian,masale bhaat
+mahalaxmi|Ahmedabad|Mahalaxmi Bhaji Pav|Bopal|Cheese pav bhaji, with a Jain version|pav butter cheese|pav bhaji|Jain? Ask for the Jain pav bhaji.|o
+manek|Ahmedabad|Shree Kailash Bhajipav|Paldi, Ambawadi|Manek Chowk style pav bhaji|potato pav butter|pav bhaji|Also has it without onion and garlic.|o
+newbombay|Ahmedabad|New Bombay Bhaji Pav|Vastrapur|Butter, oil or cheese pav bhaji|potato pav onion|pav bhaji||o
+momoman|Ahmedabad|Momoman|Navrangpura|Handmade momos|momos onion garlic|momo||o
+tummy|Ahmedabad|Tummy Fillers|Naranpura|Aloo tikki burgers|bread potato butter|burger||o
+bfarm|Jaipur|Burger Farm|C Scheme|Kachori masala burger|bread potato onion butter|burger||o
+jbt|Jaipur|JBT (Jaipur Burger Truck)|Jagatpura|Aloo tikki burger|bread potato butter|burger||o
+tansukh|Jaipur|Tan-Sukh By Kanha|Tonk Road|Dal makhani with naan or paratha|blackurad butter maida onion|dal makhani||o
+harishankar|Jaipur|Harishankar Veg Restro|Gopalpura|Jain dal makhani|blackurad butter|dal makhani||o
+kaish|Jaipur|Kaish Momos|Kumbha Marg|Veg and cheese momos|momos onion garlic|momo||o
+bikkchd|Chandigarh|Bikkgane Biryani|Sector 26|Hyderabadi boneless chicken biryani|chicken rice curd|biryani|A national biryani winner, Swiggy awards 2025 and 2026.|o
+sindhi|Chandigarh|Sindhi Sweets|Sector 17|Dal makhani with rice|blackurad butter rice onion|dal makhani||o
+pd35|Chandigarh|Punjabi Dhaba 35|Sector 35|Dhaba-style dal makhani, since 1976|blackurad butter rice onion|dal makhani||o
+shangz|Chandigarh|Shangz|Sector 8|Darjeeling and jhol momos|momos onion garlic|momo||o
+casab|Chandigarh|Casa Bella Vista|Sector 10|Wood-fired pizza|maida cheese tomato garlic|pizza||o
+c-dom||Domino's Pizza||Pizza|maida cheese tomato garlic|pizza|Swiggy awards 2026 winner|c
+c-mcd||McDonald's||Burgers and fries|bread potato butter|burger|Swiggy awards 2026 winner|c
+c-wow||Wow! Momo||Momos|momos onion garlic|momo|Swiggy awards 2026 winner|c
+c-behrouz||Behrouz Biryani||Dum biryani|mutton rice curd|biryani|Swiggy awards 2026 winner|c
+c-kfc||KFC||Fried chicken|chicken maida|fried chicken|Swiggy awards 2026 winner|c
+c-a2b||A2B (Adyar Ananda Bhavan)||South Indian tiffin and sweets|dosabatter toor|dosa,idli,uttapam,south indian|Swiggy awards 2026 winner|c
+c-hald||Haldiram's||Chole bhature, chaat and sweets|chana maida sugar onion|chole,bhature,papdi chaat|Swiggy awards 2026 winner|c
+c-wok||Chinese Wok||Noodles and Indo-Chinese food|noodles soysauce onion garlic|hakka,chow mein,manchurian|Swiggy awards 2026 winner|c
+c-theo||Theobroma||Brownies and cakes|cake|brownie,cake,pastry|Swiggy awards 2026 winner|c
+c-nat||Natural Ice Cream||Fruit ice cream|icecream|ice cream|Swiggy awards 2026 winner|c`.trim().split('\n').forEach(l=>{const [id,city,n,area,k,ing,w,note,t='']=l.split('|');PLACE[id]={id,city,n,area,k,ing:ing.split(' '),w:w.split(','),note,t}});
+// t: empty = famous, to visit; o = popular to order; b = both; c = a chain found in many cities
+'paradise bawarchi shahghouse arsalan nizam ctr mtr ratna murugan saravana buhari sitaram sardar chutneys putiram britannia moti'.split(' ').forEach(k=>PLACE[k].t='b');
+const CITIES=[...new Set(Object.values(PLACE).map(p=>p.city).filter(Boolean))].sort();
+// city centres, to find the nearest one on the phone itself; the location is never saved or sent anywhere
+const CITYAT={};'Delhi 28.61 77.21,Gurugram 28.46 77.03,Noida 28.54 77.39,Mumbai 19.08 72.88,Bengaluru 12.97 77.59,Hyderabad 17.39 78.49,Chennai 13.08 80.27,Kolkata 22.57 88.36,Pune 18.52 73.86,Lucknow 26.85 80.95,Jaipur 26.91 75.79,Ahmedabad 23.02 72.57,Indore 22.72 75.86,Amritsar 31.63 74.87,Chandigarh 30.73 76.78,Kochi 9.93 76.27,Goa 15.49 73.83,Varanasi 25.32 82.97,Nagpur 21.15 79.09,Bhopal 23.26 77.41,Surat 21.17 72.83,Vadodara 22.31 73.18,Coimbatore 11.02 76.96,Mysuru 12.30 76.64,Patna 25.59 85.14,Guwahati 26.14 91.74,Visakhapatnam 17.69 83.22,Vijayawada 16.51 80.65,Jodhpur 26.24 73.02,Udaipur 24.58 73.71,Agra 27.18 78.01,Kanpur 26.45 80.33,Kozhikode 11.26 75.78,Thiruvananthapuram 8.52 76.94,Madurai 9.93 78.12,Srinagar 34.08 74.80,Bhubaneswar 20.30 85.82,Cuttack 20.46 85.88,Dehradun 30.32 78.03'.split(',').forEach(x=>{const [c,a,b]=x.split(' ');CITYAT[c]=[+a,+b]});
+const kmTo=(a,b)=>{const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const nearCity=at=>CITIES.map(c=>({c,km:kmTo(at,CITYAT[c])})).sort((a,b)=>a.km-b.km);
+const CITYAKA={bangalore:'Bengaluru',gurgaon:'Gurugram',calicut:'Kozhikode',cochin:'Kochi',mysore:'Mysuru',vizag:'Visakhapatnam',trivandrum:'Thiruvananthapuram',baroda:'Vadodara',banaras:'Varanasi',benares:'Varanasi',calcutta:'Kolkata',panjim:'Goa'};
+const cityIn=t=>{for(const [k,c] of [...CITIES.map(c=>[c.toLowerCase(),c]),...Object.entries(CITYAKA)])if(new RegExp('(^| )'+k+'( |$)').test(t))return [k,c];return null};
+// inside the claude.ai page the browser does not allow location, so the button is left out there
+const canLocate=()=>'geolocation' in navigator&&window.isSecureContext&&window.top===window;
 const placeOk=p=>!p.ing.some(i=>{const b=bad(i);return b&&b!=='dislike'});
 const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const mlink=(q,t)=>`<a class="ext" href="${esc(maps(q))}" target="_blank" rel="noopener">${t}</a>`;
 const shortN=n=>n.replace(/ (with|at home|and) .*$| at home$/,'');
-const placeRow=p=>`<div class="place"><div><b>${esc(p.n)}</b><br><span class="note">${esc([p.k,[p.area,p.city].filter(Boolean).join(', ')].join(' · '))}${p.note?'<br>'+esc(p.note):''}</span><br><a class="ext" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(p.n+' '+p.area+' '+p.city)}" target="_blank" rel="noopener">Directions</a></div>${heart('p:'+p.id,p.n)}</div>`;
-const placesFor=(q,city)=>{const t=' '+q.toLowerCase();return Object.values(PLACE).filter(p=>p.city===city&&placeOk(p)&&(!q||p.w.some(w=>t.includes(' '+w))))};
+const placePic=p=>{const w=p.w[0];return art({n:w,key:'place'})};
+// on phones the Swiggy app opens; the name is copied because its search cannot always be opened directly
+function orderLink(n){const m=/href="([^"]+)"/.exec(swiggy(n));return `<a class="ext" href="${m[1]}" data-copy="${esc(n)}"${m[1].startsWith('intent')?'':' target="_blank" rel="noopener"'}>Order on Swiggy</a>`}
+const placeRow=(p,k)=>`<div class="place"><span class="ppic" aria-hidden="true">${placePic(p)}</span><div><b>${esc(p.n)}</b><br><span class="note">${esc([p.k,[p.area,k==='f'||k==='o'?'':p.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${p.note&&!(k==='f'&&/Swiggy/.test(p.note))?`<br><span class="pnote">${esc(p.note)}</span>`:''}<br>${p.t&&k!=='f'?orderLink(p.n.replace(/ \(.*/,'')):''}${p.t==='o'||p.t==='c'||k==='o'?'':`<a class="ext" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(p.n+' '+p.area+' '+p.city)}" target="_blank" rel="noopener">Directions</a>`}</div>${heart('p:'+p.id,p.n)}</div>`;
+const placesFor=(q,city)=>{const t=' '+q.toLowerCase();return Object.values(PLACE).filter(p=>(p.city===city||p.t==='c')&&placeOk(p)&&(!q||p.w.some(w=>t.includes(' '+w)))).sort((a,b)=>(a.t==='c')-(b.t==='c'))};
 const citySel=id=>`<label class="citysel">My city<select id="${id}"><option value="">Choose</option>${CITIES.map(c=>`<option${S.prof.city===c?' selected':''}>${c}</option>`).join('')}<option value="other"${S.prof.city==='other'?' selected':''}>Another city</option></select></label>`;
-function eatOut(d){const n=shortN(d.n),c=S.prof.city,l=c&&c!=='other'?placesFor(d.n,c):[];return `<h3>Where to eat it</h3>${citySel('d-city')}${l.slice(0,3).map(placeRow).join('')||(c?`<p class="note">We don't have a famous place for this in your city yet.</p><p>${mlink(n+' near me','Look on Google Maps')}</p>`:'')}`}
-let plq='';
-function openPlaces(q=''){plq=q;const c=S.prof.city,t=q.toLowerCase(),here=c&&c!=='other'?Object.values(PLACE).filter(p=>p.city===c&&placeOk(p)):[],l=t?here.filter(p=>(p.n+' '+p.k+' '+p.w.join(' ')).toLowerCase().includes(t)||p.w.some(w=>t.includes(w))):here;
- $('#sheet').innerHTML=`<h2 id="dt">${q?esc(q.charAt(0).toUpperCase()+q.slice(1))+': where to eat':'Famous places'}</h2><p class="note">Well-known names from food guides, shown only if their main dish suits your diet. Tell the staff about any allergy.</p>${citySel('pl-city')}${l.map(placeRow).join('')||(c&&c!=='other'?`<p class="note">No famous place on our list for this in ${esc(c)}. </p>`:`<p class="note">${c?"We don't have a list for your city yet, but you can look on Google Maps.":'Choose your city to see the list.'}</p>`)}
- ${c&&!l.length?`<p>${mlink((q||(['nonveg','egg'].includes(S.prof.diet)?'':'vegetarian ')+'restaurants')+' near me','Look on Google Maps')}</p>`:''}`;
- $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
+function eatOut(d){const n=shortN(d.n),c=S.prof.city,l=c&&c!=='other'?placesFor(d.n,c):[];return `<h3>Where to eat it</h3>${citySel('d-city')}${l.slice(0,3).map(p=>placeRow(p)).join('')||(c?`<p class="note">We don't have a famous place for this in your city yet.</p><p>${mlink(n+' near me','Look on Google Maps')}</p>`:'')}`}
+let plq='',plt='f',plmsg='';
+const hits=(p,t)=>!t||(p.n+' '+p.k+' '+p.w.join(' ')).toLowerCase().includes(t)||p.w.some(w=>t.includes(w));
+function openPlaces(q='',tab=plt){plq=q;const c=S.prof.city,t=q.toLowerCase(),known=CITIES.includes(c),all=Object.values(PLACE).filter(p=>p.city===c&&known),kind={f:p=>!p.t||p.t==='b',o:p=>p.t==='o'||p.t==='b'};
+ const list=k=>all.filter(p=>kind[k](p)&&placeOk(p)&&hits(p,t)).sort((a,b)=>k==='o'?/^No\. 1/.test(b.note||'')-/^No\. 1/.test(a.note||'')||!!b.note-!!a.note:0);
+ if(t&&known&&!list(tab).length&&list(tab==='f'?'o':'f').length)tab=tab==='f'?'o':'f';
+ const ch=Object.values(PLACE).filter(p=>p.t==='c'&&placeOk(p)&&hits(p,t));if(t&&known&&!list(tab).length&&ch.length)tab='o';plt=tab;
+ const l=list(tab),hid=all.filter(p=>kind[tab](p)&&hits(p,t)&&!placeOk(p)).length,near=known?CITIES.filter(x=>x!==c&&kmTo(CITYAT[x],CITYAT[c])<45):[];
+ $('#sheet').innerHTML=`<h2 id="dt">${q?esc(q.charAt(0).toUpperCase()+q.slice(1))+': where to eat':known?'Where to eat in '+esc(c):'Where to eat near you'}</h2>
+ <div class="plc">${citySel('pl-city')}${canLocate()?'<button type="button" data-a="locate">Use my location</button>':''}</div><p class="note" id="plmsg" role="status">${esc(plmsg)}</p>
+ <div class="way pltab" role="group" aria-label="Kind of place">${[['f','Famous places'],['o','Popular to order']].map(([k,n])=>`<button type="button" data-a="pltab" data-v="${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>
+ ${near.length?`<p class="note nearby">Close by: ${near.map(x=>`<button type="button" class="link" data-a="plcity" data-v="${x}">${x}</button>`).join('')}</p>`:''}
+ ${known?l.map(p=>placeRow(p,tab)).join('')||`<p class="note">${tab==='o'?`We don't have local places to order${q?' this':''} from in ${esc(c)} yet.`:`No famous place on our list${q?' for this':''} in ${esc(c)} suits your diet yet.`}</p>`:`<p class="note">${c?"We don't have a list for your city yet.":tab==='o'?'Choose your city to see its local favourites.':'Choose your city to see its famous places.'}</p>`}
+ ${hid?`<p class="note">${hid} more ${hid>1?'are':'is'} hidden because the main dish doesn't suit your diet.</p>`:''}
+ ${q&&known?`<p><button type="button" class="ghost" data-a="places">See all places in ${esc(c)}</button></p>`:''}
+ ${tab==='o'&&ch.length?`<h3 style="margin-top:22px">Popular all over India</h3><p class="note">Winners in Swiggy's 2026 awards. Not every chain is in every town.</p>${ch.map(p=>placeRow({...p,note:''},'o')).join('')}`:''}
+ ${tab==='f'&&c&&!l.length?`<p>${mlink((q||(['nonveg','egg'].includes(S.prof.diet)?'':'vegetarian ')+'restaurants')+' near me','Look on Google Maps')}</p>`:''}
+ <p class="note" style="margin-top:16px">${tab==='o'?"Chosen from Swiggy's awards and city guides and an early 2026 order survey. This is not a live ranking.":'Well-known names from food guides.'} Check that a place is open before you go or order, and tell them about any allergy.</p>`;
+ plmsg='';$('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
+function setCity(c){S.prof.city=c;commit('profile');renderProfile()}
+function locate(){const say=t=>{const e=$('#plmsg');if(e)e.textContent=t},open=()=>!$('#ov').hidden&&$('#pl-city');say('Finding your city…');
+ navigator.geolocation.getCurrentPosition(p=>{if(!open())return;const [n]=nearCity([p.coords.latitude,p.coords.longitude]),km=Math.round(n.km);
+  if(km>400){say("You're far from every city on our list. Choose the one you want to see.");return}
+  plmsg=km<=60?`You're in or near ${n.c}.`:`We don't have your town yet. ${n.c} is the closest on our list, about ${km} km away.`;setCity(n.c);openPlaces(plq)},
+  e=>{if(open())say(e.code===1?'Location is turned off for this app. Allow it in your browser settings, or choose your city here.':"Couldn't find your location. Choose your city here.")},{timeout:12000,maximumAge:600000})}
 // questions typed in the main box, answered from the app's own lists; returns false when it is not one of these
 function answer(v){const t=v.toLowerCase().replace(/[?!.]|\b\d+\b/g,' ').replace(/\s+/g,' ').trim();let m;
  if(/\b(calories?|kcal|protein|carbs?|fat|nutrition)\b/.test(t)&&/\b(in|of|how|has|have)\b/.test(t)){
@@ -2212,8 +2375,8 @@ function answer(v){const t=v.toLowerCase().replace(/[?!.]|\b\d+\b/g,' ').replace
   if(q.length>2){const f=LOGGABLE.filter(x=>(' '+x.n.toLowerCase()).includes(' '+q)).sort((a,b)=>rank(b)-rank(a)||a.n.length-b.n.length)[0];
    if(f){$('#heard').textContent=`${f.n} (${f.u}): about ${f.kcal} kcal, ${f.p} g protein, ${f.c} g carbs and ${f.f} g fat. This is an estimate.`;return true}}}
  if(m=t.match(/\b(?:make|cook|recipes?|dish(?:es)?|ideas?)\b.*?\b(?:with|using|from)\s+(.+)$/)){const ids=readItems(m[1]).map(x=>x.id).filter(Boolean);if(ids.length){openBrowse('');bw.ings=ids;drawBrowse();return true}}
- if(/\b(restaurants?|near me|where (can|to|do|should)|eat out|famous|best)\b/.test(t)){const q=t.replace(/\b(restaurants?|near me|nearby|where|can|to|do|should|i|we|eat|out|find|get|famous|best|places?|the|for|good|a|in|my city|show me|which|is|are|top|rated)\b/g,' ').replace(/\s+/g,' ').trim(),city=CITIES.find(c=>q.includes(c.toLowerCase()));
-  const w=city?q.replace(city.toLowerCase(),'').trim():q;if(/\b(restaurants?|near me|where|eat out|famous)\b/.test(t)||Object.values(PLACE).some(p=>p.w.some(x=>w.length>3&&(w.includes(x)||x.includes(w))))){if(city&&S.prof.city!==city){S.prof.city=city;commit('profile')}openPlaces(w);return true}}
+ if(/\b(restaurants?|near me|where (can|to|do|should)|eat out|famous|best|(top|most) order(ed|s)?|popular)\b/.test(t)){const ord=/\border/.test(t);const q=t.replace(/\b(restaurants?|near me|nearby|where|can|to|do|should|i|we|eat|out|find|get|famous|best|places?|the|for|good|a|in|my city|show me|which|is|are|top|rated|most|order(ed|s)?|popular|from|food)\b/g,' ').replace(/\s+/g,' ').trim(),ci=cityIn(q),city=ci&&ci[1];
+  const w=ci?q.replace(ci[0],'').trim():q;if(city||/\b(restaurants?|near me|where|eat out|famous|(top|most) order)/.test(t)||Object.values(PLACE).some(p=>p.w.some(x=>w.length>3&&(w.includes(x)||x.includes(w))))){if(city&&S.prof.city!==city){S.prof.city=city;commit('profile')}openPlaces(w,ord?'o':'f');return true}}
  return false}
 // the rest of the list after the first three picks: same filters, best first, and not all alike
 let moreN=10,lastPick='';
@@ -2285,6 +2448,9 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(a==='save')toggleSave(b.dataset.k);
   else if(a==='pick'){const l=savedDishes().filter(d=>check(d)),fit=l.filter(d=>d.sl.includes(ctx().slot)),p=(fit.length?fit:l).filter((d,i,y)=>y.length<2||d.id!==lastPick),d=p[Math.floor(Math.random()*p.length)];lastPick=d.id;openDetail({d,ck:check(d),label:'From your saved',miss:[],s:0});$('#sheet').scrollTop=0}
   else if(a==='places')openPlaces();
+  else if(a==='pltab')openPlaces(plq,b.dataset.v);
+  else if(a==='plcity'){setCity(b.dataset.v);openPlaces(plq)}
+  else if(a==='locate')locate();
   else if(a==='moreideas'){moreN+=10;renderNow()}
   else if(a==='shopadd'){const n=addShop(b.dataset.ids.split(' ').map(id=>({id})));toast(n?`Added ${n} item${n>1?'s':''} to your shopping list, under Kitchen.`:'Already on your shopping list.')}
   else if(a==='got')gotIt([S.shop[+b.dataset.i]]);
