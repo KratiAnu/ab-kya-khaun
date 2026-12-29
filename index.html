@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ab Kya Khaun">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#0b0a10;--card:#15121e;--card2:#1e1a2b;--ink:#f4f0ff;--muted:#a59dbd;--lav:#c8b6ff;--lav2:#e9e1ff;--vio:#9b7bf7;--line:#2b2540;--warn:#ffb4c8}
 *{box-sizing:border-box;min-width:0}
@@ -216,6 +216,17 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
 @media(max-width:640px){.meals button{font-size:14.5px}.dishes{margin-top:12px}}
 #fadd{display:grid;gap:8px}#fadd:not(:empty){margin-bottom:12px}.wide{width:100%;text-align:left;padding:12px 16px;line-height:1.35}.wide small,.opts small{font-weight:400;opacity:.8}
 .ico.fp{width:1.36em;height:1.17em;display:inline-block;vertical-align:middle}.dish .em .ico.fp{width:84%;height:auto}.sheet .head .pic .ico.fp{width:auto;height:92%}.rw{content-visibility:auto;contain-intrinsic-size:auto 64px}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}button,a,summary,select,label{touch-action:manipulation}button:active,a.bigbtn:active{opacity:.75}img.ph.now{transition:none}
+@media(prefers-reduced-motion:no-preference){.overlay:not([hidden]) .sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px)}to{transform:none}}}
+a.bigbtn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;background:var(--lav);color:#16102a;font-weight:700;font-size:17px;text-decoration:none}
+.ktab{max-width:none;margin-bottom:14px}.ktab button{min-height:48px;padding:8px 6px}.addb{width:100%;min-height:54px;font-size:17px;margin-bottom:12px;border-radius:16px}
+#kv-have #scanbox{margin-bottom:8px}#kv-have .scan{border-style:solid;border-color:var(--line);padding:10px 14px}#kv-have .scan .em{font-size:26px}#kv-have #scanbox .note{font-size:13px;margin:6px 4px 10px}
+#s-pantry h3{margin:24px 0 10px}#s-pantry .empty{margin-top:14px}#s-pantry .empty h3{margin:0 0 6px}.khint{margin:12px 0 4px}#s-pantry .tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}#s-pantry .tile,.pkt{align-content:start}#s-pantry .tile .em,.pkt .em{font-size:38px}
+.wides{display:grid;gap:10px;margin-top:18px}.wides button{text-align:center;min-height:52px}
+.pkc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -4px;padding:0 4px}.pkc::-webkit-scrollbar{display:none}.pkc .chip{flex:none}.pkc[hidden]{display:none}#pkg{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;min-height:240px;align-content:start}
+.pkt[aria-pressed=true]{border-color:var(--lav);background:var(--card2)}.pkt[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--lav);color:#16102a;font-size:15px;line-height:24px;font-weight:700}#pkd{flex:1;min-height:52px}
+.shopp{display:flex;align-items:center;gap:12px;margin:10px 0 6px;font-weight:600}.shopp .way{max-width:none}.shopp .way button{min-height:44px}
+.buy{flex-wrap:nowrap;padding:6px 0}.buy>.nm{min-width:0}.buy .tick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;color:var(--ink);padding:6px 0;text-align:left;font-size:16px;min-height:52px}.tick i{flex:none;width:26px;height:26px;border:2px solid var(--lav);border-radius:8px}.tick .nm{min-width:0;overflow-wrap:anywhere}.buy .shop,.buy .x{flex:none}#shoplist .wide{text-align:center;margin-top:6px}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
@@ -280,18 +291,16 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
  </div></section>
 
  <section id="s-pantry" class="band" hidden><div class="wrap">
-  <h2>Shopping list</h2>
-  <form class="ask" id="sform" style="margin-bottom:10px"><input id="stext" placeholder="milk, bread, tomato" aria-label="Add items to buy"><button type="submit">Add</button></form>
-  <div id="shoplist" style="margin-bottom:28px"></div>
-  <h2>Your kitchen</h2>
-  
-  <form class="ask" id="padd" style="margin-bottom:14px"><input id="ptext" placeholder="paneer, palak, dahi" aria-label="Add pantry items"><button type="submit">Add</button></form>
-  <div id="pres" aria-live="polite" style="margin-bottom:16px"></div>
-  <div id="scanbox"><button type="button" class="scan" data-a="scan"><span class="em" aria-hidden="true">🧾</span><span><b>Scan a bill or order</b><br>Blinkit, Zepto, Instamart, BigBasket screenshot or a printed bill</span></button><input type="file" id="scanfile" accept="image/*" multiple hidden><p class="note">Read on your phone. The photo is never uploaded, and nothing is added until you confirm.</p><div id="fridgebox" hidden><button type="button" class="scan" data-a="fridge"><span class="em" aria-hidden="true">📷</span><span><b>Scan your fridge</b><br>Take a photo of a shelf or your groceries</span></button><input type="file" id="fridgefile" accept="image/*" hidden><p class="note">This photo is sent to Claude, an AI service, to spot the food. Avoid people or papers in the picture.</p></div></div>
-  <h3 style="margin:22px 0 4px">What you have</h3><p class="note" style="margin:0 0 12px">Outlined items go off soon.</p>
-  <div class="tiles" id="plist"></div>
-  <h2 style="margin-top:36px">Pick from a list</h2>
-  <div id="pgrid"></div>
+  <div class="way ktab" id="ktab" role="group" aria-label="Kitchen or shopping list"></div>
+  <div id="kv-have">
+  <button type="button" class="addb" data-a="pk" data-v="have">+ Add what I have</button>
+  <div id="scanbox"><button type="button" class="scan" data-a="scan"><span class="em" aria-hidden="true">🧾</span><span><b>Scan a bill instead</b><br>A grocery app screenshot or a printed bill</span></button><input type="file" id="scanfile" accept="image/*" multiple hidden><p class="note">The photo stays on your phone. You check the items before they are added.</p><div id="fridgebox" hidden><button type="button" class="scan" data-a="fridge"><span class="em" aria-hidden="true">📷</span><span><b>Scan your fridge</b><br>Take a photo of a shelf or your groceries</span></button><input type="file" id="fridgefile" accept="image/*" hidden><p class="note">This photo is sent to Claude, an AI service, to spot the food. Avoid people or papers in the picture.</p></div></div>
+  <div id="plist"></div>
+  </div>
+  <div id="kv-buy" hidden>
+  <button type="button" class="addb" data-a="pk" data-v="buy">+ Add something to buy</button>
+  <div id="shoplist"></div>
+  </div>
  </div></section>
 
  <section id="s-profile" class="band" hidden><div class="wrap grid2">
@@ -305,7 +314,6 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
 
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1145,7 +1153,8 @@ return x=>{const k=(x.key||x.id||'')+'|'+x.n;if(k in memo)return memo[k];const f
 ["b19e442c1c","a2",5957012,19063,"Andy L","CC BY-SA 2.0","Bananasplit4.jpg"]];/*END*/
 const PHDIR=false; // true: photos sit on sheets of 12 (pack = sheet, start = place on it); false: they are read out of a few larger pack files
 const phOf=x=>{if(PHN[x.n]!==undefined)return PHN[x.n];const n=x.n.replace(/ at home$/,'');return PHN[n]!==undefined?PHN[n]:x.dish&&typeof DM!=='undefined'&&DM[x.dish]&&PHN[DM[x.dish].n]!==undefined?PHN[DM[x.dish].n]:undefined};
-const phImg=(i,n)=>`<img class="ph" alt="" decoding="async" data-ph="${i}" data-n="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`;
+const phSrc={};
+const phImg=(i,n)=>`<img class="ph${phSrc[i]?' on now':''}"${phSrc[i]?` src="${phSrc[i]}"`:''} alt="" decoding="async" data-ph="${i}" data-n="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`;
 const dpic=d=>{const i=phOf(d);return i===undefined?art(d):phImg(i,d.n)};
 const phUrl={},phSheet={};
 function photo(i){return phUrl[i]=phUrl[i]||(async()=>{const [file,pack,at,len]=PHF[i];if(PHDIR){const b=await(phSheet[pack]=phSheet[pack]||fetch('photos/s'+pack+'.jpg').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{delete phSheet[pack];throw e})),m=await createImageBitmap(b,at%4*400,(at>>2)*344,400,344),c=document.createElement('canvas');c.width=400;c.height=344;c.getContext('2d').drawImage(m,0,0);return URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
@@ -1154,7 +1163,7 @@ function photo(i){return phUrl[i]=phUrl[i]||(async()=>{const [file,pack,at,len]=
  return URL.createObjectURL(b)})().catch(e=>{delete phUrl[i];throw e})}
 // a photo loads only when it is about to be seen; if it cannot load (offline), the drawing is shown instead
 function watchPhotos(){const drawn=im=>{const t=document.createElement('template'),n=im.dataset.n;t.innerHTML=art(D.find(d=>d.n===n)||{n});if(im.isConnected)im.replaceWith(t.content)};
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);im.onload=()=>im.classList.add('on');im.onerror=()=>drawn(im);photo(+im.dataset.ph).then(u=>{im.src=u}).catch(()=>drawn(im))}),{rootMargin:'300px'});
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);im.onload=()=>im.classList.add('on');im.onerror=()=>drawn(im);photo(+im.dataset.ph).then(u=>{phSrc[im.dataset.ph]=u;im.src=u}).catch(()=>drawn(im))}),{rootMargin:'300px'});
  const add=n=>{if(n.nodeType!==1)return;(n.matches('img[data-ph]')?[n]:n.querySelectorAll('img[data-ph]')).forEach(im=>{if(!im.src)io.observe(im)})};
  add(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(add))).observe(document.body,{childList:true,subtree:true})}
 const phPage=t=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(t);
@@ -2358,7 +2367,9 @@ function setSync(s){cloud=s;if(['local','nocfg','guest','cloud'].includes(s))set
  el.querySelector('button').hidden=s!=='guest'}
 function acctUI(){$('#acctBtn').textContent=user?'Account':'Sign in'}
 async function initAuth(){
- if(!CFG.supabaseUrl||/YOUR-PROJECT/.test(CFG.supabaseUrl)||!window.supabase){setSync('nocfg');return}
+ if(!CFG.supabaseUrl||/YOUR-PROJECT/.test(CFG.supabaseUrl)){setSync('nocfg');return}
+ if(!window.supabase)await new Promise(ok=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=s.onerror=ok;document.head.append(s)});
+ if(!window.supabase){setSync('nocfg');return}
  $('#acctBtn').hidden=false;
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  try{const {data}=await sb.auth.getSession();user=data.session?data.session.user:null}catch(e){user=null}
@@ -2528,7 +2539,7 @@ function groups(){const r=recommend(),{c}=r,order=GO[c.slot],taken=[];
 function renderNow(){const c=ctx(),gs=groups(),out=gs.flatMap(x=>x.l);last=out;S.cur=out.map(x=>x.d.id);saveLocal();
  $('#banner').innerHTML=(S.ex?`<div class="banner try"><span>These ideas use an example kitchen, not yours.</span><button type="button" data-a="setup">Set up yours</button></div>`:'')+(c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'');
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
- let i=-1;const card=x=>{i++;const d=x.d,n=x.miss.length;return `<article class="dishw"><button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d):'₹'.repeat(d.tier)} · ${d.kcal} kcal</span>${n?`<span class="d need">Need ${n} item${n>1?'s':''}</span>`:''}</button>${heart(d.id,d.n)}</article>`};
+ let i=-1;const card=x=>{i++;const d=x.d,n=x.miss.length;return `<article class="dishw"><button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d):esc(d.cu)} · ${d.kcal} kcal</span>${n?`<span class="d need">Need ${n} item${n>1?'s':''}</span>`:''}</button>${heart(d.id,d.n)}</article>`};
  $('#cards').innerHTML=gs.map(x=>`<section class="grp"><div class="gh"><h2>${GN[x.g]}</h2><button type="button" class="link" data-a="seeall" data-v="${x.g}">See all</button></div><div class="dishes">${x.l.map(card).join('')}</div>${x.more?`<button type="button" class="ghost gm" data-a="moreg" data-v="${x.g}">Show more</button>`:''}</section>`).join('')}
 let shownSlot='';
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();shownSlot=c.slot;$('#h1').textContent=ASK[c.slot];$('#meals').innerHTML=MEALS.map(([k,,l])=>`<button type="button" data-a="meal" data-v="${k}" aria-pressed="${c.slot===k}">${l}</button>`).join('');
@@ -2571,17 +2582,45 @@ function logMany(l){const ms=l.map(e=>mealOf(e.it,Date.now(),e.por));ms.forEach(
 const SIZES=[[150,'Small snack'],[350,'Medium plate'],[550,'Full meal'],[800,'Heavy meal']];
 const newFood=(n,k)=>({n:n.charAt(0).toUpperCase()+n.slice(1),e:'🍽️',u:'1 serving',kcal:k,p:r0(k*.12/4),c:r0(k*.55/4),f:r0(k*.33/9)});
 function openNew(n){$('#sheet').innerHTML=`<h2 id="dt">${esc(n)}</h2><p class="note">We don't have this one, so choose the closest size. It will be in your list next time.</p><div class="opts" style="margin-top:14px">${SIZES.map(([k,l])=>`<button type="button" data-a="eat-size" data-n="${esc(n)}" data-v="${k}">${l}<br><small>about ${k} kcal</small></button>`).join('')}</div>`;$('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
+// ---- kitchen: what you have, and what to buy ----
+let kv='have';
+const itemOf=it=>ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'},hasP=k=>S.pantry.some(x=>x.id===k),onShop=k=>S.shop.some(x=>x.id===k);
+const CATOF={};
 function renderPantry(){const P=[...S.pantry].sort((a,b)=>dl(a)-dl(b));
- $('#plist').innerHTML=P.length?P.map(it=>{const n=dl(it),g=ING[it.id]||{n:it.n||it.id,e:it.e||'🥫'};return `<div class="tile${n<=2?' soon':''}"><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span><span class="d">${n<0?'Expired':n===0?'Use today':n<=2?'Use in '+n+' day'+(n>1?'s':''):n+' days'}</span><button type="button" class="x" data-a="prm" data-id="${esc(it.id)}" aria-label="Remove ${esc(g.n)}">×</button></div>`}).join(''):'<p class="note">Your kitchen is empty. Add what you have below.</p>';
- renderPGrid()}
-let openCat='';
-function pTile(k,g){const b=bad(k);return `<button type="button" class="tile" data-a="padd" data-id="${k}"${b&&b!=='dislike'?` disabled title="Not for you: ${b}"`:''}><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span></button>`}
-function renderPGrid(){const q=($('#ptext').value||'').trim().toLowerCase(),last=q.split(/,|;|\band\b/).pop().trim(),has=k=>S.pantry.some(x=>x.id===k);
- if(last){const m=Object.entries(ING).filter(([k,g])=>g.n.toLowerCase().includes(last)||Object.keys(ALIAS).some(a=>ALIAS[a]===k&&a.startsWith(last))),nw=m.filter(([k])=>!has(k)),old=m.filter(([k])=>has(k));
-  $('#pres').innerHTML=(nw.length?`<div class="tiles">${nw.slice(0,12).map(([k,g])=>pTile(k,g)).join('')}</div>`:'')+(old.length?`<p class="note">Already in your kitchen: ${old.slice(0,6).map(([,g])=>esc(g.n)).join(', ')}</p>`:'')+(m.length?'':`<p class="note">"${esc(last)}" isn't in our list, but you can still tap Add to save it.</p>`)}
- else $('#pres').innerHTML='';
- const reg=openCat.startsWith('r:')?openCat.slice(2):'';
- $('#pgrid').innerHTML=`<p class="note" style="margin:0 0 8px">Popular by region</p><div class="opts" style="margin-bottom:14px">${Object.entries(REGION).map(([k,[l]])=>`<button type="button" data-a="cat" data-c="r:${esc(k)}" aria-pressed="${reg===k}">${l}</button>`).join('')}</div>${reg?`<div class="tiles" style="margin-bottom:20px">${regOf(reg).filter(k=>!has(k)).map(k=>pTile(k,ING[k])).join('')||'<p class="note">You have all of these.</p>'}</div>`:''}`+CATS.map(([cat])=>{const items=Object.entries(ING).filter(([k,g])=>g.cat===cat&&!has(k)),on=openCat===cat;return `<button type="button" class="catb" data-a="cat" data-c="${cat}" aria-expanded="${on}"><span>${ico(items.length?items[0][1]:null)} ${cat}</span><span aria-hidden="true">${on?'−':'+'}</span></button>${on?`<div class="tiles">${items.map(([k,g])=>pTile(k,g)).join('')||'<p class="note">You have all of these.</p>'}</div>`:''}`}).join('')}
+ $('#ktab').innerHTML=[['have','In my kitchen',P.length],['buy','To buy',S.shop.length]].map(([k,l,n])=>`<button type="button" data-a="kv" data-v="${k}" aria-pressed="${kv===k}">${l}${n?` (${n})`:''}</button>`).join('');
+ $('#kv-have').hidden=kv!=='have';$('#kv-buy').hidden=kv!=='buy';
+ const tile=it=>{const n=dl(it),g=itemOf(it);return `<button type="button" class="tile${n<=2?' soon':''}" data-a="pit" data-id="${esc(it.id)}"><span class="em" aria-hidden="true">${ico(g)}</span><span class="nm">${esc(g.n)}</span>${n<=7?`<span class="d">${n<0?'Check it':n===0?'Use today':n===1?'1 day left':n+' days left'}</span>`:''}</button>`};
+ const soon=P.filter(x=>dl(x)<=2),rest=P.filter(x=>dl(x)>2),grp=[...CATS.map(([c])=>[c,rest.filter(x=>ING[x.id]&&ING[x.id].cat===c)]),['Other',rest.filter(x=>!ING[x.id])]].filter(([,l])=>l.length);
+ $('#plist').innerHTML=P.length?`<p class="note khint">Tap an item when it is finished or you want more.</p>`+(soon.length?`<h3>Use soon</h3><div class="tiles">${soon.map(tile).join('')}</div>`:'')+grp.map(([c,l])=>`<h3>${c}</h3><div class="tiles">${l.map(tile).join('')}</div>`).join(''):'<div class="empty"><h3>Your kitchen is empty</h3><p class="note">Add what you have, and the app suggests dishes you can cook with it.</p></div>'}
+function openItem(id){const it=S.pantry.find(x=>x.id===id);if(!it)return;const g=itemOf(it),n=dl(it),b=(v,t,c='ghost')=>`<button type="button" class="${c} wide" data-a="pitd" data-v="${v}" data-id="${esc(id)}">${t}</button>`;
+ $('#sheet').innerHTML=`<h2 id="dt"><span class="em" aria-hidden="true">${ico(g)}</span> ${esc(g.n)}</h2><p class="note">${n<0?'It may be past its best, so check it before using.':n===0?'Best used today.':n<=60?`Usually good for about ${n} more day${n>1?'s':''}.`:'Keeps for a long time.'}</p><div class="wides">${b('buy','Finished, add to shopping list','')}${b('gone','Finished, just remove it')}${onShop(id)?'':b('more','Still have it, but buy more')}${b('fresh','I bought it fresh today')}</div>`;
+ $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0}
+function itemDone(id,v){const it=S.pantry.find(x=>x.id===id);if(!it)return;const prev=[[...S.shop],S.pantry.map(p=>({...p}))],n=itemOf(it).n;
+ if(v==='buy'||v==='more')if(!onShop(id))S.shop.push(it.n?{id,n:it.n}:{id});
+ if(v==='buy'||v==='gone')S.pantry=S.pantry.filter(x=>x.id!==id);
+ if(v==='fresh')it.at=Date.now();
+ commit('pantry');skip.clear();$('#ov').hidden=true;render();
+ toast({buy:`${n} moved to your shopping list.`,more:`${n} is on your shopping list.`,gone:`Removed ${n}.`,fresh:`${n} marked as fresh.`}[v],()=>{[S.shop,S.pantry]=prev;commit('pantry');render()})}
+// one screen to tick groceries, used both for the kitchen and for the shopping list
+let pk={m:'have',cat:'',got:[]};
+const pkHas=k=>pk.m==='have'?hasP(k):onShop(k),pkOk=k=>{const b=bad(k);return !b||b==='dislike'};
+function openPick(m){pk={m,cat:'',got:[]};
+ $('#sheet').innerHTML=`<h2 id="dt">${m==='have'?'What do you have?':'What do you need?'}</h2><form class="ask" id="pkf"><input id="pkq" type="search" enterkeyhint="done" autocomplete="off" placeholder="Type milk, onion, bread" aria-label="Type items, separated by commas"><button type="submit">Add</button></form><div class="chips pkc" id="pkc" role="group" aria-label="Kind of item"></div><div class="tiles" id="pkg"></div><div class="acts stick"><button type="button" data-a="close" id="pkd" aria-live="polite"></button></div>`;
+ $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0;drawPick();pkDone();
+ $('#pkq').addEventListener('input',drawPick);
+ $('#pkf').addEventListener('submit',e=>{e.preventDefault();const l=readItems($('#pkq').value);if(!l.length)return;l.forEach(x=>pkAdd(x.id||'x-'+x.n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),x.n));$('#pkq').value='';drawPick();pkDone()})}
+function pkAdd(id,n){if(pkHas(id))return;if(pk.m==='have')ING[id]?addP([id]):addCustom(n);else S.shop.push(ING[id]?{id}:{id,n});pk.got.push(id);pkSave()}
+function pkSave(){commit('pantry');skip.clear();stale()}
+function pkTap(id,n,b){if(pkHas(id)){if(pk.m==='have')S.pantry=S.pantry.filter(x=>x.id!==id);else S.shop=S.shop.filter(x=>x.id!==id);pk.got=pk.got.filter(x=>x!==id);pkSave()}else pkAdd(id,n);
+ if($('#pkq').value){$('#pkq').value='';drawPick()}else b.setAttribute('aria-pressed',pkHas(id));pkDone()}
+function pkDone(){$('#pkd').textContent=pk.got.length?`Done, ${pk.got.length} added`:'Done'}
+function drawPick(){const last=$('#pkq').value.toLowerCase().split(/,|;|\band\b/).pop().trim(),reg=pk.cat.startsWith('r:')?pk.cat.slice(2):'';let l,own='';
+ if(last){const as=Object.keys(ALIAS).filter(a=>a.startsWith(last)).map(a=>ALIAS[a]),at=k=>ING[k].n.toLowerCase().indexOf(last);
+  l=Object.keys(ING).filter(k=>at(k)>=0||as.includes(k)).sort((a,b)=>(at(a)!==0)-(at(b)!==0));if(!l.some(k=>ING[k].n.toLowerCase()===last))own=last.charAt(0).toUpperCase()+last.slice(1);l=l.slice(0,24)}
+ else l=reg?regOf(reg):pk.cat?Object.keys(ING).filter(k=>ING[k].cat===pk.cat):COMMON;
+ const c=[['','Everyday'],...CATS.map(([c])=>[c,c]),...Object.entries(REGION).map(([k,[n]])=>['r:'+k,n])];
+ $('#pkc').hidden=!!last;if($('#pkc').dataset.c!==pk.cat||!$('#pkc').innerHTML){$('#pkc').dataset.c=pk.cat;const x=$('#pkc').scrollLeft;$('#pkc').innerHTML=c.map(([k,n])=>`<button type="button" class="chip" data-a="pkc" data-v="${esc(k)}" aria-pressed="${pk.cat===k}">${n}</button>`).join('');$('#pkc').scrollLeft=x}
+ $('#pkg').innerHTML=l.filter(pkOk).map(k=>`<button type="button" class="tile pkt" data-a="pkt" data-id="${k}" aria-pressed="${pkHas(k)}"><span class="em" aria-hidden="true">${ico(ING[k])}</span><span class="nm">${esc(ING[k].n)}</span></button>`).join('')+(own?`<button type="button" class="tile pkt" data-a="pkt" data-id="${esc('x-'+last.replace(/[^a-z0-9]+/g,'-'))}" data-n="${esc(own)}" aria-pressed="false"><span class="em" aria-hidden="true">🥫</span><span class="nm">Add "${esc(own)}"</span></button>`:'')}
 function opts(k,list,cur){return `<div class="opts">${list.map(([v,l])=>`<button type="button" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function renderProfile(){const P=S.prof;
  $('#prof1').innerHTML=`<h2>About me</h2><p class="note" style="margin-top:-6px">Changes save by themselves.</p>
@@ -2595,11 +2634,15 @@ function renderProfile(){const P=S.prof;
  <div class="field"><span class="lab">Spice</span>${opts('spice',[[0,'Mild'],[1,'🌶️ Medium'],[2,'🌶️🌶️ Hot']],P.spice)}</div>
  <div class="field"><span class="lab">Weekday cooking time</span>${opts('max',[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hour+']],P.max)}</div>
  <div class="field">${citySel('pf-city')}</div>
- <div class="field"><span class="lab">Ordering budget</span>${opts('bud',[[1,'₹'],[2,'₹₹'],[3,'₹₹₹']],P.bud)}</div>`;
+ <div class="field"><span class="lab">Ordering budget</span>${opts('bud',[[1,'Low'],[2,'Medium'],[3,'High']],P.bud)}</div>`;
  $('#prof2').innerHTML+=`<div class="help"><h3 style="margin-bottom:12px">How it works</h3><ol><li><b>Kitchen:</b> add what you have.</li><li><b>Eat:</b> pick an idea, or tap a mood button. You can also ask "calories in dosa", "what can I make with paneer" or "best biryani in Delhi".</li><li><b>Saved:</b> tap ♡ on a dish or place to keep it.</li><li><b>I ate this:</b> saves it to your food log and takes used-up items out of your kitchen.</li></ol><button type="button" class="ghost" data-a="setup">Run the quick setup again</button></div>`;
  $('#pf-dis').value=P.dis.map(i=>ING[i]?ING[i].n:i).join(', ');$('#pf-wt').value=P.wt||''}
 function tidyP(){S.pantry.forEach(p=>{if(ING[p.id]||!p.n)return;const id=ALIAS[p.n.toLowerCase()];if(id&&!S.pantry.some(x=>x.id===id)){p.id=id;p.d=ING[id].s;delete p.n;delete p.e}})}
-function render(){tidyP();renderSaved();renderShop();if(setupOn&&su.fresh&&!S.sample){setupOn=false;$('#ov').hidden=true}renderHero();renderNow();renderPantry();if(!document.activeElement||!document.activeElement.closest('#s-profile'))renderProfile();renderLog()}
+// only the screen in view is drawn; the others are drawn when they are opened
+const TABS={now(){renderHero();renderNow()},saved(){renderSaved()},log(){renderLog()},pantry(){renderPantry();renderShop()},profile(){if(!document.activeElement||!document.activeElement.closest('#s-profile'))renderProfile()}},dirty=new Set();
+let curTab='now';
+const stale=()=>Object.keys(TABS).forEach(k=>dirty.add(k)),drawTab=()=>{if(dirty.delete(curTab))TABS[curTab]()};
+function render(){tidyP();if(setupOn&&su.fresh&&!S.sample){setupOn=false;$('#ov').hidden=true}stale();drawTab()}
 
 function matchIngs(t){t=' '+t.toLowerCase()+' ';const f=new Set();
  for(const k of AKEYS){const re=new RegExp('([^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(e?s)?(?=[^a-z])','g');if(re.test(t)){f.add(ALIAS[k]);t=t.replace(re,'$1 ')}}
@@ -2724,7 +2767,7 @@ function setupTap(v){const t=a=>a.includes(v)?a.filter(x=>x!==v):[...a,v],y=$('#
 function setupDone(){Object.assign(S.prof,{diet:su.diet,all:su.all.filter(a=>algs(su.diet).some(([k])=>k===a)),goal:su.goal});if(su.cu.length)S.prof.cu=su.cu;if(su.ex||su.fresh)S.pantry=[];S.ex=false;if(su.fresh){S.meals=[];S.aff={};S.never=[];S.prof.dis=[];S.seen=[];S.cur=[]}
  addP(su.pick);S.setup=true;setupOn=false;$('#ov').hidden=true;commit('profile','pantry','learn');skip.clear();location.hash='#now';show();render();scrollTo(0,0);toast("You're all set. Change any of this under Me.")}
 
-function toast(msg,fn){undoFn=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)}
+function toast(msg,fn,lab){undoFn=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#tundo').textContent=lab||'Undo';$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,6000)}
 // ---- the full list of dishes, only ever showing what this person can eat ----
 const bw={q:'',cu:'',k:'',ings:[],me:'',mx:0,so:'az',g:''};
 // closing a dish opened from the full list goes back to that list, at the same place
@@ -2744,19 +2787,23 @@ function openBrowse(q,g=''){Object.assign(bw,{q:q===undefined?'':q.replace(/^(i 
  const o=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
  $('#sheet').innerHTML=`<h2 id="dt">All dishes</h2><p class="note">Only dishes that fit your diet and allergies.</p><form class="ask" id="bform" style="margin:12px 0"><input id="bq" type="search" placeholder="Search, e.g. biryani" aria-label="Search dishes" value="${esc(bw.q)}"></form><div class="ctx" style="margin-bottom:12px"><label>Type<select id="bg">${o([['','Everything'],...Object.entries(GN)],g)}</select></label><label>Cuisine<select id="bcu">${o([['','All cuisines'],...CUIS.map(k=>[k,k])],'')}</select></label><label>Meal<select id="bme">${o([['','Any meal'],...Object.entries(SLOTN)],'')}</select></label><label>Cooking time<select id="bmx">${o([['0','Any time'],['10','Up to 10 min'],['15','Up to 15 min'],['30','Up to 30 min'],['45','Up to 45 min']],'0')}</select></label><label>Sort by<select id="bso">${o([['az','Name'],['min','Quickest first'],['kcal','Fewest calories'],['p','Most protein']],'az')}</select></label>${['nonveg','egg'].includes(S.prof.diet)?`<label>Show<select id="bk">${o([['','Veg and non-veg'],['nv','Non-veg'],['v','Veg']],S.prof.diet==='nonveg'&&!bw.q&&nvMode()==='nonveg'?(bw.k='nv'):'')}</select></label>`:''}</div><p class="note" id="bn" role="status"></p><div id="bl"></div><div class="acts" style="margin-top:14px"><button type="button" class="ghost" data-a="close">Close</button></div>`;
  $('#ov').hidden=false;$('#ov').cur=null;$('#sheet').scrollTop=0;drawBrowse();
- $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;drawBrowse()});$('#bg').addEventListener('change',e=>{bw.g=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bmx').addEventListener('change',e=>{bw.mx=+e.target.value;drawBrowse()});$('#bso').addEventListener('change',e=>{bw.so=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
+ $('#bform').addEventListener('submit',e=>e.preventDefault()); $('#bq').addEventListener('input',e=>{bw.q=e.target.value;clearTimeout(bw.t);bw.t=setTimeout(()=>{if($('#bl'))drawBrowse()},140)});$('#bg').addEventListener('change',e=>{bw.g=e.target.value;drawBrowse()});$('#bcu').addEventListener('change',e=>{bw.cu=e.target.value;drawBrowse()});$('#bmx').addEventListener('change',e=>{bw.mx=+e.target.value;drawBrowse()});$('#bso').addEventListener('change',e=>{bw.so=e.target.value;drawBrowse()});$('#bme').addEventListener('change',e=>{bw.me=e.target.value;drawBrowse()});if($('#bk'))$('#bk').addEventListener('change',e=>{bw.k=e.target.value;drawBrowse()})}
 // for sorting: soaking counts as time, and dishes to order come last
 const mins=d=>d.t==='cook'?d.min+(d.wait||0)*60:9999;
 function drawBrowse(){const q=bw.q.trim().toLowerCase(),base=canEat(),uses=(d,i)=>d.req.includes(i)||d.opt.includes(i),every=base.filter(d=>bw.ings.every(i=>uses(d,i))),l=(every.length||!bw.ings.length?every:base.filter(d=>bw.ings.some(i=>uses(d,i)))).filter(d=>(!q||d.n.toLowerCase().includes(q)||fscore(q,d.n)>=50||d.req.some(i=>ING[i].n.toLowerCase().includes(q)))&&(!bw.cu||d.cu===bw.cu)&&(!bw.g||d.g===bw.g)&&(!bw.me||d.sl.includes(bw.me))&&(!bw.mx||d.t==='cook'&&inTime(d,bw.mx))&&(!bw.k||isNV(d)===(bw.k==='nv')));
  $('#bn').textContent=l.length?`${l.length} dish${l.length>1?'es':''}${bw.ings.length?` with ${bw.ings.map(i=>ING[i].n.toLowerCase()).join(every.length?' and ':' or ')}`:''}`:'Nothing here fits your diet and allergies. Try another word or cuisine.';
  l.sort((a,b)=>({min:mins(a)-mins(b),kcal:a.kcal-b.kcal,p:b.p-a.p})[bw.so]||a.n.localeCompare(b.n));const brow=d=>`<div class="rw"><button type="button" class="drow" data-a="bopen" data-id="${d.id}"><span class="em" aria-hidden="true">${dpic(d)}</span><span><b>${esc(d.n)}</b><br><span class="note">${esc(d.cu)} · ${tm(d)} · ${d.kcal} kcal</span></span></button>${heart(d.id,d.n)}</div>`;
  // with everything shown, the list is split into the same four groups
- $('#bl').innerHTML=bw.g?l.map(brow).join(''):Object.keys(GN).map(g=>{const y=l.filter(d=>d.g===g);return y.length?`<h3 class="bgh">${GN[g]} <span class="note">${y.length}</span></h3>${y.map(brow).join('')}`:''}).join('')}
-// Swiggy's iPhone app opens swiggy.com links only for some pages; its search page is not one of them, so there we open the app's home and copy the dish name.
-function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=window.top!==window){const q=encodeURIComponent(n),web='https://www.swiggy.com/search?query='+q,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1),and=/Android/.test(ua);
- const app=ios?'https://www.swiggy.com/':and&&!framed?`intent://www.swiggy.com/search?query=${q}#Intent;scheme=https;package=in.swiggy.android;S.browser_fallback_url=${encodeURIComponent(web)};end`:web;
- const link=(u,t)=>`<a class="ext" href="${esc(u)}" data-copy="${esc(n)}"${u.startsWith('intent')?'':' target="_blank" rel="noopener"'}>${t}</a>`;
- return ios||and?`<p>${link(app,'Open Swiggy')}</p><p class="note">"${esc(n)}" is copied when you tap. If Swiggy doesn't open on this dish, paste it in Swiggy's search.</p>${app===web?'':`<p>${link(web,'Search on the Swiggy website instead')}</p>`}`:`<p>${link(web,`Search "${esc(n)}" on Swiggy`)}</p>`}
+ bw.rows=bw.g?l.map(d=>()=>brow(d)):Object.keys(GN).flatMap(g=>{const y=l.filter(d=>d.g===g);return y.length?[()=>`<h3 class="bgh">${GN[g]} <span class="note">${y.length}</span></h3>`,...y.map(d=>()=>brow(d))]:[]});
+ $('#bl').innerHTML='';moreRows();$('#sheet').onscroll=()=>{const e=$('#sheet');if($('#bl')&&e.scrollHeight-e.scrollTop-e.clientHeight<1200)moreRows()}}
+function moreRows(){const p=bw.rows.splice(0,30);if(p.length&&$('#bl'))$('#bl').insertAdjacentHTML('beforeend',p.map(f=>f()).join(''));return p.length}
+// On phones this opens the Swiggy app on its search page with the dish filled in (swiggy://explore is the app address Swiggy's own site uses for /search).
+// Inside the claude.ai page only web links are allowed, so there the dish name is copied as well.
+const swq=n=>n.replace(/ (with|at home)\b.*$/,'').replace(/^Homemade /,'');
+function swiggy(n,ua=navigator.userAgent,tp=navigator.maxTouchPoints,framed=window.top!==window){n=swq(n);const q=encodeURIComponent(n),web='https://www.swiggy.com/search?query='+q,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1),and=/Android/.test(ua);
+ const app=framed?(ios?'https://www.swiggy.com/':web):ios?'swiggy://explore?query='+q:and?`intent://explore?query=${q}#Intent;scheme=swiggy;package=in.swiggy.android;S.browser_fallback_url=${encodeURIComponent(web)};end`:web;
+ const link=(u,t,c)=>`<a class="${c}" href="${esc(u)}" data-copy="${esc(n)}"${u.startsWith('https')?' target="_blank" rel="noopener"':''}>${t}</a>`;
+ return `<p>${link(app,'Order on Swiggy','bigbtn')}</p>`+(ios&&framed?`<p class="note">"${esc(n)}" is copied when you tap, so you can paste it in Swiggy's search.</p>`:`<p class="note">Opens a search for "${esc(n)}".</p>`)+(app===web?'':`<p>${link(web,'Use the Swiggy website instead','ext')}</p>`)}
 function copyText(t){const old=()=>{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();try{document.execCommand('copy')}catch(_){}e.remove()};
  if(navigator.clipboard)navigator.clipboard.writeText(t).catch(old);else old()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-copy]');if(a)copyText(a.dataset.copy)});
@@ -2775,11 +2822,15 @@ function shopLink(app,n,ua=navigator.userAgent,framed=window.top!==window){const
  const href=/Android/.test(ua)&&!framed?`intent://${u}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent('https://'+u)};end`:'https://'+u;
  return `<a class="shop" href="${esc(href)}"${href.startsWith('intent')?'':' target="_blank" rel="noopener"'} aria-label="${esc(n)} on ${app}">${app}</a>`}
 const plain=n=>n.replace(/\s*(\(|\/).*/,'');
-const buyRow=(it,extra)=>{const g=ING[it.id]||{n:it.n||it.id,e:'🥫'};return `<div class="buy"><span class="em">${ico(g)}</span><span class="nm">${esc(g.n)}</span><span class="lk">${shopLink('Blinkit',plain(g.n))}${shopLink('Instamart',plain(g.n))}${extra||''}</span></div>`};
-function addShop(items){let n=0;items.forEach(i=>{if(!S.shop.some(x=>x.id===i.id)){S.shop.push(i);n++}});commit('pantry');renderShop();return n}
+const shopApp=()=>S.prof.shop==='Blinkit'?'Blinkit':'Instamart';
+const shopPick=()=>`<div class="shopp"><span>Buy on</span><div class="way" role="group" aria-label="Shopping app">${['Instamart','Blinkit'].map(k=>`<button type="button" data-a="shopapp" data-v="${k}" aria-pressed="${shopApp()===k}">${k}</button>`).join('')}</div></div>`;
+const buyRow=(it,i)=>{const g=itemOf(it),nm=`<span class="em" aria-hidden="true">${ico(g)}</span><span class="nm">${esc(g.n)}</span>`;return `<div class="buy">${i===undefined?nm:`<button type="button" class="tick" data-a="got" data-i="${i}" aria-label="Bought ${esc(g.n)}"><i aria-hidden="true"></i>${nm}</button>`}${shopLink(shopApp(),plain(g.n))}${i===undefined?'':`<button type="button" class="x" data-a="unshop" data-i="${i}" aria-label="Remove ${esc(g.n)}">×</button>`}</div>`};
+function addShop(items){let n=0;items.forEach(i=>{if(!S.shop.some(x=>x.id===i.id)){S.shop.push(i);n++}});commit('pantry');stale();if(curTab==='pantry')renderShop();return n}
 function gotIt(l){const prev=[S.shop,S.pantry.map(p=>({...p}))];S.shop=S.shop.filter(x=>!l.includes(x));l.forEach(x=>ING[x.id]?addP([x.id]):addCustom(x.n));commit('pantry');skip.clear();render();
  toast(`Added ${l.length===1?nm(l[0].id):l.length+' things'} to your kitchen.`,()=>{[S.shop,S.pantry]=prev;commit('pantry');render()})}
-function renderShop(){$('#shoplist').innerHTML=S.shop.length?S.shop.map((it,i)=>buyRow(it,`<button type="button" class="ghost" data-a="got" data-i="${i}">Got it</button><button type="button" class="x" data-a="unshop" data-i="${i}" aria-label="Remove ${esc(ING[it.id]?ING[it.id].n:it.n)}">×</button>`)).join('')+(S.shop.length>1?'<p><button type="button" class="ghost" data-a="gotall">Got everything</button></p>':'')+'<p class="note">Blinkit and Instamart open on a search for that item. You add it to the cart and pay there.</p>':'<p class="note">Nothing to buy. Open a recipe and tap "Add to shopping list", or type items here.</p>'}
+function renderShop(){const l=[...S.pantry.filter(x=>dl(x)<=1&&ING[x.id]&&ING[x.id].cat!=='Leftovers').map(x=>x.id),...COMMON.filter(k=>!hasP(k))].filter((k,i,a)=>a.indexOf(k)===i&&!onShop(k)&&pkOk(k)).slice(0,8);
+ $('#shoplist').innerHTML=(S.shop.length?`${shopPick()}<p class="note khint">Tap ${shopApp()} to search for that item there. Tick an item once you have it, and it moves to your kitchen.</p>`+S.shop.map(buyRow).join('')+(S.shop.length>1?'<p><button type="button" class="ghost wide" data-a="gotall">I bought everything</button></p>':''):'<div class="empty"><h3>Nothing to buy</h3><p class="note">Add items here, or open a recipe and tap "Add to shopping list".</p></div>')
+ +(l.length?`<h3>You may need</h3><div class="opts">${l.map(k=>`<button type="button" data-a="sadd" data-id="${k}">+ ${ico(ING[k])} ${esc(ING[k].n)}</button>`).join('')}</div>`:'')}
 // Well-known places named in food guides, and places popular to order from (Swiggy's 2025 and 2026 awards, its 2026 city guides, and Vumonic's order data for early 2026). No ratings are kept here because they change; the map link shows live ones.
 // id|city|name|area|known for|main ingredients (to hide places that do not suit the diet)|words in dish names|note|type
 const PLACE={};`
@@ -2982,7 +3033,7 @@ const mlink=(q,t)=>`<a class="ext" href="${esc(maps(q))}" target="_blank" rel="n
 const shortN=n=>n.replace(/ (with|at home|and) .*$| at home$/,'');
 const placePic=p=>{const w=p.w[0],k=p.k.toLowerCase(),c=Object.keys(PHN).filter(n=>(' '+n.toLowerCase()).includes(' '+w)&&(/chick|mutt|lamb|fish|prawn|crab|meat|keema|beef|pork|egg|kebab|murg|gosht|nihari|haleem|duck/.test(k+w)||!D.some(d=>d.n===n&&isNV(d)))).map(n=>[n,n.toLowerCase().split(' ').filter(x=>k.includes(x)).length*10-n.length/10]).sort((a,b)=>b[1]-a[1])[0];return c?phImg(PHN[c[0]],w):art({n:w,key:'place'})};
 // on phones the Swiggy app opens; the name is copied because its search cannot always be opened directly
-function orderLink(n){const m=/href="([^"]+)"/.exec(swiggy(n));return `<a class="ext" href="${m[1]}" data-copy="${esc(n)}"${m[1].startsWith('intent')?'':' target="_blank" rel="noopener"'}>Order on Swiggy</a>`}
+function orderLink(n){const m=/href="([^"]+)"/.exec(swiggy(n));return `<a class="ext" href="${m[1]}" data-copy="${esc(n)}"${m[1].startsWith('https')?' target="_blank" rel="noopener"':''}>Order on Swiggy</a>`}
 const placeRow=(p,k)=>`<div class="place"><span class="ppic" aria-hidden="true">${placePic(p)}</span><div><b>${esc(p.n)}</b><br><span class="note">${esc([p.k,[p.area,k==='f'||k==='o'?'':p.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${p.note&&!(k==='f'&&/Swiggy/.test(p.note))?`<br><span class="pnote">${esc(p.note)}</span>`:''}<br>${p.t&&k!=='f'?orderLink(p.n.replace(/ \(.*/,'')):''}${p.t==='o'||p.t==='c'||k==='o'?'':`<a class="ext" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(p.n+' '+p.area+' '+p.city)}" target="_blank" rel="noopener">Directions</a>`}</div>${heart('p:'+p.id,p.n)}</div>`;
 const placesFor=(q,city)=>{const t=' '+q.toLowerCase();return Object.values(PLACE).filter(p=>(p.city===city||p.t==='c')&&placeOk(p)&&(!q||p.w.some(w=>t.includes(' '+w)))).sort((a,b)=>(a.t==='c')-(b.t==='c'))};
 const citySel=id=>`<label class="citysel">My city<select id="${id}"><option value="">Choose</option>${CITIES.map(c=>`<option${S.prof.city===c?' selected':''}>${c}</option>`).join('')}<option value="other"${S.prof.city==='other'?' selected':''}>Another city</option></select></label>`;
@@ -3032,8 +3083,8 @@ function openDetail(x){const d=x.d,c=ctx(),need=d.t==='cook'?d.req.filter(i=>!in
  let h=`<div class="head"><div class="pic">${dpic(d)}</div><div><div class="kind">${esc(x.label||GN[d.g]||"")}</div><h2 id="dt" style="margin:4px 0 0">${esc(d.n)}</h2></div>${heart(d.id,d.n)}</div>
  <p>${esc(reasons(x,c).slice(0,3).join('. '))}.</p>
  <div class="macro"><div><b>~${d.kcal}</b>kcal</div><div><b>~${d.p} g</b>protein</div><div><b>~${d.c} g</b>carbs</div><div><b>~${d.f} g</b>fat</div></div><p class="note">Estimates for one serving, about ±20%.${d.t==='cook'?` About ${d.min} minutes to make${d.wait?`, plus ${d.wait===8?waitW(d)+' overnight':d.wait+' hours of '+waitW(d)} first${d.req.some(i=>BEANS.includes(i))&&d.id!=='falafelwrap'?'. Skip the soaking if you use canned or already cooked beans':''}`:''}.`:''}</p>`;
- if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip ${x.ck.drop.length>1?'them':'it'} in the steps.</p>`:''}${need.length?`<h3>Buy what's missing</h3>${need.map(i=>buyRow({id:i})).join('')}<p><button type="button" class="ghost" data-a="shopadd" data-ids="${need.join(' ')}">Add to shopping list</button></p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><details class="fold"><summary>Order it or eat out instead</summary>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
- else{h+=`<h3>How to order</h3><p>Search for this dish and pick a well-rated place with a delivery time that suits you.</p>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}${swiggy(d.n)}<p class="note">Typical price: ${'₹'.repeat(d.tier)}. Live prices and delivery times show in the delivery app.</p>`}
+ if(d.t==='cook'){h+=`<h3>Ingredients</h3><div class="itiles">${x.ck.used.map(i=>`<div class="${inP(i)?'have':d.req.includes(i)?'need':''}"><span class="em">${ico(ING[i])}</span>${esc(ING[i].n)}<br><span class="note">${inP(i)?(pi(i).id===i?'You have it':'Use your '+ING[pi(i).id].n.toLowerCase()):d.req.includes(i)?'Need to get':'Optional'}</span></div>`).join('')}</div>${x.ck.drop.length?`<p class="note">Left out for your diet: ${x.ck.drop.map(i=>ING[i].n).join(', ')}. Skip ${x.ck.drop.length>1?'them':'it'} in the steps.</p>`:''}${need.length?`<h3>Buy what's missing</h3>${shopPick()}${need.map(i=>buyRow({id:i})).join('')}<p><button type="button" class="ghost" data-a="shopadd" data-ids="${need.join(' ')}">Add to shopping list</button></p>`:''}<h3>Steps</h3><ol>${d.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note">Salt, oil and everyday spices are assumed.</p><details class="fold"><summary>Order it or eat out instead</summary>${swiggy(d.n.replace(/ (with|at home).*$/,''))}`}
+ else{h+=`<h3>Order it</h3>${x.ck.drop.length?`<p><b>Ask for:</b> no ${x.ck.drop.map(i=>ING[i].n.toLowerCase()).join(', no ')}. Not every restaurant can guarantee this, so check first.</p>`:''}${swiggy(d.n)}`}
  h+=phCredit(d)+eatOut(d)+(d.t==='cook'?'</details>':'');
  h+=`<div class="acts stick"><button type="button" data-a="ate-d">I ate this</button><button type="button" class="ghost" data-a="skip-d">Not today</button></div><p style="margin:10px 0 0"><button type="button" class="link" data-a="never-d">Never suggest this again</button></p>`;
  $('#sheet').innerHTML=h;$('#ov').hidden=false;$('#ov').cur=x;$('#sheet').scrollTop=0;$('#ovx').focus({preventScroll:true})}
@@ -3054,7 +3105,7 @@ function ate(x){const d=x.d,m=mealOf(dishItem(d),Date.now(),1),prevP=S.pantry.ma
 
 function show(){let h=(location.hash||'#now').slice(1);if(h==='history')h='log';const tab=['now','saved','log','pantry','profile'].includes(h)?h:'now';
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='s-'+tab);
- document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));curTab=tab;drawTab()}
 
 // some food pictures were added to phones in 2020-2022; on older phones they show as an empty box, so use a drawing or an older picture there
 function picOk(ch){try{const c=picOk.c||(picOk.c=document.createElement('canvas'));c.width=c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.textBaseline='top';x.font='18px sans-serif';x.fillStyle='#000';x.fillText(ch,0,2);const a=x.getImageData(0,0,24,24).data;for(let i=0;i<a.length;i+=4)if(a[i+3]&&(Math.abs(a[i]-a[i+1])>12||Math.abs(a[i+1]-a[i+2])>12))return true;return false}catch(e){return true}}
@@ -3063,18 +3114,14 @@ function oldPics(ok=picOk){if(!ok('🍎'))return 0;const no=Object.keys(NEWPIC).
  Object.values(ING).forEach(g=>{if(no.includes(g.e))g.e=NEWPIC[g.e][0]});D.forEach(fix);LOGGABLE.forEach(fix);S.meals.forEach(fix);return no.length}
 function start(){watchPhotos();S=load();oldPics();watchSheet();
  $('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;if(answer(v)){$('#q').value='';return}if(/^(i )?(just )?(ate|log)\s+\S/i.test(v)||(/^(i )?(just )?had\s+\S/i.test(v)&&!/gym|work ?out|\brun\b|yoga|walk|exercis|\bday\b/i.test(v)&&readEaten(v).some(e=>e.l[0]&&e.l[0].s>=55))){$('#q').value='';location.hash='#log';show();$('#fq').value=v.replace(/^(i )?(just )?(ate|had|log)\s+/i,'');renderFoods();return}if(findDishes(v).length){$('#q').value='';openBrowse(v);return}const got=parse(v);if(!got.length&&v.length>3){const m=matchFoods(v).find(y=>y.x.dish&&check(DM[y.x.dish]));if(m&&m.s>=50){$('#q').value='';openBrowse(v);return}}$('#heard').textContent=got.length?'Got it: '+got.join(' · '):'Showing ideas for right now.';$('#q').value='';render()});
-$('#padd').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#ptext').value);if(!r.length){toast('Type what you have, separated by commas.');return}
- r.forEach(x=>x.id?addP([x.id]):addCustom(x.n));commit('pantry');toast('Added '+r.map(x=>x.id?ING[x.id].n.toLowerCase():x.n).join(', ')+'.');$('#ptext').value='';skip.clear();render()});
-$('#ptext').addEventListener('input',renderPGrid);
-$('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($('#stext').value);if(!r.length){toast('Type what you need, separated by commas.');return}addShop(r.map(x=>x.id?{id:x.id}:{id:'x-'+x.n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),n:x.n}));$('#stext').value=''});
  $('#fridgebox').hidden=!SCANURL;$('#fridgefile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';scanFridge(f)});
  $('#scanfile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';scan(fs)});
  // closing the sheet in any way stops a scan that is still running
  new MutationObserver(()=>{if($('#ov').hidden&&scanCtl){scanCtl.abort();scanCtl=null}}).observe($('#ov'),{attributes:true,attributeFilter:['hidden']});
  $('#cform').addEventListener('submit',e=>{e.preventDefault();const n=$('#cn').value.trim(),k=+$('#ck').value||0,p=+$('#cp').value||0;if(!n||!k){toast('Add a name and an estimate of calories.');return}
   const cv=$('#cc').value,c=cv!==''?Math.max(0,+cv):Math.max(0,r0((k*.7-p*4)/4)),f=Math.max(0,r0((k-p*4-c*4)/9));logMeal({n,e:'🍽️',kcal:k,p,c,f},1,'now');$('#cn').value=$('#cc').value=$('#ck').value=$('#cp').value=''});
- $('#fq').addEventListener('input',renderFoods);
- $('#fq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('#fadd button')||$('#fgrid button');if($('#fq').value.trim()&&b){e.preventDefault();b.click()}});
+ $('#fq').addEventListener('input',()=>{clearTimeout(renderFoods.t);renderFoods.t=setTimeout(renderFoods,120)});
+ $('#fq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;clearTimeout(renderFoods.t);renderFoods();const b=$('#fadd button')||$('#fgrid button');if($('#fq').value.trim()&&b){e.preventDefault();b.click()}});
  document.addEventListener('change',e=>{const t=e.target,C=S.ctx;
   const m={'c-when':v=>C.when=v,'c-act':v=>C.act=v,'c-min':v=>C.actMin=+v,'c-ago':v=>C.ago=+v,'c-hun':v=>C.hunger=v,'c-mood':v=>C.mood=v,'c-cui':v=>C.cui=v,'c-nv':v=>{C.nv=v;C.nvAt=Date.now()}};
   if(['pf-city','d-city','pl-city'].includes(t.id)){S.prof.city=t.value;commit('profile');if(t.id==='pl-city')openPlaces(plq);else if(t.id==='d-city'){const y=$('#sheet').scrollTop;openDetail($('#ov').cur);const f=$('#sheet .fold');if(f)f.open=true;$('#sheet').scrollTop=y}renderProfile();return}
@@ -3099,10 +3146,10 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(a==='moreg'){moreG[b.dataset.v]=(moreG[b.dataset.v]||0)+4;const y=scrollY;renderNow();scrollTo(0,y)}
   else if(a==='credits')openCredits();
   else if(a==='seeall')openBrowse('',b.dataset.v);
-  else if(a==='shopadd'){const n=addShop(b.dataset.ids.split(' ').map(id=>({id})));toast(n?`Added ${n} item${n>1?'s':''} to your shopping list, under Kitchen.`:'Already on your shopping list.')}
+  else if(a==='shopadd'){const n=addShop(b.dataset.ids.split(' ').map(id=>({id})));toast(n?`Added ${n} item${n>1?'s':''} to your shopping list.`:'Already on your shopping list.',()=>{kv='buy';stale();$('#ov').hidden=true;setTimeout(()=>{location.hash='#pantry';show();scrollTo(0,0)},200)},'See list')}
   else if(a==='got')gotIt([S.shop[+b.dataset.i]]);
   else if(a==='gotall')gotIt([...S.shop]);
-  else if(a==='unshop'){const prev=[...S.shop];S.shop.splice(+b.dataset.i,1);commit('pantry');renderShop();toast('Removed from your shopping list.',()=>{S.shop=prev;commit('pantry');renderShop()})}
+  else if(a==='unshop'){const prev=[...S.shop];S.shop.splice(+b.dataset.i,1);commit('pantry');render();toast('Removed from your shopping list.',()=>{S.shop=prev;commit('pantry');render()})}
   else if(a==='bopen'){const d=DM[b.dataset.id];if(!check(d)){toast(`${d.n} doesn't fit your diet or allergies now.`);return}if($('#bl')&&!$('#ov').hidden){ret={nodes:[...$('#sheet').childNodes],y:$('#sheet').scrollTop}}openDetail({d,ck:check(d),label:d.cu,miss:[],s:0});$('#sheet').scrollTop=0;ovLabel()}
   else if(a==='ate-d'){$('#ov').hidden=true;ate($('#ov').cur)}
   else if(a==='close')closeSheet();
@@ -3116,11 +3163,17 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(a==='reset'){skip.clear();renderNow()}
   else if(a==='more'){last.forEach(x=>skip.add(x.d.id));moreG={};if(groups().reduce((a,x)=>a+x.l.length,0)<last.length){skip.clear();turnOver()}renderNow();scrollTo({top:0})}
   else if(a==='allow'){S.never=S.never.filter(i=>i!==b.dataset.id);commit('learn');render()}
-  else if(a==='padd'){const id=b.dataset.id;addP([id]);commit('pantry');$('#ptext').value='';skip.clear();render();toast(`Added ${ING[id].n}.`,()=>{S.pantry=S.pantry.filter(p=>p.id!==id);commit('pantry');render()})}
+  else if(a==='kv'){kv=b.dataset.v;renderPantry()}
+  else if(a==='pk')openPick(b.dataset.v);
+  else if(a==='pkt')pkTap(b.dataset.id,b.dataset.n,b);
+  else if(a==='pkc'){pk.cat=b.dataset.v;drawPick()}
+  else if(a==='pit')openItem(b.dataset.id);
+  else if(a==='pitd')itemDone(b.dataset.id,b.dataset.v);
+  else if(a==='sadd'){addShop([{id:b.dataset.id}]);renderPantry()}
+  else if(a==='shopapp'){P.shop=b.dataset.v;commit('profile');if(!$('#ov').hidden&&$('#ov').cur){const y=$('#sheet').scrollTop;openDetail($('#ov').cur);$('#sheet').scrollTop=y}renderShop()}
   else if(a==='scan')$('#scanfile').click();
   else if(a==='fridge')$('#fridgefile').click();
   else if(a==='found-add')addFound();
-  else if(a==='cat'){openCat=openCat===b.dataset.c?'':b.dataset.c;renderPGrid()}
   else if(a==='addfood'){$('#fq').scrollIntoView({block:'center'});$('#fq').focus({preventScroll:true})}
   else if(a==='setup')openSetup();
   else if(a==='su')setupTap(b.dataset.v);
@@ -3128,7 +3181,6 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(a==='su-back'){su.i--;drawSetup()}
   else if(a==='su-skip'){S.setup=true;setupOn=false;saveLocal();$('#ov').hidden=true}
   else if(a==='su-next'){if(su.i===4)setupDone();else{su.i++;drawSetup();$('#sheet').scrollTop=0}}
-  else if(a==='prm'){const prev=S.pantry.map(p=>({...p})),id=b.dataset.id;S.pantry=S.pantry.filter(p=>p.id!==id);commit('pantry');render();toast(`Removed ${nm(id)}.`,()=>{S.pantry=prev;commit('pantry');render()})}
   else if(a==='food'){const it=findFood(b.dataset.k);if(it)openFood(it)}
   else if(a==='eat-all')logMany(eaten);
   else if(a==='eat-new')openNew(b.dataset.n);
@@ -3140,13 +3192,16 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
    P[k]=k==='diet'||k==='goal'?v:+v;commit('profile');skip.clear();render()}
   else if(a==='tog'){const k=b.dataset.k,v=b.dataset.v;P[k]=P[k].includes(v)?P[k].filter(y=>y!==v):[...P[k],v];commit('profile');skip.clear();render()}});
  $('#tundo').addEventListener('click',()=>{if(undoFn){const f=undoFn;undoFn=null;f()}$('#toast').hidden=true});
+ new MutationObserver(()=>{if($('#ov').hidden&&curTab==='pantry')drawTab();else if($('#ov').hidden&&curTab==='now'&&pk.got.length){pk.got=[];drawTab()}}).observe($('#ov'),{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeSheet()});
  addEventListener('hashchange',()=>{show();scrollTo(0,0)});
  if(S.sample){S.ex=true;S.meals.forEach(m=>m.ex=1)}
  freshCtx();turnOver();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(Date.now()-(S.ctx.at||0)>3*36e5||ctx().slot!==shownSlot)){freshCtx();turnOver();skip.clear();render()}});
  show();render();setSync('guest');setupInstall();initAuth();
- if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){let used=false;const had=navigator.serviceWorker.controller;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{used=true},{once:true}));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!used)location.reload()}); // a new version shows at once if nobody has touched the app yet, otherwise next time
+  navigator.serviceWorker.register('sw.js').catch(()=>{})}}
 start();
 }
 </script>
