@@ -227,6 +227,9 @@ a.bigbtn{display:flex;align-items:center;justify-content:center;min-height:54px;
 .pkt[aria-pressed=true]{border-color:var(--lav);background:var(--card2)}.pkt[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--lav);color:#16102a;font-size:15px;line-height:24px;font-weight:700}#pkd{flex:1;min-height:52px}
 .shopp{display:flex;align-items:center;gap:12px;margin:10px 0 6px;font-weight:600}.shopp .way{max-width:none}.shopp .way button{min-height:44px}
 .buy{flex-wrap:nowrap;padding:6px 0}.buy>.nm{min-width:0}.buy .tick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;color:var(--ink);padding:6px 0;text-align:left;font-size:16px;min-height:52px}.tick i{flex:none;width:26px;height:26px;border:2px solid var(--lav);border-radius:8px}.tick .nm{min-width:0;overflow-wrap:anywhere}.buy .shop,.buy .x{flex:none}#shoplist .wide{text-align:center;margin-top:6px}
+img.ph:not(.on){background:linear-gradient(100deg,#1c1828 30%,#2b2540 50%,#1c1828 70%) 0 0/200% 100%;animation:phl 1.4s linear infinite}
+@keyframes phl{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){img.ph:not(.on){animation:none}}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
@@ -1157,9 +1160,17 @@ const phSrc={};
 const phImg=(i,n)=>`<img class="ph${phSrc[i]?' on now':''}"${phSrc[i]?` src="${phSrc[i]}"`:''} alt="" decoding="async" data-ph="${i}" data-n="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`;
 const dpic=d=>{const i=phOf(d);return i===undefined?art(d):phImg(i,d.n)};
 const phUrl={},phSheet={};
+// One photo out of a pack. A server sometimes answers with the whole pack (many MB): that is stopped at once and asked again.
+async function packPart(pack,at,len){for(let k=0;k<4;k++){const last=k===3,ac=new AbortController(),t=setTimeout(()=>ac.abort(),last?25000:8000);
+  try{const res=await fetch('photos-'+pack+'.pack',{headers:{Range:`bytes=${at}-${at+len-1}`},signal:ac.signal,cache:k?'no-store':'default'});
+   if(res.status===206){const b=await res.blob();if(b.size===len)return b}
+   else if(res.ok&&last){const rd=res.body.getReader(),out=[];let n=0;while(n<at+len){const {done,value}=await rd.read();if(done)break;if(n+value.length>at)out.push(value.slice(Math.max(0,at-n),at+len-n));n+=value.length}const b=new Blob(out);if(b.size===len)return b}
+   }catch(e){if(navigator.onLine===false)throw e}finally{clearTimeout(t);ac.abort()}
+  if(!last)await new Promise(r=>setTimeout(r,250*2**k))}
+ throw 0}
 function photo(i){return phUrl[i]=phUrl[i]||(async()=>{const [file,pack,at,len]=PHF[i];if(PHDIR){const b=await(phSheet[pack]=phSheet[pack]||fetch('photos/s'+pack+'.jpg').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{delete phSheet[pack];throw e})),m=await createImageBitmap(b,at%4*400,(at>>2)*344,400,344),c=document.createElement('canvas');c.width=400;c.height=344;c.getContext('2d').drawImage(m,0,0);return URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
  const key='photos/'+file+'.jpg',c='caches' in window?await caches.open('akk-photos').catch(()=>null):null,hit=c&&await c.match(key).catch(()=>null);let b=hit&&await hit.blob();
- if(!b){const res=await fetch('photos-'+pack+'.pack',{headers:{Range:`bytes=${at}-${at+len-1}`}});if(!res.ok)throw 0;b=await res.blob();if(res.status===200)b=b.slice(at,at+len);const sig=new Uint8Array(await b.slice(0,2).arrayBuffer());if(b.size!==len||sig[0]!==255||sig[1]!==216)throw 0;b=new Blob([b],{type:'image/jpeg'});if(c)c.put(key,new Response(b)).catch(()=>{})}
+ if(!b){b=await packPart(pack,at,len);const sig=new Uint8Array(await b.slice(0,2).arrayBuffer());if(b.size!==len||sig[0]!==255||sig[1]!==216)throw 0;b=new Blob([b],{type:'image/jpeg'});if(c)c.put(key,new Response(b)).catch(()=>{})}
  return URL.createObjectURL(b)})().catch(e=>{delete phUrl[i];throw e})}
 // a photo loads only when it is about to be seen; if it cannot load (offline), the drawing is shown instead
 function watchPhotos(){const drawn=im=>{const t=document.createElement('template'),n=im.dataset.n;t.innerHTML=art(D.find(d=>d.n===n)||{n});if(im.isConnected)im.replaceWith(t.content)};
