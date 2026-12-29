@@ -20,21 +20,19 @@ The app already works without any setup: each person's data stays on their own d
 
 1. Sign up at supabase.com and create a **New project**. Pick a region near your users (for India: Mumbai).
 2. Open **SQL Editor → New query**, paste everything from `supabase-schema.sql`, and press **Run**.
-3. Open **Project Settings → API** (or the **Connect** button). Copy the **Project URL** and the **anon public** key into `config.js`.
-   - The anon key is meant to be public. The rules in the SQL file stop anyone from reading anyone else's data.
-   - Never put the `service_role` key in this folder.
+3. Open **Settings → API Keys** (or the **Connect** button). Copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`) into `config.js`.
+   - The publishable key is meant to be public. The rules in the SQL file stop anyone from reading anyone else's data.
+   - Never put a **secret** key (`sb_secret_...`) or the `service_role` key in this folder.
 
 ## 2. Switch on email sign-in
 
-People sign in with a code sent to their email (no passwords).
+People sign in with a code sent to their email (no passwords). Free projects can only email your own team, and can't change the email text, until you connect an email sender. So do that first.
 
-1. **Authentication → Sign In / Providers → Email**: make sure it's enabled.
-2. **Authentication → Emails → Magic Link** template: add the code to the email so people can type it into the installed app. For example, add this line:
+1. **Authentication → Emails → SMTP Settings**: turn on custom SMTP and fill in your email service. With Gmail: host `smtp.gmail.com`, port `465`, username = your Gmail address, password = a Google **app password** (needs 2-Step Verification on your Google account; it is not your normal password). Brevo, Resend and Amazon SES also work.
+2. **Authentication → Emails → Magic Link** and **Confirm signup** templates: add this line to both, so people can type the code into the installed app:
    `Your sign-in code is {{ .Token }}`
-3. **Authentication → URL Configuration**:
-   - **Site URL**: your website address, e.g. `https://abkyakhaun.com`
-   - **Redirect URLs**: add your website address, your Netlify address (e.g. `https://ab-kya-khaun.netlify.app`), and `http://localhost:8000` for testing.
-4. Before real users join: Supabase's built-in email sender only allows a few emails per hour. Connect your own email service under **Authentication → Emails → SMTP settings** (Resend, Brevo and Amazon SES all work).
+3. **Authentication → URL Configuration**: set **Site URL** to your website address, e.g. `https://kratianu.github.io/ab-kya-khaun/`, and add the same address under **Redirect URLs**.
+4. With your own sender, the limit starts at 30 emails an hour. Change it under **Authentication → Rate Limits**.
 
 ## 3. Put it online (Netlify, free)
 
@@ -69,6 +67,6 @@ Then open http://localhost:8000.
 
 ## Good to know
 
-- Free Supabase projects pause after about a week with no activity. Opening the dashboard wakes them up; a paid plan avoids it.
+- Free Supabase projects pause after 1 week of inactivity and have no automatic backups. Restore a paused project from the dashboard; a paid plan avoids both.
 - Signing out clears that device. The data stays in the person's account.
 - Nutrition numbers are rough estimates, and the app says so. It isn't medical advice.

@@ -27,6 +27,10 @@ create table if not exists public.meals (
 );
 create index if not exists meals_user_at on public.meals (user_id, at);
 
+-- Signed-in people may use these tables; visitors who are not signed in may not.
+revoke all on table public.user_state, public.meals from anon;
+grant select, insert, update, delete on table public.user_state, public.meals to authenticated;
+
 -- Each person can only see and change their own rows.
 alter table public.user_state enable row level security;
 alter table public.meals      enable row level security;
