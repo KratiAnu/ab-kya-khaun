@@ -208,25 +208,27 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
 .hero h1{font-size:clamp(26px,5vw,40px)}
 @media(max-width:640px){.hero h1{font-size:min(27px,7.2vw)}.lh{margin-bottom:0}#panel .chips{flex-wrap:wrap;margin:0;padding:0}.dishes{gap:20px 12px;margin-top:14px}}
 .dish .em .ico{width:1.25em;height:1.25em}.top nav{margin-left:auto}
+.dishw{position:relative}.dishw .dish{width:100%}.dishw .heart{position:absolute;top:4px;right:4px}.dish .need{color:var(--lav)}
+.meals{max-width:none;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}.meals button{border-radius:0;font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px}.meals button[aria-pressed=true]{background:none;color:var(--lav2);border-bottom-color:var(--lav)}
+.chip.more{color:var(--lav);border-color:var(--lav)}
+@media(max-width:640px){.meals button{font-size:14.5px}.dishes{margin-top:12px}}
 </style></head><body>
 <header class="band" style="padding-block:0"><div class="wrap top">
  <div class="brand">Ab Kya Khaun?</div>
  <nav aria-label="Sections"><a href="#now"><i aria-hidden="true">🍽️</i>Eat</a><a href="#saved"><i aria-hidden="true">💜</i>Saved</a><a href="#pantry"><i aria-hidden="true">🥕</i>Kitchen</a><a href="#log"><i aria-hidden="true">📒</i>Food log</a><a href="#profile"><i aria-hidden="true">👤</i>Me</a></nav>
- <div class="acct"><button type="button" id="acctBtn" data-a="acct" hidden>Sign in</button></div>
+ <div class="acct"><button type="button" class="ghost" id="installBtn" hidden>Install app</button><button type="button" id="acctBtn" data-a="acct" hidden>Sign in</button></div>
 </div></header>
 
 <main>
  <section id="s-now">
   <div class="band" style="padding-bottom:12px"><div class="wrap hero">
-   <div class="lh"><h1 id="h1"></h1><button type="button" class="ghost" id="ctxb" data-a="ctx" aria-expanded="false" aria-controls="panel">Change</button></div>
-   <div id="panel" hidden>
-    <div class="meals" id="meals" role="group" aria-label="Which meal"></div>
-    <div class="chips" id="chips" role="group" aria-label="What you feel like"></div>
-    <div class="ctx" id="ctx"></div>
-   </div>
-   <div class="sum" id="sum"></div>
+   <h1 id="h1" class="sr"></h1>
    <form class="ask" id="ask"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search a dish or ask" aria-label="Search a dish or ask a question"></form>
    <div class="heard" id="heard" aria-live="polite"></div>
+   <div class="meals" id="meals" role="group" aria-label="Which meal"></div>
+   <div class="chips" id="chips" role="group" aria-label="What you feel like"></div>
+   <div class="ctx" id="ctx" hidden></div>
+   <div class="sum" id="sum"></div>
   </div></div>
   <div class="band" style="padding-top:12px"><div class="wrap">
    <div id="banner"></div>
@@ -287,7 +289,7 @@ button.dish{display:grid;justify-items:start;align-content:start;gap:2px;backgro
   <div id="pgrid"></div>
  </div></section>
 
- <section id="s-profile" class="band" hidden><div class="wrap"><button type="button" id="installBtn" style="margin-bottom:22px" hidden>Install app</button></div><div class="wrap grid2">
+ <section id="s-profile" class="band" hidden><div class="wrap grid2">
   <div id="prof1"></div><div id="prof2"></div>
  </div></section>
 </main>
@@ -1381,16 +1383,17 @@ function renderNow(){const r=recommend(),{c}=r,first=r.out,l=first.length?moreId
  $('#banner').innerHTML=(S.ex?`<div class="banner try"><span>These ideas use an example kitchen, not yours.</span><button type="button" data-a="setup">Set up yours</button></div>`:'')+(c.chauv?`<div class="banner">Chauvihar is on and it is after sunset (about 7 pm), so these are ideas for tomorrow's breakfast.</div>`:'');
  $('#moreb').hidden=first.length+l.length<=moreN;
  if(!out.length){$('#cards').innerHTML=`<div class="empty"><h3>Nothing left that fits</h3><p class="note">You've passed on every option, or your pantry and profile rule them out.</p><button type="button" data-a="reset">Show options again</button></div>`;return}
- $('#cards').innerHTML=out.map((x,i)=>{const d=x.d,n=x.miss.length;return `<button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d)+(n?` · need ${n} item${n>1?'s':''}`:''):'₹'.repeat(d.tier)}</span></button>`}).join('')}
+ $('#cards').innerHTML=out.map((x,i)=>{const d=x.d,n=x.miss.length;return `<article class="dishw"><button type="button" class="dish" data-a="open" data-i="${i}"><span class="em" aria-hidden="true">${dpic(d)}</span><span class="nm">${esc(d.n)}</span><span class="d">${d.t==='cook'?tm(d):'₹'.repeat(d.tier)} · ${d.kcal} kcal</span>${n?`<span class="d need">Need ${n} item${n>1?'s':''}</span>`:''}</button>${heart(d.id,d.n)}</article>`}).join('')}
 let shownSlot='';
 function renderHero(){const C=S.ctx,ch=new Set(C.chips),c=ctx();shownSlot=c.slot;$('#h1').textContent=ASK[c.slot];$('#meals').innerHTML=MEALS.map(([k,,l])=>`<button type="button" data-a="meal" data-v="${k}" aria-pressed="${c.slot===k}">${l}</button>`).join('');
- $('#chips').innerHTML=CHIPS.filter(([k])=>!(k==='quick'&&ch.has('nocook'))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k==='post'?c.post:ch.has(k)}">${l}</button>`).join('');
+ const chipOn=k=>+(k==='post'?c.post:ch.has(k)); // the chosen one moves to the front so it is always in view
+ $('#chips').innerHTML=`<button type="button" class="chip more" data-a="ctx" aria-expanded="${ctxOpen}" aria-controls="ctx">${ctxOpen?'Done':'Mood, cuisine'}</button>`+CHIPS.filter(([k])=>!(k==='quick'&&ch.has('nocook'))).sort((a,b)=>chipOn(b[0])-chipOn(a[0])).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k==='post'?c.post:ch.has(k)}">${l}</button>`).join('');
  const act=['rest','walk'].includes(C.act)?ACT[C.act]:`${ACT[C.act]} ${C.actMin} min${agoNow()<=2.5?', '+(r0(agoNow())?r0(agoNow())+' h ago':'just now'):''}`;
  $('#way').innerHTML=[['cook','Cook'],['order','Order']].map(([k,l])=>`<button type="button" data-a="way" data-v="${k}" aria-pressed="${ch.has('nocook')===(k==='order')}">${l}</button>`).join('');
- const set=[...CHIPS.filter(([k])=>k==='post'?c.post:ch.has(k)).map(([,l])=>l),S.prof.diet==='nonveg'&&C.nv==='veg'?'Veg today':'',C.act==='rest'?'':act,C.cui,C.tmax?`Up to ${C.tmax} min`:'',C.hunger==='hungry'?'':HUN[C.hunger],C.mood].filter(Boolean);
+ const set=[S.prof.diet==='nonveg'&&C.nv==='veg'?'Veg today':'',C.act==='rest'?'':act,C.cui,C.tmax?`Up to ${C.tmax} min`:'',C.hunger==='hungry'?'':HUN[C.hunger],C.mood].filter(Boolean);
  $('#sum').hidden=!set.length;$('#sum').innerHTML=`<b>${esc(set.join(' · '))}</b><button type="button" class="link" data-a="ctx-clear">Clear</button>`;
  const sel=(id,lab,opts,val)=>`<label>${lab}<select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}"${String(val)===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
- $('#panel').hidden=!ctxOpen;$('#ctxb').textContent=ctxOpen?'Done':'Change';$('#ctxb').setAttribute('aria-expanded',ctxOpen);
+ $('#ctx').hidden=!ctxOpen;
  $('#ctx').innerHTML=sel('c-act','Activity today',ACT,C.act)+(['rest','walk'].includes(C.act)?'':sel('c-min','How long',{20:'20 min',30:'30 min',45:'45 min',60:'60 min',90:'90 min'},C.actMin)+sel('c-ago','Finished',{0:'Just now',1:'1 h ago',2:'2 h ago',4:'4 h ago',8:'This morning'},C.ago))
  +sel('c-hun','Hunger',HUN,C.hunger)+sel('c-mood','Mood',{'':'Not saying',energetic:'Energetic',tired:'Tired',stressed:'Stressed',happy:'Happy'},C.mood)+sel('c-cui','Cuisine',{'':'Any',...Object.fromEntries(CUIS.map(k=>[k,k]))},C.cui||'')+(S.prof.diet==='nonveg'?sel('c-nv','Today I want',{'':'Non-veg',veg:'Veg only',any:'Either'},C.nv||''):'')+'<a class="ext" href="#profile" style="align-self:center">Change diet or allergies</a>'}
 function renderLog(){const tt=todayTot(),tg=targets();
@@ -1753,7 +1756,7 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();const r=readItems($
   else if(t.id==='pf-wt'){const w=+t.value;if(w>=25&&w<=250){S.prof.wt=w;commit('profile')}}
   else if(m[t.id]){m[t.id](t.value);C.at=Date.now();if(t.id==='c-act'||t.id==='c-ago')C.actAt=Date.now();turnOver();saveLocal()}else return;skip.clear();render()});
  document.addEventListener('click',e=>{if((e.target===$('#ov')||e.target.className==='ovbar')&&setupOn)return;if(e.target===$('#ov')||e.target.className==='ovbar'){closeSheet();return}const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k);ctxOpen=false; // one at a time; tap again to clear
+  if(b.dataset.chip){const k=b.dataset.chip,C=S.ctx,on=k==='post'?ctx().post:C.chips.includes(k);ctxOpen=false;$('#chips').scrollLeft=0; // one at a time; tap again to clear
    C.chips=[...C.chips.filter(y=>y==='nocook'),...(on?(k==='post'?['nopost']:[]):[k])];C.tmax=0;moreN=10;C.at=Date.now();turnOver();skip.clear();saveLocal();render();return}
   const a=b.dataset.a,x=last[+b.dataset.i],P=S.prof;
   if(a==='open')openDetail(x);
